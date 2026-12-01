@@ -129,6 +129,11 @@ class EvaluationTests(unittest.TestCase):
         self.assertFalse(evaluate("⿱艹⿰甲金", ["⿱艹⿰甲釒"], family_rules=anywhere).family_match)
         root = [FamilyRule(frozenset(("金", "釒")), positions=frozenset(((),)))]
         self.assertFalse(evaluate("金", ["釒"], family_rules=root).family_match)
+        any_pos = [FamilyRule(frozenset(("㇒", "丿")), any_position=True)]
+        self.assertTrue(evaluate("⿱丿山", ["⿱㇒山"], family_rules=any_pos).family_match)
+        self.assertTrue(evaluate("⿹勹丿", ["⿹勹㇒"], family_rules=any_pos).family_match)
+        # Root leaves are never aliased even when any_position is True.
+        self.assertFalse(evaluate("丿", ["㇒"], family_rules=any_pos).family_match)
 
     def test_multi_reference_and_unknown(self):
         score = evaluate("⿰木日", ["?", "⿱木日", "⿰木日"])
