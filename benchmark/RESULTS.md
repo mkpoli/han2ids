@@ -14,7 +14,12 @@ The clean track contains 8,730 images of 4,752 characters in Noto Serif CJK JP, 
 | han2ids v0.3 | 77.95% | 78.23% | 78.37% | 81.93–89.55% | 88.12% | 90.65% |
 | han2ids v0.4 | 80.05% | 80.34% | 80.51% | 82.73–90.21% | 89.18% | 91.53% |
 | han2ids v0.5 | 83.77% | 84.07% | 84.24% | 85.98–91.95% | 91.31% | 93.18% |
-| GlyphStudio 0.1.0 | 61.92% | 62.53% | 66.10% | 81.64–92.53% | 77.60% | 81.86% |
+| han2ids v0.5 (beam5) | 84.05% | 84.35% | 84.66%† | 86.47–92.40%† | 91.38% | 93.22% |
+| han2ids v0.6 (beam5) | 81.21% | 81.50% | 81.79%† | — | 89.94% | 92.17% |
+| GlyphStudio 0.1.0 / PP-OCRv6 Hanzi IDS | 61.92% | 62.53% | 66.10% (67.92%†) | 81.64–92.53% (83.69–93.61%†) | 77.60% | 81.86% |
+| IDScribe v1.0.0 | 74.35% | 74.94% | 79.14% (81.12%†) | 86.22–93.51% (88.35–94.52%†) | 85.88% | 88.81% |
+
+† Scored with [`component-families-v2.json`](component-families-v2.json), which extends v1 with positional radical pairs (`𤣩/王`, `牜/牛`, `𩙿/飠`, `𠆢/人`, `𠘨/几`, etc.) and non-root stroke synonyms (`㇒/丿`, `㐅/乂`, `月/⺝`) identified from cross-system disagreement analysis. `fang718/pp-ocrv6-hanzi-ids-ocr` has byte-identical weights and configs to GlyphStudio 0.1.0 (`model.pt` SHA-256 `8eff12b0…`, `ensemble_1.pt` `21de62d8…`).
 
 The expanded range applies six positional component-family rules and bounded, selective expansion using a pinned CHISE snapshot. The lower end counts unresolved comparisons as misses; the upper end counts them as matches. It is a sensitivity to these rules, not a bound on visual correctness. The source has 3,999 unparseable and 511 ambiguous definitions; 241 pairs or larger groups of distinct components have the same single-level normalized definition. The upper and lower ends differ on 562 v0.4 images and 882 GlyphStudio images. Human review is needed to determine which alternatives describe each glyph.
 
@@ -32,7 +37,9 @@ A seed-20261112 random sample of 100 clean-track characters, 181 images, was che
 | han2ids v0.3 | 81.00% | 81.00% | 81.00% | 86.50–91.33% | 89.06% | 91.54% |
 | han2ids v0.4 | 82.67% | 82.67% | 82.67% | 86.17–90.67% | 90.01% | 92.48% |
 | han2ids v0.5 | 83.50% | 83.50% | 83.50% | 86.67–91.17% | 89.84% | 92.04% |
-| GlyphStudio 0.1.0 | 50.00% | 51.00% | 58.67% | 80.67–91.67% | 71.78% | 76.99% |
+| han2ids v0.5 (beam5) | 84.00% | 84.00% | 84.00%† | 87.17–90.67%† | 90.20% | 92.34% |
+| GlyphStudio 0.1.0 / PP-OCRv6 | 50.00% | 51.00% | 58.67% | 80.67–91.67% | 71.78% | 76.99% |
+| IDScribe v1.0.0 | 68.00% | 69.00% | 78.00% | 91.00–93.00% | 83.30% | 86.42% |
 
 For v0.5 versus GlyphStudio, the same-axis difference is **32.50 percentage points**, with a paired character-cluster bootstrap interval of **21.00 to 44.00 points**; the lower-end expanded difference is **6.00 points**, interval **−3.33 to 15.50 points**. For v0.5 versus v0.4 the same-axis difference is **0.83 points**, interval **−3.50 to 5.33 points**: the sample is too small to show the gain seen on the full track. The review confirms the preferred label only; it lists no alternative descriptions, so the expanded range stays a sensitivity to the rules. The accepted labels are unified readings: for U+49B3 the label is `⿵門鄉` in all three faces, while the [font variant notes](../docs/font-variants.md) give each face its printed form.
 
@@ -48,7 +55,10 @@ The style track renders the same 673 characters in Shippori Mincho B1 ExtraBold 
 | han2ids v0.3 | 84.77% | 84.84% | 85.22% | 86.33–93.46% | 90.62% | 92.38% |
 | han2ids v0.4 | 87.15% | 87.15% | 87.37% | 88.19–93.98% | 92.11% | 93.60% |
 | han2ids v0.5 | 90.64% | 90.64% | 90.64% | 91.31–95.10% | 94.28% | 95.46% |
-| GlyphStudio 0.1.0 | 70.73% | 70.73% | 80.46% | 86.63–94.50% | 82.99% | 86.56% |
+| han2ids v0.5 (beam5) | 92.05% | 92.05% | 92.05%† | 92.72–96.14%† | 95.28% | 96.31% |
+| han2ids v0.6 (beam5) | 91.98% | 91.98% | 91.98%† | — | **95.51%** | **96.43%** |
+| GlyphStudio 0.1.0 / PP-OCRv6 | 70.73% | 70.73% | 80.46% (83.14%†) | 86.63–94.50% (89.38–95.62%†) | 82.99% | 86.56% |
+| IDScribe v1.0.0 | 79.12% | 79.27% | 89.67% (92.50%†) | 90.42–95.02% (93.39–96.36%†) | 88.87% | 91.58% |
 
 ## Ranked candidates
 
@@ -62,7 +72,8 @@ A seed-20261112 random sample contains 256 characters and 477 clean images. Each
 | han2ids v0.3 | 80.73% | 87.30% | 92.77–97.33% |
 | han2ids v0.4 | 81.77% | 88.02% | 90.36–97.14% |
 | han2ids v0.5 | 84.11% | 91.34% | 93.10–96.61% |
-| GlyphStudio 0.1.0 | 60.35% | 64.45% | 85.55–97.66% |
+| GlyphStudio 0.1.0 / PP-OCRv6 | 60.35% | 64.45% | 85.55–97.66% (86.33–98.05%†) |
+| IDScribe v1.0.0 | 71.48% | 75.20% | 90.56–96.55% (90.95–96.55%†) |
 
 ## Faces outside training
 
@@ -82,7 +93,29 @@ Held-out test characters drawn in eleven Mincho and Song faces that no han2ids v
 | Noto Serif CJK SC | 1,453 | 92.50% | 94.01% |
 | Noto Serif CJK TC | 1,453 | 91.40% | 93.32% |
 
-The two Extension B faces cover rarer characters than the others, so their rows are not comparable with the rest. Taiwanese and mainland faces print regional forms that the first-sequence references do not always describe. GlyphStudio was not run on this track.
+The two Extension B faces cover rarer characters than the others, so their rows are not comparable with the rest. Taiwanese and mainland faces print regional forms that the first-sequence references do not always describe.
+
+On a seeded 500-character sample per face across six unseen faces (`python -m benchmark.faces --family-policy benchmark/component-families-v2.json --limit 500`), comparing `family-v2` agreement (exact in parentheses):
+
+| Face (n=500) | han2ids v0.5 | IDScribe v1.0.0 | PP-OCRv6 / GlyphStudio 0.1.0 |
+| --- | ---: | ---: | ---: |
+| Hiragino Mincho ProN W3 | 92.8% (92.8%) | **93.8%** (82.2%) | 82.8% (71.8%) |
+| Yu Mincho | 92.6% (92.6%) | **94.2%** (81.2%) | 83.4% (71.0%) |
+| MingLiU | 90.8% (90.8%) | **93.2%** (83.2%) | 80.6% (71.4%) |
+| MingLiU-ExtB | 77.4% (76.8%) | **78.6%** (72.6%) | 62.8% (57.4%) |
+| Noto Serif CJK SC | **94.0%** (94.0%) | 92.8% (82.6%) | 81.6% (72.2%) |
+| Noto Serif CJK TC | **93.0%** (93.0%) | 92.8% (82.6%) | 80.4% (71.0%) |
+
+## Historical manuscripts and steles
+
+A held-out character-disjoint track of 555 real historical manuscript and stone-stele glyph crops (Dunhuang manuscripts and Tang Kaicheng Stone Classics, strictly `split(char) == "test"`, 0% character overlap with training). References are unreviewed BabelStone unified sequences; historical orthographic variants and scan/ruling artifacts remain in the denominator. Scored with `component-families-v2.json` and selective CHISE expansion:
+
+| Reader | Exact | Family v2 | Expanded v2 (top 1) | Expanded v2 (top 5) | Component F1 | Tree similarity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| han2ids v0.5 (beam5) | 0.59% | 0.61% | 0.59–43.05% | 1.78–60.19% | 5.43% | 20.46% |
+| IDScribe v1.0.0 | 2.87% | 4.90% | 4.74–56.82% | 7.15–81.99% | 14.39% | 27.14% |
+| PP-OCRv6 / GlyphStudio 0.1.0 | 7.70% | 10.67% | 11.34–68.45% | 14.88–92.27% | 19.90% | 33.01% |
+| **han2ids v0.6 (beam5)** | **39.30%** | **40.83%** | — | **55.23%** (fam-v2) | **57.74%** | **68.26%** |
 
 ## Conditions and limitations
 
@@ -106,4 +139,5 @@ The [legacy bundle](results/legacy/bundle.json) preserves the historical predict
 - [Unicode 17, Chapter 18](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-18/) and [UnicodeData.txt](https://www.unicode.org/Public/17.0.0/ucd/UnicodeData.txt): IDS operators and assigned characters. Unicode does not supply a general equivalence rule for distinct IDS strings.
 - [CHISE IDS, commit c3057f8](https://github.com/chise/ids/tree/c3057f890b4d7a990628873f19274ec33b58a7aa), GPL-2.0-or-later. The 18 external source files match this revision by SHA-256; their hashes and interpretation limits are in the sensitivity summaries. A shared dictionary decomposition does not prove identical glyph form.
 - [Noto CJK](https://github.com/notofonts/noto-cjk), [IPAmj Mincho](https://moji.or.jp/mojikiban/font/), [Jigmo](https://kamichikoichi.github.io/jigmo/) and [Shippori Mincho](https://github.com/fontdasu/ShipporiMincho). The bundles record exact font-file hashes and face indices; the installed Shippori file's build provenance is not independently established.
-- GlyphStudio 0.1.0, supplied source-with-models archive `GlyphStudio-source-with-models-0.1.0.zip`, SHA-256 `6393d4d01db3ccc97de1465e567c05590ba11ee08929a1d62e47f434655a4b81`. Training and test exposure are not documented in the supplied package.
+- GlyphStudio 0.1.0 / `fang718/pp-ocrv6-hanzi-ids-ocr`: supplied source-with-models archive `GlyphStudio-source-with-models-0.1.0.zip`, SHA-256 `6393d4d01db3ccc97de1465e567c05590ba11ee08929a1d62e47f434655a4b81` (weights and configs match `fang718/pp-ocrv6-hanzi-ids-ocr` byte-for-byte). Training and test exposure are not documented in the supplied package.
+- IDScribe v1.0.0 (`kushim-jiang/IDScribe-v1.0.0`, supplied private archive `IDScribe-v1.0.0.zip`, SHA-256 `3380686b3851887c12b367d7bcd483514cfb17cdc89ec89eae22ca97b39570dd`, `compactStruct_best.pt`). Uses ViT-S/16 + 3-layer decoder (27.2M params, 4,275-token vocab) trained on Unicode code charts + synthetic compositions with Extension J held out; overlap with the BabelStone test split is unverified.
