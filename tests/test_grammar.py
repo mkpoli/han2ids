@@ -20,3 +20,52 @@ def test_invalid_sequences():
     assert not valid_ids("⿰")
     assert not valid_ids("亻五")
     assert not valid_ids("⿰亻")
+
+
+def test_batched_beam_and_ensemble_with_cached_encode():
+    import torch
+    from han2ids.grammar import generate, generate_beam, generate_beam_batch, generate_beam_ensemble
+
+    itos = ["<pad>", "<bos>", "<eos>", "<unk>", "⿰", "木", "日"]
+
+    class TinyModel(torch.nn.Module):
+        def __init__(self, prefer_idx: int):
+            super().__init__()
+            self.prefer_idx = prefer_idx
+            self.encode_calls = 0
+
+        def encode(self, images):
+            self.encode_calls += 1
+            return images[:, :1]
+
+        def decode(self, memory, tokens):
+            b, t = tokens.shape
+            logits = torch.full((b, t, len(itos)), -5.0, device=tokens.device)
+            if t == 1:
+                logits[:, -1, 4] = 5.0  # ⿰
+            elif t == 2:
+                logits[:, -1, self.prefer_idx] = 5.0
+                logits[:, -1, 5 if self.prefer_idx == 6 else 6] = 2.0
+            elif t == 3:
+                logits[:, -1, 6] = 5.0  # 日
+            else:
+                logits[:, -1, 2] = 5.0  # EOS
+            return logits
+
+        def forward(self, images, tokens):
+            return self.decode(self.encode(images), tokens)
+
+    m1 = TinyModel(prefer_idx=5)
+    m2 = TinyModel(prefer_idx=5)
+    imgs = torch.zeros((2, 3))
+    toks, conf = generate(m1, imgs, itos, max_len=6)
+    assert m1.encode_calls == 1
+    assert toks.shape[0] == 2 and (conf > 0.5).all()
+
+    single = generate_beam(m1, imgs[:1], itos, k=3, max_len=6)
+    batched = generate_beam_batch(m1, imgs, itos, k=3, max_len=6)
+    assert single[0][0] == "⿰木日"
+    assert batched[0][0][0] == single[0][0] and batched[1][0][0] == "⿰木日"
+
+    ens = generate_beam_ensemble([(m1, imgs), (m2, imgs)], itos, k=3, max_len=6)
+    assert ens[0][0][0] == "⿰木日" and ens[1][0][0] == "⿰木日"

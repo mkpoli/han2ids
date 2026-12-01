@@ -9,7 +9,7 @@ import torch
 from PIL import Image, ImageOps
 
 from .forms import unify
-from .grammar import generate, generate_beam, valid_ids
+from .grammar import generate, generate_beam, generate_beam_ensemble, valid_ids
 from .model import GlyphIDS
 from .tokenizer import Vocabulary
 
@@ -72,7 +72,7 @@ class Reading:
 
 
 class Han2IDS:
-    def __init__(self, checkpoint: str | Path = "models/han2ids-v0.5.pt", device: str | None = None):
+    def __init__(self, checkpoint: str | Path = "models/han2ids-v0.6.pt", device: str | None = None):
         path = Path(checkpoint)
         if not path.exists():
             raise FileNotFoundError(f"Checkpoint not found: {path}")
@@ -104,18 +104,19 @@ class Han2IDS:
         return readings[best]
     @torch.no_grad()
     def read_topk(self, image: Image.Image, k: int = 3, tta: bool = True) -> list[Reading]:
-        choices = variants(image) if tta else variants(image)[:1]
-        best = []
-        for name, picture in choices:
-            readings = generate_beam(self.model, tensor(picture).unsqueeze(0).to(self.device), self.itos, k=k)
-            option = [Reading(text, float(score), name, valid_ids(text)) for text, score in readings]
-            if not best:
-                best = option
-            elif name == 'em':
-                continue
-            elif option and option[0].confidence > best[0].confidence + 0.08 and option[0].valid:
-                best = option
-        return best
+        choices = variants(image)
+        if not tta or len(choices) < 2:
+            readings = generate_beam(self.model, tensor(choices[0][1]).unsqueeze(0).to(self.device), self.itos, k=k)
+            return [Reading(text, float(score), choices[0][0], valid_ids(text)) for text, score in readings]
+        # Probability-level ensemble over em-box and ink-fitted 0.08 margin view.
+        em_pic = choices[0][1]
+        fit_pic = choices[2][1] if len(choices) > 2 else choices[1][1]
+        pairs = [
+            (self.model, tensor(em_pic).unsqueeze(0).to(self.device)),
+            (self.model, tensor(fit_pic).unsqueeze(0).to(self.device)),
+        ]
+        readings = generate_beam_ensemble(pairs, self.itos, k=k)[0]
+        return [Reading(text, float(score), "tta-ens", valid_ids(text)) for text, score in readings]
 
     def read_path(self, path: str | Path, tta: bool = True) -> Reading:
         with Image.open(path) as image:
