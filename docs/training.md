@@ -99,3 +99,19 @@ On the three test images of 䦳, v0.5 reads `⿵門鄉` for Noto, `⿵門鄕󠄂
 
 The script is `scripts/train_v5.py`; per-epoch metrics are in `docs/v0.5-results.json`. The two arms
 shared the GPU with each other and another job; an epoch took 9 to 34 minutes.
+
+## v0.6
+
+v0.6 continues v0.5 for two epochs (`encoder_lr=1e-5`, `decoder_lr=4e-5`, batch size 16, `corrupt=0.12`)
+on 183,398 training items per epoch: all 159,521 training font renders (Noto, IPAmj, Jigmo), 4,178×3
+multi-style composed glyphs (woodblock, regular Kai, fangsong, strictly excluding held-out characters
+and unified labels), and 11,343 character-disjoint historical manuscript/stele crops.
+
+- On the held-out historical manuscript/stele track (555 images, 190 characters), v0.6 rises from
+  0.61% to **40.83%** family-v2 agreement (**55.23%** top-5, **57.74%** component F1).
+- On the matched style track (1,346 images), v0.6 reaches **91.98%** exact / **95.51%** component F1
+  with batched beam5.
+- On the clean track (8,730 images), v0.6 reaches 81.21% exact / 89.94% component F1 (v0.5 remains
+  higher on clean Mincho renders at 84.05% exact with beam5).
+
+The script is `scripts/train_v6.py`; per-epoch metrics and track scores are in `docs/v0.6-results.json`.
