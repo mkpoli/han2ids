@@ -82,22 +82,34 @@ def to_tensor(array: np.ndarray) -> torch.Tensor:
 
 
 def corrupt_image(img: Image.Image, rng: random.Random) -> Image.Image:
+    """Realistic print/book-scan and camera-crop degradations."""
+    # Occasional low-resolution crop simulation (real dictionary/book scan crops)
+    if rng.random() < 0.30:
+        low = rng.randint(44, 112)
+        img = img.resize((low, low), Image.Resampling.BILINEAR).resize((SIZE, SIZE), Image.Resampling.BILINEAR)
     choice = rng.random()
-    if choice < 0.20:
+    if choice < 0.22:
         img = img.filter(ImageFilter.MinFilter(3))
-    elif choice < 0.35:
+    elif choice < 0.38:
         img = img.filter(ImageFilter.MaxFilter(3))
-    elif choice < 0.65:
-        img = img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(0.4, 1.1)))
+    elif choice < 0.68:
+        img = img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(0.4, 1.3)))
     if rng.random() < 0.5:
-        img = img.rotate(rng.uniform(-3.0, 3.0), resample=Image.Resampling.BILINEAR, fillcolor=255)
+        img = img.rotate(rng.uniform(-3.5, 3.5), resample=Image.Resampling.BILINEAR, fillcolor=255)
     arr = np.asarray(img, dtype=np.float32)
-    if rng.random() < 0.4:
-        arr = np.clip(arr * rng.uniform(0.85, 1.05) + rng.uniform(-12.0, 8.0), 0, 255)
-    if rng.random() < 0.35:
-        noise = np.random.default_rng(rng.randrange(1 << 30)).normal(0.0, rng.uniform(2.0, 7.0), arr.shape)
+    # Paper tone / contrast / low-contrast scan shift
+    if rng.random() < 0.50:
+        bg = rng.uniform(185.0, 255.0)
+        ink = rng.uniform(0.0, 55.0)
+        arr = ink + (arr / 255.0) * (bg - ink)
+    # Occasional hard threshold / photocopy binarization
+    if rng.random() < 0.20:
+        thr = rng.uniform(110.0, 180.0)
+        arr = np.where(arr < thr, rng.uniform(0.0, 35.0), rng.uniform(225.0, 255.0))
+    if rng.random() < 0.45:
+        noise = np.random.default_rng(rng.randrange(1 << 30)).normal(0.0, rng.uniform(3.0, 12.0), arr.shape)
         arr = np.clip(arr + noise, 0, 255)
-    return Image.fromarray(arr.astype(np.uint8), mode="L")
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="L")
 
 
 class MultiFontRenderer:
@@ -400,8 +412,18 @@ def train_router_stage(
         for ch in c_pool:
             if count >= per_domain:
                 break
-            face = rng.choice(s_faces)
-            im = style_renderer.render(face, ch, padding=rng.randint(10, 18), em_box=(rng.random() < 0.35))
+            # Include 25% degraded Mincho book-scan renders in print-style so noisy printed
+            # book crops route to print-style rather than ancient brush historical.
+            if rng.random() < 0.25:
+                face = rng.choice(m_faces)
+                im = mincho_renderer.render(face, ch, padding=rng.randint(8, 20), em_box=(rng.random() < 0.35))
+                if im is not None:
+                    im = corrupt_image(im, rng)
+            else:
+                face = rng.choice(s_faces)
+                im = style_renderer.render(face, ch, padding=rng.randint(10, 18), em_box=(rng.random() < 0.35))
+                if im is not None and rng.random() < 0.25:
+                    im = corrupt_image(im, rng)
             if im is not None:
                 imgs_by_label.append((im, 1))
                 count += 1
@@ -660,10 +682,10 @@ def main() -> None:
             rng.shuffle(covered)
             for c in covered[:3500]:
                 style_font_items.append((c, face, labels[c]))
-        # 15% clean Mincho replay
+        # 20% Mincho replay (including degraded book scans via corrupt_prob=0.35)
         m_faces = mincho_renderer.available_faces()
         combined_renderer = MultiFontRenderer(args.fonts_root, {**MINCHO_FACES, **DEFAULT_STYLE_FACES})
-        for c in rng.sample(train_chars, min(4000, len(train_chars))):
+        for c in rng.sample(train_chars, min(6000, len(train_chars))):
             style_font_items.append((c, rng.choice(m_faces), labels[c]))
 
         ds_style = AdapterDataset(
@@ -672,7 +694,7 @@ def main() -> None:
             hist_items=[],
             renderer=combined_renderer,
             vocab=vocab,
-            corrupt_prob=0.15,
+            corrupt_prob=0.35,
             seed=args.seed + 1,
         )
         # Val set: val chars rendered across the style faces

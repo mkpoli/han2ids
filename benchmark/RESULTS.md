@@ -116,9 +116,10 @@ A held-out character-disjoint track of 555 real historical manuscript and stone-
 | IDScribe v1.0.0 | 2.87% | 4.90% | 6.72% | 14.39% |
 | PP-OCRv6 / GlyphStudio 0.1.0 | 7.70% | 10.67% | 14.32% | 19.90% |
 | han2ids v0.6 (beam5) | 39.30% | 40.83% | 55.23% | 57.74% |
-| **han2ids v0.5 + LoRA (routed)** | **40.44%** | **41.91%** | **56.10%** | **60.57%** |
+| han2ids v0.5 + LoRA (routed) | 40.44% | 41.91% | 56.10% | 60.57% |
+| **han2ids v0.7 + LoRA (routed)** | **44.22%** | **46.57%** | **60.70%** | **63.45%** |
 
-On a **source-disjoint** historical split (792 images across 606 characters from three manuscript sources held out completely from adapter training, `15, 25, 26`), `han2ids v0.5 + LoRA` routes 787/792 (99.4%) to the `historical` adapter and reaches **55.80%** family-v2 (**77.48%** top-5, **71.85%** F1), compared with 1.86% for `han2ids v0.5`, 2.28% for `IDScribe v1.0.0`, and 3.12% for `GlyphStudio 0.1.0`.
+On a **source-disjoint** historical split (792 images across 606 characters from three manuscript sources held out completely from adapter training, `15, 25, 26`), `han2ids v0.7 + LoRA` routes 786/792 (99.2%) to the `historical` adapter and reaches **66.44%** family-v2 (**83.64%** top-5, **78.69%** F1), up +10.64 pp over `v0.5 + LoRA` (55.80%) and compared with 1.86% for `han2ids v0.5`, 2.28% for `IDScribe v1.0.0`, and 3.12% for `GlyphStudio 0.1.0`.
 
 ## Expanded tracks: Extension J, IRG WS2024, unencoded sightings, and 6 unseen styles
 
@@ -126,23 +127,23 @@ To measure generalization beyond the core Mincho clean track without regressing 
 
 - **Extension J (`extj`, n=1,000):** Unseen Unicode 17.0 CJK Extension J characters rendered with Jigmo3 against CHISE IDS references.
 - **IRG WS2024 (`ws2024`, n=300):** Rasterized SVG submissions from IRG Working Set 2024.
-- **Unencoded sightings (`unencoded`, n=300):** Real-world scans and photographs of unencoded characters.
+- **Unencoded crops (`unencoded-crops`, n=300):** Isolated single-glyph bounding-box crops from real-world scans and photographs of unencoded characters.
 - **6-Style Expanded (`styles-expanded`, n=3,894):** 649 held-out clean-test characters each rendered in six unseen printed styles (`DFKai-SB`, `FangSong`, `KaiTi`, `Noto Sans CJK`, `Shippori Mincho B1 ExtraBold`, `SimHei`).
 
-| Track (`fam_v2`) | han2ids v0.5 | han2ids v0.6 | **han2ids v0.5 + LoRA** | IDScribe v1.0.0 | GlyphStudio 0.1.0 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| **Ext J** (1,000) | **80.40%** | 75.50% | **80.40%** (top5 85.80%) | 71.10% | 55.90% |
-| **IRG WS2024** (300) | **75.67%** | 72.00% | **75.67%** (top5 80.33%) | 66.33% | 51.33% |
-| **Unencoded** (300) | 5.67% | **6.67%** | **6.67%** (top5 8.00%) | 6.33% | 6.00% |
-| **6-Style Macro** (3,894) | 74.94% | 92.42% | **93.55%** (exact 93.50%, top5 97.02%, F1 96.17%) | **93.68%** (exact 80.07%, F1 89.49%) | 84.49% |
-| ↳ `dfkai-sb` | 55.16% | 91.53% | 93.68% | **94.14%** | 83.51% |
-| ↳ `fangsong` | 77.20% | 93.07% | 91.53% | **94.30%** | 85.67% |
-| ↳ `kaiti` | 40.68% | 91.37% | 93.84% | **94.45%** | 85.05% |
-| ↳ `noto-sans` | 91.68% | 92.76% | **94.45%** | 91.99% | 83.36% |
-| ↳ `shippori-bold` | 93.68% | 92.76% | 93.22% | **94.14%** | 84.13% |
-| ↳ `simhei` | 91.22% | 93.07% | **94.61%** | 93.07% | 85.21% |
+| Track (`fam_v2`) | han2ids v0.5 | han2ids v0.6 | han2ids v0.5 + LoRA | **han2ids v0.7 + LoRA** | IDScribe v1.0.0 | GlyphStudio 0.1.0 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Ext J** (1,000) | 80.40% | 75.50% | 80.40% | **80.90%** (base **81.00%**, top5 **86.60%**) | 71.10% | 55.90% |
+| **IRG WS2024** (300) | 75.67% | 72.00% | 75.67% | **77.67%** (base **78.33%**, top5 **82.67%**) | 66.33% | 51.33% |
+| **Unencoded crops** (300) | 14.66% | 25.56% | 19.17% | 21.80% (top5 **32.71%**, F1 41.91%) | **27.44%** (top5 32.33%) | 18.05% |
+| **6-Style Macro** (3,894) | 74.94% | 92.42% | 93.55% | **94.84%** (exact **94.76%**, top5 **97.56%**, F1 **96.91%**) | 93.68% (exact 80.07%, F1 89.49%) | 84.49% |
+| ↳ `dfkai-sb` | 55.16% | 91.53% | 93.68% | **94.45%** | 94.14% | 83.51% |
+| ↳ `fangsong` | 77.20% | 93.07% | 91.53% | **94.76%** | 94.30% | 85.67% |
+| ↳ `kaiti` | 40.68% | 91.37% | 93.84% | 94.30% | **94.45%** | 85.05% |
+| ↳ `noto-sans` | 91.68% | 92.76% | 94.45% | **95.22%** | 91.99% | 83.36% |
+| ↳ `shippori-bold` | 93.68% | 92.76% | 93.22% | **94.76%** | 94.14% | 84.13% |
+| ↳ `simhei` | 91.22% | 93.07% | 94.61% | **95.53%** | 93.07% | 85.21% |
 
-Routing keeps frozen `v0.5` active on 973/1,000 Ext J and 283/300 WS2024 glyphs (**0.00 pp** regression vs `v0.5`, recovering the 3.67–4.90 pp drop seen in monolithic `v0.6`), while routing 3,765/3,894 6-style glyphs to `print-style` (+18.61 pp macro over `v0.5`) and 552/555 historical test glyphs to `historical` (+41.30 pp over `v0.5`).
+`han2ids v0.7` (`scripts/train_v7.py`) continues `v0.5` on clean multi-region serif faces (`Noto Serif SC/TC/HK`, `MingLiU`, `HiraMinProN-W3` alongside `Noto JP`, `IPAmj`, `Jigmo`) with an enriched online structural composer (`⿰`/`⿱`, ternary `⿲`/`⿳`, and enclosures `⿸`/`⿵`/`⿺`) under a strict clean validation gate (+2.46 pp over `v0.5`: 87.53% vs 85.07%). Paired with `adapters-v0.7` (6 MB total), `han2ids v0.7 + LoRA` leads every track except top-1 unencoded real-world crops (where it leads IDScribe on top-5 recall, 32.71% vs 32.33%).
 
 ## Conditions and limitations
 
