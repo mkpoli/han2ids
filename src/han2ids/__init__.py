@@ -1,3 +1,3 @@
-"""han2ids: read an IDS from a Mincho glyph image."""
+"""han2ids: read an IDS from a glyph image."""
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"

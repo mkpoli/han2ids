@@ -3,11 +3,11 @@
 Read an ideographic description sequence (IDS) from a glyph image. One image in,
 one sequence out: `⿰𠤕⿱龴疋`.
 
-The base model (`han2ids-v0.5.pt`) targets clean printed Mincho and Song glyphs across Unicode CJK blocks (including Extension J and IRG working sets). Optional lightweight LoRA adapters (`--adapter-dir`, 6 MB total with a frozen-encoder `DomainRouter`) extend coverage to Sans, Kai, Fangsong, Bold, and historical manuscript/stele crops with 0.00 pp regression on clean printed inputs.
+The base model (`han2ids-v0.7.pt`) targets clean printed Mincho and Song glyphs across Unicode CJK blocks (including Extension J and IRG working sets). Optional lightweight LoRA adapters (`--adapter-dir`, 6 MB total with a frozen-encoder `DomainRouter`) extend coverage to Sans, Kai, Fangsong, Bold, and historical manuscript/stele crops with near-zero overhead on clean printed inputs.
 
 ![han2ids v0.3 capability gallery](docs/gallery-v0.3-cover.png)
 
-Status: `han2ids-v0.5` paired with cached-encoder batched beam search and optional routed LoRA adapters (`print-style`, `historical`). Across held-out benchmarks (`component-families-v2.json`), routed `v0.5 + LoRA` matches frozen `v0.5` on Extension J (80.40% vs 71.10% IDScribe) and IRG WS2024 (75.67% vs 66.33% IDScribe), reaches 93.55% macro family-v2 (97.02% top-5, 96.17% component F1) across six unseen printed styles (DFKai-SB, FangSong, KaiTi, Noto Sans, Shippori ExtraBold, SimHei), and reaches 41.91% family-v2 on held-out historical manuscript and stone-stele crops (555 images, 156 unseen characters). See the [benchmark results](benchmark/RESULTS.md), [protocol](benchmark/PROTOCOL.md) and [leak audit](docs/leak.md).
+Status: `han2ids-v0.7` paired with cached-encoder batched beam search and optional routed LoRA adapters (`print-style`, `historical`). Across held-out benchmarks (`component-families-v2.json`), routed `v0.7 + LoRA` reaches 80.90% (81.00% base) on Extension J (vs 71.10% IDScribe), 77.67% (78.33% base) on IRG WS2024 (vs 66.33% IDScribe), 94.84% macro family-v2 (94.76% exact, 97.56% top-5, 96.91% component F1) across six unseen printed styles (DFKai-SB, FangSong, KaiTi, Noto Sans, Shippori ExtraBold, SimHei), 46.57% on held-out historical manuscript and stone-stele crops (555 images, 156 unseen characters), and 66.44% on unseen historical sources (792 images). See the [benchmark results](benchmark/RESULTS.md), [protocol](benchmark/PROTOCOL.md) and [leak audit](docs/leak.md).
 
 The browser demo is at <https://ids.mkpo.li/ocr/>, beside the [IDS Workshop](https://ids.mkpo.li/)
 ([ids-input](https://github.com/mkpoli/ids-input)), where a reading can be opened and edited.
@@ -17,11 +17,14 @@ The browser demo is at <https://ids.mkpo.li/ocr/>, beside the [IDS Workshop](htt
 ```sh
 uv sync
 mkdir -p models
-curl -L -o models/han2ids-v0.5.pt \
-  https://github.com/mkpoli/han2ids/releases/download/v0.5.0/han2ids-v0.5.pt
+curl -L -o models/han2ids-v0.7.pt \
+  https://github.com/mkpoli/han2ids/releases/download/v0.7.0/han2ids-v0.7.pt
+curl -L -o models/adapters-v0.7.tar.gz \
+  https://github.com/mkpoli/han2ids/releases/download/v0.7.0/adapters-v0.7.tar.gz
+tar -xzf models/adapters-v0.7.tar.gz -C models
 ```
 
-The base checkpoint is 135 MB. It is not committed.
+The base checkpoint is 135 MB and the routed adapter bundle is 6 MB. They are not committed.
 
 ## Use
 
@@ -29,8 +32,8 @@ The base checkpoint is 135 MB. It is not committed.
 uv run han2ids samples/疑.png
 ```
 
-The default checkpoint is `models/han2ids-v0.5.pt`. Point at another with `--checkpoint`, or set
-`HAN2IDS_MODEL`. Pass `--adapter-dir models/adapters-v0.5` to enable automatic domain routing across
+The default checkpoint is `models/han2ids-v0.7.pt`. Point at another with `--checkpoint`, or set
+`HAN2IDS_MODEL`. Pass `--adapter-dir models/adapters-v0.7` to enable automatic domain routing across
 Mincho/Song (frozen base), non-Mincho printed styles (`print-style` LoRA), and historical crops
 (`historical` LoRA). Each line gives the reading of the printed form, the unified reading and the
 confidence; see `docs/font-variants.md`. `--json` adds the chosen preprocessing variant;

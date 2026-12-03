@@ -15,7 +15,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="han2ids", description="Read an IDS from a Mincho glyph image.")
     parser.add_argument("images", nargs="+", type=Path)
     parser.add_argument("--checkpoint", type=Path,
-                        default=Path(os.environ.get("HAN2IDS_MODEL", "models/han2ids-v0.5.pt")))
+                        default=Path(os.environ.get("HAN2IDS_MODEL", "models/han2ids-v0.7.pt")))
     parser.add_argument("--adapter-dir", type=Path, default=None,
                         help="directory containing router.pt and adapter-*.pt for multi-style/historical routing")
     parser.add_argument("--router-threshold", type=float, default=0.65,

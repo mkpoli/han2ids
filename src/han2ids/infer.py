@@ -76,7 +76,7 @@ class Reading:
 class Han2IDS:
     def __init__(
         self,
-        checkpoint: str | Path = "models/han2ids-v0.5.pt",
+        checkpoint: str | Path = "models/han2ids-v0.7.pt",
         device: str | None = None,
         *,
         router: str | Path | None = None,

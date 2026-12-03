@@ -1,0 +1,44 @@
+{
+  "version": "0.7.0",
+  "checkpoint": "models/han2ids-v0.7.pt",
+  "checkpoint_sha256": "d05ad397d462cfad7e60630fbf587b5a5540d95d9a6ac2420125d73bd18e2099",
+  "adapters_bundle": "models/adapters-v0.7.tar.gz",
+  "adapters_bundle_sha256": "2fb7cdcf7780c00f3e374393abbc653eabac1f85f3182189f41a4c165f146ec4",
+  "base_clean_val_unified": 0.8753,
+  "baseline_v0.5_clean_val_unified": 0.8507,
+  "tracks_family_v2": {
+    "extj_1000": {
+      "v0.7_base": {"exact": 0.7710, "family_v2": 0.8100, "top5": 0.8650, "f1": 0.8743},
+      "v0.7_routed": {"exact": 0.7700, "family_v2": 0.8090, "top5": 0.8660, "f1": 0.8737}
+    },
+    "ws2024_300": {
+      "v0.7_base": {"exact": 0.7400, "family_v2": 0.7833, "top5": 0.8233, "f1": 0.8620},
+      "v0.7_routed": {"exact": 0.7333, "family_v2": 0.7767, "top5": 0.8267, "f1": 0.8580}
+    },
+    "unencoded_crops_300": {
+      "v0.7_routed": {"exact": 0.1833, "family_v2": 0.2180, "top5": 0.3271, "f1": 0.4191}
+    },
+    "styles_expanded_3894": {
+      "v0.7_routed": {
+        "exact": 0.9476,
+        "family_v2": 0.9484,
+        "top5": 0.9756,
+        "f1": 0.9691,
+        "per_style_family_v2": {
+          "dfkai-sb": 0.9445,
+          "fangsong": 0.9476,
+          "kaiti": 0.9430,
+          "noto-sans": 0.9522,
+          "shippori-bold": 0.9476,
+          "simhei": 0.9553
+        }
+      }
+    },
+    "historical_char_disjoint_555": {
+      "v0.7_routed": {"exact": 0.4422, "family_v2": 0.4657, "top5": 0.6070, "f1": 0.6345}
+    },
+    "historical_source_disjoint_792": {
+      "v0.7_routed": {"exact": 0.6474, "family_v2": 0.6644, "top5": 0.8364, "f1": 0.7869}
+    }
+  }
+}
