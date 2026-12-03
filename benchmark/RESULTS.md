@@ -145,6 +145,26 @@ To measure generalization beyond the core Mincho clean track without regressing 
 
 `han2ids v0.7` (`scripts/train_v7.py`) continues `v0.5` on clean multi-region serif faces (`Noto Serif SC/TC/HK`, `MingLiU`, `HiraMinProN-W3` alongside `Noto JP`, `IPAmj`, `Jigmo`) with an enriched online structural composer (`⿰`/`⿱`, ternary `⿲`/`⿳`, and enclosures `⿸`/`⿵`/`⿺`) under a strict clean validation gate (+2.46 pp over `v0.5`: 87.53% vs 85.07%). Paired with `adapters-v0.7` (6 MB total), `han2ids v0.7 + LoRA` leads every track except top-1 unencoded real-world crops (where it leads IDScribe on top-5 recall, 32.71% vs 32.33%).
 
+## Large-charset 10-font track (`big-fonts`)
+
+5,000 held-out test images (500 characters per font, stratified up to 250 BMP/ExtA + 250 ExtB+ each) across major large-charset CJK families (`IPAmj`, `Jigmo/Jigmo2/Jigmo3`, `SimSun+ExtB+ExtG`, `MingLiU+ExtB`, `MS Mincho`, `MS Gothic`, `Microsoft JhengHei`, and `Noto` Light/Black extremes), scored with `component-families-v2.json`:
+
+| Font (n=500) | `han2ids v0.5` | `han2ids v0.6` | `han2ids v0.7` base | **`han2ids v0.7 + LoRA`** | `IDScribe v1.0.0` | `GlyphStudio 0.1.0` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **10-Font Macro** (`fam_v2`) | 81.81% | 82.42% | 83.98% | **87.24%** (top-5 **92.34%**, F1 **92.26%**) | 84.60% (top-5 88.01%) | 73.83% |
+| `ipamj` (250 ExtB+) | 87.80% | 88.41% | 90.24% | **90.65%** | 89.84% | 75.00% |
+| `jigmo` (250 ExtB+) | 86.87% | 85.45% | 88.89% | **89.09%** | 84.85% | 71.92% |
+| `simsun-full` (250 ExtB+) | 87.65% | 85.02% | **90.08%** | 89.88% | 84.41% | 73.89% |
+| `mingliu-full` (250 ExtB+) | 84.41% | 82.79% | **86.84%** | **86.84%** | 86.23% | 70.85% |
+| `ms-gothic` | 89.07% | 90.89% | 88.06% | **94.53%** | 92.11% | 82.19% |
+| `ms-mincho` | 93.12% | 92.71% | 93.72% | **93.93%** | 93.52% | 83.20% |
+| `msjh` | 89.38% | 90.98% | 91.78% | **93.79%** | 92.18% | 80.96% |
+| `noto-sans-light` | 89.13% | 88.73% | 91.75% | **93.56%** | 90.14% | 79.48% |
+| `noto-serif-black` | 88.91% | 87.50% | 91.13% | **91.73%** | 87.10% | 77.02% |
+| `noto-sans-black` | 29.29% | 42.63% | 28.08% | 58.38% | 61.01% | **77.78%** |
+
+`han2ids v0.7 + LoRA` leads 9 of 10 fonts (and macro by +2.64 pp over IDScribe and +13.41 pp over GlyphStudio), while `noto-sans-black` exposes ultra-heavy sans weights as the clearest remaining gap for the `print-style` adapter.
+
 ## Conditions and limitations
 
 - **References:** Of the 10,076 clean and style images, 181 have labels accepted by one reviewer; the rest are unreviewed. The evaluation uses the source manifest's first usable IDS; a regional sequence and the visible font form may differ. GlyphStudio's enhanced IDS notation is not fully supported: on the clean track 47 top-one outputs are unsupported and nine malformed under this evaluator. Unsupported outputs remain in the score denominator and are reported separately.
