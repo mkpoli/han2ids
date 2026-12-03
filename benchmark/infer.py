@@ -119,7 +119,30 @@ class HanAdapter:
         self.generate_beam_batch = getattr(sys.modules["han2ids.grammar"], "generate_beam_batch", None)
         # The shipped reader loads the checkpoint's own itos and args.
         # Checkpoints must be trusted: the shipped loader uses weights_only=False.
-        self.reader = Han2IDS(args.checkpoint, device=None if args.device == "auto" else args.device)
+        adapter_dir = getattr(args, "adapter_dir", None)
+        router_path = getattr(args, "router", None)
+        adapters_map = None
+        if adapter_dir is not None:
+            ad = Path(adapter_dir)
+            if router_path is None and (ad / "router.pt").exists():
+                router_path = ad / "router.pt"
+            adapters_map = {}
+            for name in ("print-style", "historical"):
+                cand = ad / f"adapter-{name}.pt"
+                if cand.exists():
+                    adapters_map[name] = cand
+        reader_kwargs = {}
+        if router_path is not None or adapters_map:
+            reader_kwargs = {
+                "router": router_path,
+                "adapters": adapters_map,
+                "router_threshold": getattr(args, "router_threshold", 0.65),
+            }
+        self.reader = Han2IDS(
+            args.checkpoint,
+            device=None if args.device == "auto" else args.device,
+            **reader_kwargs,
+        )
         self.decode = args.decode
         self.tta = not args.no_tta
 
@@ -129,21 +152,26 @@ class HanAdapter:
             # one call to the same grammar-constrained greedy decoder.
             batch = self.torch.stack([self.tensor(self.variants(image)[0][1]) for image in images])
             tokens, confidence = self.generate(self.reader.model, batch.to(self.reader.device), self.reader.itos)
-            return [[{"text": self.unify(text), "score": float(confidence[i]), "variant": "em",
+            return [[{"text": self.unify(text), "raw_text": text, "score": float(confidence[i]), "variant": "em",
                       "valid": bool(self.valid_ids(text))}]
                     for i, text in enumerate(self.reader.vocab.decode(row.tolist()) for row in tokens)]
         if self.decode == "beam5-batched":
+            if getattr(self.reader, "router", None) is not None and getattr(self.reader, "loaded_adapters", None):
+                batch_readings, _ = self.reader.read_batch_topk(images, k=5)
+                return [[{"text": self.unify(x.ids), "raw_text": x.ids, "score": float(x.confidence),
+                          "variant": x.variant, "valid": bool(x.valid)} for x in readings]
+                        for readings in batch_readings]
             batch = self.torch.stack([self.tensor(self.variants(image)[0][1]) for image in images])
             beam_lists = self.generate_beam_batch(self.reader.model, batch.to(self.reader.device),
                                                   self.reader.itos, k=5)
-            return [[{"text": self.unify(text), "score": float(score), "variant": "em",
+            return [[{"text": self.unify(text), "raw_text": text, "score": float(score), "variant": "em",
                       "valid": bool(self.valid_ids(text))} for text, score in readings]
                     for readings in beam_lists]
         results = []
         for image in images:
             readings = ([self.reader.read(image, tta=self.tta)] if self.decode == "greedy"
                         else self.reader.read_topk(image, k=5, tta=self.tta))
-            results.append([{"text": self.unify(x.ids), "score": float(x.confidence),
+            results.append([{"text": self.unify(x.ids), "raw_text": x.ids, "score": float(x.confidence),
                              "variant": x.variant, "valid": bool(x.valid)} for x in readings])
         return results
 
@@ -422,6 +450,9 @@ def parser():
     p.add_argument("--limit", type=positive)
     p.add_argument("--decode", choices=("greedy", "greedy-batched", "beam5", "beam5-batched"), default="greedy")
     p.add_argument("--no-tta", action="store_true", help="han2ids em-box only")
+    p.add_argument("--adapter-dir", type=Path, default=None, help="directory with router.pt and adapter-*.pt")
+    p.add_argument("--router", type=Path, default=None, help="override router.pt path")
+    p.add_argument("--router-threshold", type=float, default=0.65, help="min router confidence to activate an adapter")
     return p
 
 

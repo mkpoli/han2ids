@@ -9,8 +9,10 @@ import torch
 from PIL import Image, ImageOps
 
 from .forms import unify
-from .grammar import generate, generate_beam, generate_beam_ensemble, valid_ids
+from .grammar import generate, generate_beam, generate_beam_batch, generate_beam_ensemble, valid_ids
+from .lora import load_adapter, set_adapter
 from .model import GlyphIDS
+from .router import DomainRouter
 from .tokenizer import Vocabulary
 
 SIZE = 224
@@ -72,7 +74,15 @@ class Reading:
 
 
 class Han2IDS:
-    def __init__(self, checkpoint: str | Path = "models/han2ids-v0.6.pt", device: str | None = None):
+    def __init__(
+        self,
+        checkpoint: str | Path = "models/han2ids-v0.5.pt",
+        device: str | None = None,
+        *,
+        router: str | Path | None = None,
+        adapters: dict[str, str | Path] | None = None,
+        router_threshold: float = 0.65,
+    ):
         path = Path(checkpoint)
         if not path.exists():
             raise FileNotFoundError(f"Checkpoint not found: {path}")
@@ -84,15 +94,47 @@ class Han2IDS:
         self.model.load_state_dict(payload["model"])
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.model.to(self.device).eval()
+        self.router: DomainRouter | None = None
+        self.loaded_adapters: set[str] = set()
+        self.router_threshold = float(router_threshold)
+        if router is not None:
+            self.router = DomainRouter.load(router, device=self.device)
+        if adapters:
+            for name, adapter_path in adapters.items():
+                loaded = load_adapter(self.model, adapter_path, adapter_name=name)
+                self.loaded_adapters.add(loaded)
+            set_adapter(self.model, None)
+
+    @torch.no_grad()
+    def route_tensors(self, batch: torch.Tensor) -> list[str | None]:
+        """Select adapter name (or None for frozen base) for each tensor in a batch."""
+        if self.router is None or not self.loaded_adapters:
+            return [None] * batch.size(0)
+        set_adapter(self.model, None)
+        memory = self.model.encode(batch)
+        labels, confs = self.router.predict(memory)
+        chosen: list[str | None] = []
+        for label, conf in zip(labels, confs.tolist()):
+            if label != "print-mincho" and label in self.loaded_adapters and conf >= self.router_threshold:
+                chosen.append(label)
+            else:
+                chosen.append(None)
+        return chosen
 
     @torch.no_grad()
     def read(self, image: Image.Image, tta: bool = True) -> Reading:
         choices = variants(image) if tta else variants(image)[:1]
-        readings = []
-        for name, picture in choices:
-            tokens, confidence = generate(self.model, tensor(picture).unsqueeze(0).to(self.device), self.itos)
-            text = self.vocab.decode(tokens[0].tolist())
-            readings.append(Reading(text, float(confidence[0]), name, valid_ids(text)))
+        adapter = self.route_tensors(tensor(choices[0][1]).unsqueeze(0).to(self.device))[0]
+        set_adapter(self.model, adapter)
+        try:
+            readings = []
+            for name, picture in choices:
+                tokens, confidence = generate(self.model, tensor(picture).unsqueeze(0).to(self.device), self.itos)
+                text = self.vocab.decode(tokens[0].tolist())
+                readings.append(Reading(text, float(confidence[0]), name, valid_ids(text)))
+        finally:
+            if self.loaded_adapters:
+                set_adapter(self.model, None)
         best = 0
         if not readings[0].valid:
             valid = [i for i, item in enumerate(readings) if item.valid]
@@ -102,21 +144,50 @@ class Han2IDS:
                 if readings[i].valid and readings[i].confidence > readings[0].confidence + 0.08:
                     best = i
         return readings[best]
+
     @torch.no_grad()
     def read_topk(self, image: Image.Image, k: int = 3, tta: bool = True) -> list[Reading]:
         choices = variants(image)
-        if not tta or len(choices) < 2:
-            readings = generate_beam(self.model, tensor(choices[0][1]).unsqueeze(0).to(self.device), self.itos, k=k)
-            return [Reading(text, float(score), choices[0][0], valid_ids(text)) for text, score in readings]
-        # Probability-level ensemble over em-box and ink-fitted 0.08 margin view.
-        em_pic = choices[0][1]
-        fit_pic = choices[2][1] if len(choices) > 2 else choices[1][1]
-        pairs = [
-            (self.model, tensor(em_pic).unsqueeze(0).to(self.device)),
-            (self.model, tensor(fit_pic).unsqueeze(0).to(self.device)),
-        ]
-        readings = generate_beam_ensemble(pairs, self.itos, k=k)[0]
-        return [Reading(text, float(score), "tta-ens", valid_ids(text)) for text, score in readings]
+        adapter = self.route_tensors(tensor(choices[0][1]).unsqueeze(0).to(self.device))[0]
+        set_adapter(self.model, adapter)
+        try:
+            if not tta or len(choices) < 2:
+                readings = generate_beam(self.model, tensor(choices[0][1]).unsqueeze(0).to(self.device), self.itos, k=k)
+                return [Reading(text, float(score), choices[0][0], valid_ids(text)) for text, score in readings]
+            # Probability-level ensemble over em-box and ink-fitted 0.08 margin view.
+            em_pic = choices[0][1]
+            fit_pic = choices[2][1] if len(choices) > 2 else choices[1][1]
+            pairs = [
+                (self.model, tensor(em_pic).unsqueeze(0).to(self.device)),
+                (self.model, tensor(fit_pic).unsqueeze(0).to(self.device)),
+            ]
+            readings = generate_beam_ensemble(pairs, self.itos, k=k)[0]
+            return [Reading(text, float(score), "tta-ens", valid_ids(text)) for text, score in readings]
+        finally:
+            if self.loaded_adapters:
+                set_adapter(self.model, None)
+
+    @torch.no_grad()
+    def read_batch_topk(self, images: list[Image.Image], k: int = 5) -> tuple[list[list[Reading]], list[str | None]]:
+        """Batched em-box beam search with per-image domain routing."""
+        batch = torch.stack([tensor(variants(image)[0][1]) for image in images]).to(self.device)
+        chosen = self.route_tensors(batch)
+        grouped: dict[str | None, list[int]] = {}
+        for idx, adapter in enumerate(chosen):
+            grouped.setdefault(adapter, []).append(idx)
+        out: list[list[Reading]] = [[] for _ in range(len(images))]
+        try:
+            for adapter, indices in grouped.items():
+                set_adapter(self.model, adapter)
+                sub = batch[indices]
+                beam_lists = generate_beam_batch(self.model, sub, self.itos, k=k)
+                tag = f"em:{adapter}" if adapter else "em"
+                for i, readings in zip(indices, beam_lists):
+                    out[i] = [Reading(text, float(score), tag, valid_ids(text)) for text, score in readings]
+        finally:
+            if self.loaded_adapters:
+                set_adapter(self.model, None)
+        return out, chosen
 
     def read_path(self, path: str | Path, tta: bool = True) -> Reading:
         with Image.open(path) as image:

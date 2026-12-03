@@ -15,7 +15,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="han2ids", description="Read an IDS from a Mincho glyph image.")
     parser.add_argument("images", nargs="+", type=Path)
     parser.add_argument("--checkpoint", type=Path,
-                        default=Path(os.environ.get("HAN2IDS_MODEL", "models/han2ids-v0.6.pt")))
+                        default=Path(os.environ.get("HAN2IDS_MODEL", "models/han2ids-v0.5.pt")))
+    parser.add_argument("--adapter-dir", type=Path, default=None,
+                        help="directory containing router.pt and adapter-*.pt for multi-style/historical routing")
+    parser.add_argument("--router-threshold", type=float, default=0.65,
+                        help="minimum router confidence to switch from the frozen base to a domain adapter")
     parser.add_argument("--json", action="store_true", help="one JSON object per image")
     parser.add_argument("--no-tta", action="store_true", help="use only the em-box reading")
     parser.add_argument("--top-k", type=int, default=1, help="beam alternatives, at most this many")
@@ -28,7 +32,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.variants and args.top_k > 1:
         parser.error("--variants names the form of one reading; drop --top-k")
 
-    reader = Han2IDS(args.checkpoint)
+    router_path = None
+    adapters_map = None
+    if args.adapter_dir is not None:
+        ad = args.adapter_dir
+        if (ad / "router.pt").exists():
+            router_path = ad / "router.pt"
+        adapters_map = {
+            name: ad / f"adapter-{name}.pt"
+            for name in ("print-style", "historical")
+            if (ad / f"adapter-{name}.pt").exists()
+        }
+    reader = Han2IDS(args.checkpoint, router=router_path, adapters=adapters_map, router_threshold=args.router_threshold)
     matcher = None
     if args.variants:
         from .variants import VariantMatcher
