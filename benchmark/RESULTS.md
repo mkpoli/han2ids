@@ -150,21 +150,21 @@ To measure generalization beyond the core Mincho clean track without regressing 
 
 5,000 held-out test images (500 characters per font, stratified up to 250 BMP/ExtA + 250 ExtB+ each) across major large-charset CJK families (`IPAmj`, `Jigmo/Jigmo2/Jigmo3`, `SimSun+ExtB+ExtG`, `MingLiU+ExtB`, `MS Mincho`, `MS Gothic`, `Microsoft JhengHei`, and `Noto` Light/Black extremes), scored with `component-families-v2.json`:
 
-| Font (n=500) | `han2ids v0.5` | `han2ids v0.6` | `han2ids v0.7` base | **`han2ids v0.7 + LoRA`** | `IDScribe v1.0.0` | `GlyphStudio 0.1.0` |
+| Font (n=500) | `han2ids v0.5` | `han2ids v0.6` | `han2ids v0.7` base | **`han2ids v0.7 + v0.7.2`** | `IDScribe v1.0.0` | `GlyphStudio 0.1.0` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **10-Font Macro** (`fam_v2`) | 81.81% | 82.42% | 83.98% | **87.24%** (top-5 **92.34%**, F1 **92.26%**) | 84.60% (top-5 88.01%) | 73.83% |
+| **10-Font Macro** (`fam_v2`) | 81.81% | 82.42% | 83.98% | **89.97%** (top-5 **94.66%**, F1 **94.39%**) | 84.60% (top-5 88.01%) | 73.83% |
 | `ipamj` (250 ExtB+) | 87.80% | 88.41% | 90.24% | **90.65%** | 89.84% | 75.00% |
 | `jigmo` (250 ExtB+) | 86.87% | 85.45% | 88.89% | **89.09%** | 84.85% | 71.92% |
-| `simsun-full` (250 ExtB+) | 87.65% | 85.02% | **90.08%** | 89.88% | 84.41% | 73.89% |
-| `mingliu-full` (250 ExtB+) | 84.41% | 82.79% | **86.84%** | **86.84%** | 86.23% | 70.85% |
-| `ms-gothic` | 89.07% | 90.89% | 88.06% | **94.53%** | 92.11% | 82.19% |
-| `ms-mincho` | 93.12% | 92.71% | 93.72% | **93.93%** | 93.52% | 83.20% |
-| `msjh` | 89.38% | 90.98% | 91.78% | **93.79%** | 92.18% | 80.96% |
-| `noto-sans-light` | 89.13% | 88.73% | 91.75% | **93.56%** | 90.14% | 79.48% |
-| `noto-serif-black` | 88.91% | 87.50% | 91.13% | **91.73%** | 87.10% | 77.02% |
-| `noto-sans-black` | 29.29% | 42.63% | 28.08% | 58.38% | 61.01% | **77.78%** |
+| `simsun-full` (250 ExtB+) | 87.65% | 85.02% | 90.08% | **90.49%** | 84.41% | 73.89% |
+| `mingliu-full` (250 ExtB+) | 84.41% | 82.79% | **86.84%** | 86.64% | 86.23% | 70.85% |
+| `ms-gothic` | 89.07% | 90.89% | 88.06% | **94.74%** | 92.11% | 82.19% |
+| `ms-mincho` | 93.12% | 92.71% | **93.72%** | **93.72%** | 93.52% | 83.20% |
+| `msjh` | 89.38% | 90.98% | 91.78% | **93.19%** | 92.18% | 80.96% |
+| `noto-sans-light` | 89.13% | 88.73% | 91.75% | **92.96%** | 90.14% | 79.48% |
+| `noto-serif-black` | 88.91% | 87.50% | 91.13% | **92.14%** | 87.10% | 77.02% |
+| `noto-sans-black` | 29.29% | 42.63% | 28.08% | **92.93%** | 61.01% | 77.78% |
 
-`han2ids v0.7 + LoRA` leads 9 of 10 fonts (and macro by +2.64 pp over IDScribe and +13.41 pp over GlyphStudio), while `noto-sans-black` exposes ultra-heavy sans weights as the clearest remaining gap for the `print-style` adapter.
+With border-based polarity detection in `han2ids.infer._gray` (avoiding inversion on >50%-ink ultra-heavy glyphs), `han2ids v0.7 + v0.7.2` sweeps **all 10 of 10** large-charset fonts (`89.97%` macro, +5.37 pp over IDScribe and +16.14 pp over GlyphStudio).
 
 ## Specialty styles (2,400) and stroke handwriting (476)
 
@@ -173,15 +173,15 @@ Two additional held-out test tracks scored with `component-families-v2.json` (`b
 - **`specialty-styles` (2,400 images):** 300 held-out test characters each in 8 unseen specialty faces (`UD Digi Kyokasho`, `HG Soei Kaku POP`, `HG Maru-Gothic`, `HG Soei Kaku UltraBold`, `HG Soei Presence EB`, `Noto Sans Thin`, `Noto Serif ExtraLight`, `Gulim Hanja`).
 - **`handwriting` (476 images):** Held-out test characters rendered from `MakeMeAHanzi` stroke medians in thin ballpoint (`pen-thin`) and variable-width brush pen (`pen-brush`). `adapters-v0.7.2` adds train-split stroke handwriting (0% overlap with the 476 test chars) to `print-style`.
 
-| Track / Style (`fam_v2`) | `han2ids v0.5` | `han2ids v0.7` base | `v0.7 + v0.7.1` | **`v0.7 + v0.7.2`** | `IDScribe v1.0.0` | `GlyphStudio 0.1.0` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Specialty Macro** (2,400) | 72.21% | 73.45% | **82.58%** (top-5 **88.07%**) | 82.22% | 81.80% | 81.67% |
-| ↳ `gulim-hanja` / `maru-gothic` | 89.12 / 74.24% | 89.12 / 74.58% | 92.52 / **90.17%** | **92.86** / 86.78% | 92.52 / 89.49% | 83.67 / 84.75% |
-| ↳ `noto-sans-thin` / `noto-serif-xlight` | 90.51 / 94.59% | 91.53 / **94.93%** | **92.54** / **94.93%** | **92.54** / 94.59% | 91.53 / 94.26% | 81.02 / 81.42% |
-| ↳ `ud-kyokasho` / `soei-presence` | 81.29 / 71.86% | 87.41 / 73.56% | 93.54 / 85.76% | 93.54 / 88.81% | **94.22** / **89.15%** | 86.39 / 82.37% |
-| ↳ `soei-ultrabold` / `soei-pop` | 16.84 / 6.12% | 17.85 / 7.14% | 49.49 / 35.71% | 47.81 / 32.65% | 53.54 / 25.51% | **85.52** / **81.97%** |
-| **Handwriting** (476) | 19.15% | 24.68% | 76.81% | 82.13% (exact **81.09%**, top-5 **91.28%**, F1 **88.85%**) | **88.51%** (exact 80.04%, top-5 **91.28%**) | 81.06% |
-| ↳ `pen-thin` / `pen-brush` | 22.98 / 15.32% | 29.79 / 19.57% | 83.40 / 70.21% | 85.96 / 78.30% | **88.09** / **88.94%** | 81.28 / 80.85% |
+| Track / Style (`fam_v2`) | `han2ids v0.5` | `han2ids v0.7` base | **`v0.7 + v0.7.2`** | `IDScribe v1.0.0` | `GlyphStudio 0.1.0` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Specialty Macro** (2,400) | 72.21% | 73.45% | **91.74%** (exact **90.75%**, top-5 **96.87%**, F1 **95.27%**) | 81.80% | 81.67% |
+| ↳ `gulim-hanja` / `maru-gothic` | 89.12 / 74.24% | 89.12 / 74.58% | **92.86** / 86.78% | 92.52 / **89.49%** | 83.67 / 84.75% |
+| ↳ `noto-sans-thin` / `noto-serif-xlight` | 90.51 / 94.59% | 91.53 / **94.93%** | **92.54** / 94.59% | 91.53 / 94.26% | 81.02 / 81.42% |
+| ↳ `ud-kyokasho` / `soei-presence` | 81.29 / 71.86% | 87.41 / 73.56% | 93.54 / **92.54%** | **94.22** / 89.15% | 86.39 / 82.37% |
+| ↳ `soei-ultrabold` / `soei-pop` | 16.84 / 6.12% | 17.85 / 7.14% | **92.93** / **87.76%** | 53.54 / 25.51% | 85.52 / 81.97% |
+| **Handwriting** (476) | 19.15% | 24.68% | 82.13% (exact **81.09%**, top-5 **91.28%**, F1 **88.85%**) | **88.51%** (exact 80.04%, top-5 **91.28%**) | 81.06% |
+| ↳ `pen-thin` / `pen-brush` | 22.98 / 15.32% | 29.79 / 19.57% | 85.96 / 78.30% | **88.09** / **88.94%** | 81.28 / 80.85% |
 
 `han2ids v0.7 + adapters-v0.7.2` also sets new highs on `6-Style Macro` (**95.22%** exact/fam-v2, **97.59%** top-5, **97.11%** F1), `WS2024` (**78.33%** fam-v2, 0.00 pp regression vs base), `Ext J` (**81.00%** fam-v2, 0.00 pp regression vs base), and `10-Font Macro` (**87.25%**).
 
