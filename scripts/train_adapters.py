@@ -47,7 +47,8 @@ MINCHO_FACES = {
 }
 
 # Style fonts disjoint from the held-out benchmark faces
-# (noto-sans, noto-sans-black, shippori-bold, dfkai-sb, kaiti, fangsong, simhei).
+# (noto-sans, noto-sans-black, shippori-bold, dfkai-sb, kaiti, fangsong, simhei,
+#  ud-kyokasho, soei-pop, maru-gothic, soei-ultrabold, soei-presence, gulim-hanja).
 DEFAULT_STYLE_FACES = {
     "yahei": [("/mnt/c/Windows/Fonts/msyh.ttc", 0)],
     "yaheibold": [("/mnt/c/Windows/Fonts/msyhbd.ttc", 0)],
@@ -62,6 +63,14 @@ DEFAULT_STYLE_FACES = {
     "seikaisho": [("/mnt/c/Windows/Fonts/HGRSKP.TTF", 0)],
     "minchob": [("/mnt/c/Windows/Fonts/HGRMB.TTC", 0)],
     "minchoe": [("/mnt/c/Windows/Fonts/HGRME.TTC", 0)],
+}
+
+# Variable fonts sampled at ultra-heavy weights (wght=800..900) so closed-counter
+# display/Black fonts generalize without touching held-out benchmark faces.
+HEAVY_VF_FACES = {
+    "vf-sans-sc-900": ("/mnt/c/Windows/Fonts/NotoSansSC-VF.ttf", 900),
+    "vf-sans-tc-850": ("/mnt/c/Windows/Fonts/NotoSansTC-VF.ttf", 850),
+    "vf-serif-sc-900": ("/mnt/c/Windows/Fonts/NotoSerifSC-VF.ttf", 900),
 }
 
 
@@ -94,11 +103,13 @@ def corrupt_image(img: Image.Image, rng: random.Random) -> Image.Image:
         low = rng.randint(44, 112)
         img = img.resize((low, low), Image.Resampling.BILINEAR).resize((SIZE, SIZE), Image.Resampling.BILINEAR)
     choice = rng.random()
-    if choice < 0.14:
+    if choice < 0.08:
+        img = img.filter(ImageFilter.MinFilter(7))  # extreme Black/POP stroke thickness
+    elif choice < 0.20:
         img = img.filter(ImageFilter.MinFilter(5))  # ultra-heavy / closed-counter bold strokes
-    elif choice < 0.30:
+    elif choice < 0.34:
         img = img.filter(ImageFilter.MinFilter(3))
-    elif choice < 0.44:
+    elif choice < 0.46:
         img = img.filter(ImageFilter.MaxFilter(3))
     elif choice < 0.72:
         img = img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(0.4, 1.3)))
@@ -131,20 +142,28 @@ def corrupt_image(img: Image.Image, rng: random.Random) -> Image.Image:
 
 
 class MultiFontRenderer:
-    def __init__(self, fonts_root: Path, face_specs: dict[str, list[tuple[str, int]]]):
+    def __init__(self, fonts_root: Path, face_specs: dict[str, list[tuple]]):
         self.fonts_root = fonts_root
         self.face_specs = face_specs
         self.fonts: dict[str, list[tuple[ImageFont.FreeTypeFont, set[int]]]] = {}
         for name, files in face_specs.items():
             entries = []
-            for file, index in files:
+            for spec in files:
+                file, index = spec[0], spec[1]
+                wght = spec[2] if len(spec) > 2 else None
                 p = Path(file).expanduser()
                 if not p.is_absolute():
                     p = self.fonts_root / file
                 if not p.exists():
                     continue
+                ft = ImageFont.truetype(str(p), 192, index=index)
+                if wght is not None:
+                    try:
+                        ft.set_variation_by_axes([wght])
+                    except Exception:
+                        continue
                 entries.append((
-                    ImageFont.truetype(str(p), 192, index=index),
+                    ft,
                     set(TTFont(str(p), fontNumber=index).getBestCmap()),
                 ))
             if entries:
@@ -279,8 +298,61 @@ def load_img_224(path: Path) -> Image.Image:
     return im
 
 
+def render_handwriting_medians(medians: list, rng: random.Random) -> Image.Image:
+    """Render stroke-median polylines with ballpoint, felt-tip, or thick brush strokes."""
+    bg_val = rng.randint(235, 255)
+    canvas = Image.new("L", (256, 256), bg_val)
+    draw = ImageDraw.Draw(canvas)
+    base_w = rng.randint(4, 16)
+    vary = base_w >= 9
+    jitter = rng.uniform(0.8, 3.0)
+    scale = rng.uniform(195.0, 220.0)
+    ox = (256.0 - scale) / 2.0 + rng.uniform(-6.0, 6.0)
+    oy = (256.0 - scale) / 2.0 + rng.uniform(-6.0, 6.0)
+    for stroke in medians:
+        if len(stroke) < 2:
+            continue
+        pts = [
+            (
+                (x / 1024.0) * scale + ox + rng.uniform(-jitter, jitter),
+                ((900.0 - y) / 1024.0) * scale + oy + rng.uniform(-jitter, jitter),
+            )
+            for x, y in stroke
+        ]
+        ink = rng.randint(0, 45)
+        for i in range(len(pts) - 1):
+            w = max(3, base_w + (rng.randint(-2, 2) if vary else 0))
+            draw.line([pts[i], pts[i + 1]], fill=ink, width=w, joint="curve")
+            r = w / 2.0
+            draw.ellipse([pts[i][0] - r, pts[i][1] - r, pts[i][0] + r, pts[i][1] + r], fill=ink)
+        r = base_w / 2.0
+        draw.ellipse([pts[-1][0] - r, pts[-1][1] - r, pts[-1][0] + r, pts[-1][1] + r], fill=ink)
+    canvas = canvas.rotate(rng.uniform(-4.5, 4.5), resample=Image.Resampling.BILINEAR, fillcolor=bg_val)
+    if rng.random() < 0.7:
+        canvas = canvas.filter(ImageFilter.GaussianBlur(radius=rng.uniform(0.3, 0.8)))
+    return canvas.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+
+
+def load_handwriting_medians(
+    graphics_path: Path | None,
+    labels: dict[str, str],
+    allowed_chars: set[str],
+) -> list[tuple[list, str]]:
+    if not graphics_path or not graphics_path.exists():
+        return []
+    out: list[tuple[list, str]] = []
+    for line in graphics_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        ch = rec.get("character", "")
+        if ch in allowed_chars and ch in labels and rec.get("medians"):
+            out.append((rec["medians"], labels[ch]))
+    return out
+
+
 class AdapterDataset(Dataset):
-    """Unified dataset of (font renders, composed shards, historical crops)."""
+    """Unified dataset of (font renders, composed shards, historical crops, handwriting medians)."""
 
     def __init__(
         self,
@@ -290,12 +362,14 @@ class AdapterDataset(Dataset):
         renderer: MultiFontRenderer,
         vocab: Vocabulary,
         *,
+        hw_items: list[tuple[list, str]] | None = None,
         corrupt_prob: float = 0.20,
         seed: int = 42,
     ):
         self.font_items = font_items
         self.composed_shards = composed_shards
         self.hist_items = hist_items
+        self.hw_items = hw_items or []
         self.renderer = renderer
         self.vocab = vocab
         self.corrupt_prob = corrupt_prob
@@ -310,6 +384,8 @@ class AdapterDataset(Dataset):
                 self.index.append(("comp", si, ri))
         for i in range(len(hist_items)):
             self.index.append(("hist", i))
+        for i in range(len(self.hw_items)):
+            self.index.append(("hw", i))
 
     def __len__(self) -> int:
         return len(self.index)
@@ -334,6 +410,11 @@ class AdapterDataset(Dataset):
             if img.size != (SIZE, SIZE):
                 img = img.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
             if rng.random() < self.corrupt_prob:
+                img = corrupt_image(img, rng)
+        elif entry[0] == "hw":
+            medians, ids = self.hw_items[entry[1]]
+            img = render_handwriting_medians(medians, rng)
+            if rng.random() < 0.25:
                 img = corrupt_image(img, rng)
         else:
             path, ids = self.hist_items[entry[1]]
@@ -600,6 +681,7 @@ def main() -> None:
     p.add_argument("--fonts-root", type=Path, required=True, help="Directory containing cache/fonts/...")
     p.add_argument("--extra-dir", type=Path, default=None, help="Directory of composed .npy/.jsonl shards")
     p.add_argument("--historical-dir", type=Path, default=None, help="Directory of historical train/val splits")
+    p.add_argument("--handwriting-graphics", type=Path, default=None, help="MakeMeAHanzi graphics.txt for stroke handwriting")
     p.add_argument("--exclude-hist-sources", default="15,25,26", help="Comma-separated historical sources held out")
     p.add_argument("--out-dir", type=Path, required=True, help="Output directory for router.pt and adapter-*.pt")
     p.add_argument("--stage", choices=["all", "router", "historical", "print-style"], default="all")
@@ -629,8 +711,12 @@ def main() -> None:
     train_chars = [c for c in train_chars if unify(labels[c]) not in held_out]
     print(f"Labels: train={len(train_chars)}, val={len(val_chars)}, test={len(test_chars)}")
 
+    all_style_specs = {
+        **DEFAULT_STYLE_FACES,
+        **{k: [(path, 0, wght)] for k, (path, wght) in HEAVY_VF_FACES.items()},
+    }
     mincho_renderer = MultiFontRenderer(args.fonts_root, MINCHO_FACES)
-    style_renderer = MultiFontRenderer(args.fonts_root, DEFAULT_STYLE_FACES)
+    style_renderer = MultiFontRenderer(args.fonts_root, all_style_specs)
     print(f"Mincho faces: {mincho_renderer.available_faces()}")
     print(f"Style faces:  {style_renderer.available_faces()}")
 
@@ -638,8 +724,11 @@ def main() -> None:
     composed_shards = load_composed_shards(args.extra_dir, vocab, held_out)
     hist_train = load_historical_split(args.historical_dir, "train", vocab, held_out=held_out, exclude_sources=exclude_sources) if args.historical_dir else []
     hist_val = load_historical_split(args.historical_dir, "val", vocab, exclude_sources=exclude_sources) if args.historical_dir else []
+    hw_train = load_handwriting_medians(args.handwriting_graphics, labels, set(train_chars))
+    hw_val = load_handwriting_medians(args.handwriting_graphics, labels, set(val_chars))
     print(f"Composed shards: {len(composed_shards)} ({sum(len(r) for _, r in composed_shards)} rows)")
     print(f"Historical: train={len(hist_train)}, val={len(hist_val)} (excluded sources={sorted(exclude_sources)})")
+    print(f"Handwriting medians: train={len(hw_train)}, val={len(hw_val)}")
 
     if args.stage in ("all", "router"):
         train_router_stage(
@@ -702,7 +791,7 @@ def main() -> None:
                 style_font_items.append((c, face, labels[c]))
         # 20% Mincho replay (including degraded book scans via corrupt_prob=0.35)
         m_faces = mincho_renderer.available_faces()
-        combined_renderer = MultiFontRenderer(args.fonts_root, {**MINCHO_FACES, **DEFAULT_STYLE_FACES})
+        combined_renderer = MultiFontRenderer(args.fonts_root, {**MINCHO_FACES, **all_style_specs})
         for c in rng.sample(train_chars, min(6000, len(train_chars))):
             style_font_items.append((c, rng.choice(m_faces), labels[c]))
 
@@ -712,18 +801,21 @@ def main() -> None:
             hist_items=[],
             renderer=combined_renderer,
             vocab=vocab,
+            hw_items=hw_train,
             corrupt_prob=0.35,
             seed=args.seed + 1,
         )
-        # Val set: val chars rendered across the style faces
+        # Val set: val chars rendered across style faces + handwriting val
         val_style_imgs: list[tuple[Image.Image, str]] = []
         for face in s_faces:
             covered = [c for c in val_chars if style_renderer.has_char(face, c)]
             rng.shuffle(covered)
-            for c in covered[:60]:
+            for c in covered[:40]:
                 im = style_renderer.render(face, c)
                 if im is not None:
                     val_style_imgs.append((im, labels[c]))
+        for medians, ids in hw_val[:120]:
+            val_style_imgs.append((render_handwriting_medians(medians, rng), ids))
         train_lora_stage(
             "print-style",
             args.base,

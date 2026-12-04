@@ -166,6 +166,25 @@ To measure generalization beyond the core Mincho clean track without regressing 
 
 `han2ids v0.7 + LoRA` leads 9 of 10 fonts (and macro by +2.64 pp over IDScribe and +13.41 pp over GlyphStudio), while `noto-sans-black` exposes ultra-heavy sans weights as the clearest remaining gap for the `print-style` adapter.
 
+## Specialty styles (2,400) and stroke handwriting (476)
+
+Two additional held-out test tracks scored with `component-families-v2.json` (`beam5-batched --no-tta`):
+
+- **`specialty-styles` (2,400 images):** 300 held-out test characters each in 8 unseen specialty faces (`UD Digi Kyokasho`, `HG Soei Kaku POP`, `HG Maru-Gothic`, `HG Soei Kaku UltraBold`, `HG Soei Presence EB`, `Noto Sans Thin`, `Noto Serif ExtraLight`, `Gulim Hanja`).
+- **`handwriting` (476 images):** Held-out test characters rendered from `MakeMeAHanzi` stroke medians in thin ballpoint (`pen-thin`) and variable-width brush pen (`pen-brush`). `adapters-v0.7.2` adds train-split stroke handwriting (0% overlap with the 476 test chars) to `print-style`.
+
+| Track / Style (`fam_v2`) | `han2ids v0.5` | `han2ids v0.7` base | `v0.7 + v0.7.1` | **`v0.7 + v0.7.2`** | `IDScribe v1.0.0` | `GlyphStudio 0.1.0` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Specialty Macro** (2,400) | 72.21% | 73.45% | **82.58%** (top-5 **88.07%**) | 82.22% | 81.80% | 81.67% |
+| ↳ `gulim-hanja` / `maru-gothic` | 89.12 / 74.24% | 89.12 / 74.58% | 92.52 / **90.17%** | **92.86** / 86.78% | 92.52 / 89.49% | 83.67 / 84.75% |
+| ↳ `noto-sans-thin` / `noto-serif-xlight` | 90.51 / 94.59% | 91.53 / **94.93%** | **92.54** / **94.93%** | **92.54** / 94.59% | 91.53 / 94.26% | 81.02 / 81.42% |
+| ↳ `ud-kyokasho` / `soei-presence` | 81.29 / 71.86% | 87.41 / 73.56% | 93.54 / 85.76% | 93.54 / 88.81% | **94.22** / **89.15%** | 86.39 / 82.37% |
+| ↳ `soei-ultrabold` / `soei-pop` | 16.84 / 6.12% | 17.85 / 7.14% | 49.49 / 35.71% | 47.81 / 32.65% | 53.54 / 25.51% | **85.52** / **81.97%** |
+| **Handwriting** (476) | 19.15% | 24.68% | 76.81% | 82.13% (exact **81.09%**, top-5 **91.28%**, F1 **88.85%**) | **88.51%** (exact 80.04%, top-5 **91.28%**) | 81.06% |
+| ↳ `pen-thin` / `pen-brush` | 22.98 / 15.32% | 29.79 / 19.57% | 83.40 / 70.21% | 85.96 / 78.30% | **88.09** / **88.94%** | 81.28 / 80.85% |
+
+`han2ids v0.7 + adapters-v0.7.2` also sets new highs on `6-Style Macro` (**95.22%** exact/fam-v2, **97.59%** top-5, **97.11%** F1), `WS2024` (**78.33%** fam-v2, 0.00 pp regression vs base), `Ext J` (**81.00%** fam-v2, 0.00 pp regression vs base), and `10-Font Macro` (**87.25%**).
+
 ## Conditions and limitations
 
 - **References:** Of the 10,076 clean and style images, 181 have labels accepted by one reviewer; the rest are unreviewed. The evaluation uses the source manifest's first usable IDS; a regional sequence and the visible font form may differ. GlyphStudio's enhanced IDS notation is not fully supported: on the clean track 47 top-one outputs are unsupported and nine malformed under this evaluator. Unsupported outputs remain in the score denominator and are reported separately.
