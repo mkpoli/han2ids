@@ -470,6 +470,8 @@ def train_router_stage(
     hist_val: list[tuple[Path, str]],
     out_path: Path,
     device: torch.device,
+    hw_train: list[tuple[list, str]] | None = None,
+    hw_val: list[tuple[list, str]] | None = None,
     seed: int = 42,
 ) -> None:
     print("\n=== Stage: DomainRouter ===")
@@ -477,7 +479,13 @@ def train_router_stage(
     set_adapter(model, None)
     model.eval()
 
-    def build_samples(chars: list[str], hist_items: list[tuple[Path, str]], per_domain: int, is_val: bool):
+    def build_samples(
+        chars: list[str],
+        hist_items: list[tuple[Path, str]],
+        hw_items: list[tuple[list, str]],
+        per_domain: int,
+        is_val: bool,
+    ):
         imgs_by_label: list[tuple[Image.Image, int]] = []
         # 0: print-mincho
         m_faces = mincho_renderer.available_faces()
@@ -492,9 +500,14 @@ def train_router_stage(
             if im is not None:
                 imgs_by_label.append((im, 0))
                 count += 1
-        # 1: print-style
+        # 1: print-style (includes composed shards + stroke handwriting so they route away from historical)
         s_faces = style_renderer.available_faces()
         count = 0
+        if hw_items:
+            hw_quota = min(len(hw_items), per_domain // 5)
+            for medians, _ in rng.sample(hw_items, hw_quota):
+                imgs_by_label.append((render_handwriting_medians(medians, rng), 1))
+                count += 1
         # Include composed shards in train (or 25% of print-style)
         if not is_val and composed_shards:
             mmaps = [np.load(npy, mmap_mode="r") for npy, _ in composed_shards]
@@ -534,8 +547,8 @@ def train_router_stage(
         rng.shuffle(imgs_by_label)
         return imgs_by_label
 
-    tr_samples = build_samples(train_chars, hist_train, per_domain=2400, is_val=False)
-    va_samples = build_samples(val_chars, hist_val, per_domain=400, is_val=True)
+    tr_samples = build_samples(train_chars, hist_train, hw_train or [], per_domain=2400, is_val=False)
+    va_samples = build_samples(val_chars, hist_val, hw_val or [], per_domain=400, is_val=True)
     print(f"Router samples: train={len(tr_samples)}, val={len(va_samples)}")
 
     @torch.no_grad()
@@ -742,6 +755,8 @@ def main() -> None:
             hist_val,
             args.out_dir / "router.pt",
             device,
+            hw_train=hw_train,
+            hw_val=hw_val,
             seed=args.seed,
         )
 

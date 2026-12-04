@@ -180,8 +180,10 @@ Two additional held-out test tracks scored with `component-families-v2.json` (`b
 | ↳ `noto-sans-thin` / `noto-serif-xlight` | 90.51 / 94.59% | 91.53 / **94.93%** | **92.54** / 94.59% | 91.53 / 94.26% | 81.02 / 81.42% |
 | ↳ `ud-kyokasho` / `soei-presence` | 81.29 / 71.86% | 87.41 / 73.56% | 93.54 / **92.54%** | **94.22** / 89.15% | 86.39 / 82.37% |
 | ↳ `soei-ultrabold` / `soei-pop` | 16.84 / 6.12% | 17.85 / 7.14% | **92.93** / **87.76%** | 53.54 / 25.51% | 85.52 / 81.97% |
-| **Handwriting** (476) | 19.15% | 24.68% | 82.13% (exact **81.09%**, top-5 **91.28%**, F1 **88.85%**) | **88.51%** (exact 80.04%, top-5 **91.28%**) | 81.06% |
-| ↳ `pen-thin` / `pen-brush` | 22.98 / 15.32% | 29.79 / 19.57% | 85.96 / 78.30% | **88.09** / **88.94%** | 81.28 / 80.85% |
+| **Handwriting** (476) | 19.15% | 24.68% | **91.70%** (exact **90.55%**, top-5 **96.81%**, F1 **94.82%**) | 88.51% (exact 80.04%, top-5 91.28%) | 81.06% |
+| ↳ `pen-thin` / `pen-brush` | 22.98 / 15.32% | 29.79 / 19.57% | **95.32** / 88.09% | 88.09 / **88.94%** | 81.28 / 80.85% |
+
+With handwriting included in `DomainRouter`'s `print-style` class (`adapters-v0.7.3`, 465/476 routed to `print-style`), `han2ids` leads **8 of 9** benchmark tracks (all except top-1 `unencoded-crops`, where it leads on top-5 recall `33.46%` vs `32.33%`). A 50/50 weight soup of `v0.7` and the depth-1/2/3 skeleton-composed `v0.8` base (`scripts/train_v8.py`) further reaches **81.10%** `fam_v2` (**77.20%** exact, **86.60%** top-5, **87.47%** F1) on Extension J and **74.33%** exact / **82.67%** top-5 / **86.37%** F1 on IRG WS2024.
 
 `han2ids v0.7 + adapters-v0.7.2` also sets new highs on `6-Style Macro` (**95.22%** exact/fam-v2, **97.59%** top-5, **97.11%** F1), `WS2024` (**78.33%** fam-v2, 0.00 pp regression vs base), `Ext J` (**81.00%** fam-v2, 0.00 pp regression vs base), and `10-Font Macro` (**87.25%**).
 
