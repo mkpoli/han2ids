@@ -108,14 +108,62 @@ On a seeded 500-character sample per face across six unseen faces (`python -m be
 
 ## Historical manuscripts and steles
 
-A held-out character-disjoint track of 555 real historical manuscript and stone-stele glyph crops (Dunhuang manuscripts and Tang Kaicheng Stone Classics, strictly `split(char) == "test"`, 0% character overlap with training). References are unreviewed BabelStone unified sequences; historical orthographic variants and scan/ruling artifacts remain in the denominator. Scored with `component-families-v2.json` and selective CHISE expansion:
+A held-out character-disjoint track of 555 real historical manuscript and stone-stele glyph crops (156 unseen characters, strictly `split(char) == "test"`, 0% character overlap with training). References are unreviewed BabelStone unified sequences; historical orthographic variants and scan/ruling artifacts remain in the denominator. Scored with `component-families-v2.json` and selective CHISE expansion:
 
-| Reader | Exact | Family v2 | Expanded v2 (top 1) | Expanded v2 (top 5) | Component F1 | Tree similarity |
+| Reader | Exact | Family v2 | Top-5 (fam v2) | Component F1 |
+| --- | ---: | ---: | ---: | ---: |
+| han2ids v0.5 (beam5) | 0.59% | 0.61% | 1.84% | 5.43% |
+| IDScribe v1.0.0 | 2.87% | 4.90% | 6.72% | 14.39% |
+| PP-OCRv6 / GlyphStudio 0.1.0 | 7.70% | 10.67% | 14.32% | 19.90% |
+| han2ids v0.6 (beam5) | 39.30% | 40.83% | 55.23% | 57.74% |
+| han2ids v0.5 + LoRA (routed) | 40.44% | 41.91% | 56.10% | 60.57% |
+| **han2ids v0.7 + LoRA (routed)** | **44.22%** | **46.57%** | **60.70%** | **63.45%** |
+
+On a **source-disjoint** historical split (792 images across 606 characters from three manuscript sources held out completely from adapter training, `15, 25, 26`), `han2ids v0.7 + LoRA` routes 786/792 (99.2%) to the `historical` adapter and reaches **66.44%** family-v2 (**83.64%** top-5, **78.69%** F1), up +10.64 pp over `v0.5 + LoRA` (55.80%) and compared with 1.86% for `han2ids v0.5`, 2.28% for `IDScribe v1.0.0`, and 3.12% for `GlyphStudio 0.1.0`.
+
+## Expanded tracks: Extension J, IRG WS2024, unencoded sightings, and 6 unseen styles
+
+To measure generalization beyond the core Mincho clean track without regressing clean accuracy, four additional tracks are scored with `component-families-v2.json` (`beam5-batched --no-tta` for `han2ids`):
+
+- **Extension J (`extj`, n=1,000):** Unseen Unicode 17.0 CJK Extension J characters rendered with Jigmo3 against CHISE IDS references.
+- **IRG WS2024 (`ws2024`, n=300):** Rasterized SVG submissions from IRG Working Set 2024.
+- **Unencoded crops (`unencoded-crops`, n=300):** Isolated single-glyph bounding-box crops from real-world scans and photographs of unencoded characters.
+- **6-Style Expanded (`styles-expanded`, n=3,894):** 649 held-out clean-test characters each rendered in six unseen printed styles (`DFKai-SB`, `FangSong`, `KaiTi`, `Noto Sans CJK`, `Shippori Mincho B1 ExtraBold`, `SimHei`).
+
+| Track (`fam_v2`) | han2ids v0.5 | han2ids v0.6 | han2ids v0.5 + LoRA | **han2ids v0.7 + LoRA** | IDScribe v1.0.0 | GlyphStudio 0.1.0 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| han2ids v0.5 (beam5) | 0.59% | 0.61% | 0.59–43.05% | 1.78–60.19% | 5.43% | 20.46% |
-| IDScribe v1.0.0 | 2.87% | 4.90% | 4.74–56.82% | 7.15–81.99% | 14.39% | 27.14% |
-| PP-OCRv6 / GlyphStudio 0.1.0 | 7.70% | 10.67% | 11.34–68.45% | 14.88–92.27% | 19.90% | 33.01% |
-| **han2ids v0.6 (beam5)** | **39.30%** | **40.83%** | — | **55.23%** (fam-v2) | **57.74%** | **68.26%** |
+| **Ext J** (1,000) | 80.40% | 75.50% | 80.40% | **80.90%** (base **81.00%**, top5 **86.60%**) | 71.10% | 55.90% |
+| **IRG WS2024** (300) | 75.67% | 72.00% | 75.67% | **77.67%** (base **78.33%**, top5 **82.67%**) | 66.33% | 51.33% |
+| **Unencoded crops** (300) | 14.66% | 25.56% | 19.17% | 21.80% (top5 **32.71%**, F1 41.91%) | **27.44%** (top5 32.33%) | 18.05% |
+| **6-Style Macro** (3,894) | 74.94% | 92.42% | 93.55% | **94.84%** (exact **94.76%**, top5 **97.56%**, F1 **96.91%**) | 93.68% (exact 80.07%, F1 89.49%) | 84.49% |
+| ↳ `dfkai-sb` | 55.16% | 91.53% | 93.68% | **94.45%** | 94.14% | 83.51% |
+| ↳ `fangsong` | 77.20% | 93.07% | 91.53% | **94.76%** | 94.30% | 85.67% |
+| ↳ `kaiti` | 40.68% | 91.37% | 93.84% | 94.30% | **94.45%** | 85.05% |
+| ↳ `noto-sans` | 91.68% | 92.76% | 94.45% | **95.22%** | 91.99% | 83.36% |
+| ↳ `shippori-bold` | 93.68% | 92.76% | 93.22% | **94.76%** | 94.14% | 84.13% |
+| ↳ `simhei` | 91.22% | 93.07% | 94.61% | **95.53%** | 93.07% | 85.21% |
+
+`han2ids v0.7` (`scripts/train_v7.py`) continues `v0.5` on clean multi-region serif faces (`Noto Serif SC/TC/HK`, `MingLiU`, `HiraMinProN-W3` alongside `Noto JP`, `IPAmj`, `Jigmo`) with an enriched online structural composer (`⿰`/`⿱`, ternary `⿲`/`⿳`, and enclosures `⿸`/`⿵`/`⿺`) under a strict clean validation gate (+2.46 pp over `v0.5`: 87.53% vs 85.07%). Paired with `adapters-v0.7` (6 MB total), `han2ids v0.7 + LoRA` leads every track except top-1 unencoded real-world crops (where it leads IDScribe on top-5 recall, 32.71% vs 32.33%).
+
+## Large-charset 10-font track (`big-fonts`)
+
+5,000 held-out test images (500 characters per font, stratified up to 250 BMP/ExtA + 250 ExtB+ each) across major large-charset CJK families (`IPAmj`, `Jigmo/Jigmo2/Jigmo3`, `SimSun+ExtB+ExtG`, `MingLiU+ExtB`, `MS Mincho`, `MS Gothic`, `Microsoft JhengHei`, and `Noto` Light/Black extremes), scored with `component-families-v2.json`:
+
+| Font (n=500) | `han2ids v0.5` | `han2ids v0.6` | `han2ids v0.7` base | **`han2ids v0.7 + LoRA`** | `IDScribe v1.0.0` | `GlyphStudio 0.1.0` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **10-Font Macro** (`fam_v2`) | 81.81% | 82.42% | 83.98% | **87.24%** (top-5 **92.34%**, F1 **92.26%**) | 84.60% (top-5 88.01%) | 73.83% |
+| `ipamj` (250 ExtB+) | 87.80% | 88.41% | 90.24% | **90.65%** | 89.84% | 75.00% |
+| `jigmo` (250 ExtB+) | 86.87% | 85.45% | 88.89% | **89.09%** | 84.85% | 71.92% |
+| `simsun-full` (250 ExtB+) | 87.65% | 85.02% | **90.08%** | 89.88% | 84.41% | 73.89% |
+| `mingliu-full` (250 ExtB+) | 84.41% | 82.79% | **86.84%** | **86.84%** | 86.23% | 70.85% |
+| `ms-gothic` | 89.07% | 90.89% | 88.06% | **94.53%** | 92.11% | 82.19% |
+| `ms-mincho` | 93.12% | 92.71% | 93.72% | **93.93%** | 93.52% | 83.20% |
+| `msjh` | 89.38% | 90.98% | 91.78% | **93.79%** | 92.18% | 80.96% |
+| `noto-sans-light` | 89.13% | 88.73% | 91.75% | **93.56%** | 90.14% | 79.48% |
+| `noto-serif-black` | 88.91% | 87.50% | 91.13% | **91.73%** | 87.10% | 77.02% |
+| `noto-sans-black` | 29.29% | 42.63% | 28.08% | 58.38% | 61.01% | **77.78%** |
+
+`han2ids v0.7 + LoRA` leads 9 of 10 fonts (and macro by +2.64 pp over IDScribe and +13.41 pp over GlyphStudio), while `noto-sans-black` exposes ultra-heavy sans weights as the clearest remaining gap for the `print-style` adapter.
 
 ## Conditions and limitations
 

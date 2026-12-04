@@ -1,22 +1,13 @@
 # han2ids
 
-Read an ideographic description sequence (IDS) from a **Mincho / 宋体** glyph image. One image in,
+Read an ideographic description sequence (IDS) from a glyph image. One image in,
 one sequence out: `⿰𠤕⿱龴疋`.
 
-Scope is deliberately narrow: Mincho and Song serif faces only. Kai, handwriting and sans faces are
-out of scope, so the model does not spend capacity on shapes it is not meant to read.
+The base model (`han2ids-v0.7.pt`) targets clean printed Mincho and Song glyphs across Unicode CJK blocks (including Extension J and IRG working sets). Optional lightweight LoRA adapters (`--adapter-dir`, 6 MB total with a frozen-encoder `DomainRouter`) extend coverage to Sans, Kai, Fangsong, Bold, and historical manuscript/stele crops with near-zero overhead on clean printed inputs.
 
 ![han2ids v0.3 capability gallery](docs/gallery-v0.3-cover.png)
 
-Status: v0.6, a 39.2M model continued from v0.5 on the full BabelStone font corpus, multi-style
-composed glyphs, real historical manuscript/stele crops, and mild typographic/scan corruption, paired
-with cached-encoder batched beam search and probability-averaged TTA. On the matched style track
-(Shippori Mincho ExtraBold and Noto Sans CJK JP), v0.6 reaches 91.98% exact / 95.51% component F1
-(against 90.64% / 94.28% for v0.5 greedy); on held-out historical manuscript and stone-stele crops
-(555 images), v0.6 reaches 40.83% family-v2 agreement (against 0.61% for v0.5); on the clean track,
-v0.5 remains stronger on strict exact match (84.05% beam5 vs 81.21% for v0.6). See the
-[benchmark results](benchmark/RESULTS.md), [protocol](benchmark/PROTOCOL.md) and
-[leak audit](docs/leak.md).
+Status: `han2ids-v0.7` paired with cached-encoder batched beam search and optional routed LoRA adapters (`print-style`, `historical`). Across held-out benchmarks (`component-families-v2.json`), routed `v0.7 + LoRA` reaches 80.90% (81.00% base) on Extension J (vs 71.10% IDScribe), 77.67% (78.33% base) on IRG WS2024 (vs 66.33% IDScribe), 94.84% macro family-v2 (94.76% exact, 97.56% top-5, 96.91% component F1) across six unseen printed styles (DFKai-SB, FangSong, KaiTi, Noto Sans, Shippori ExtraBold, SimHei), 46.57% on held-out historical manuscript and stone-stele crops (555 images, 156 unseen characters), and 66.44% on unseen historical sources (792 images). See the [benchmark results](benchmark/RESULTS.md), [protocol](benchmark/PROTOCOL.md) and [leak audit](docs/leak.md).
 
 The browser demo is at <https://ids.mkpo.li/ocr/>, beside the [IDS Workshop](https://ids.mkpo.li/)
 ([ids-input](https://github.com/mkpoli/ids-input)), where a reading can be opened and edited.
@@ -26,11 +17,14 @@ The browser demo is at <https://ids.mkpo.li/ocr/>, beside the [IDS Workshop](htt
 ```sh
 uv sync
 mkdir -p models
-curl -L -o models/han2ids-v0.6.pt \
-  https://github.com/mkpoli/han2ids/releases/download/v0.6.0/han2ids-v0.6.pt
+curl -L -o models/han2ids-v0.7.pt \
+  https://github.com/mkpoli/han2ids/releases/download/v0.7.0/han2ids-v0.7.pt
+curl -L -o models/adapters-v0.7.tar.gz \
+  https://github.com/mkpoli/han2ids/releases/download/v0.7.0/adapters-v0.7.tar.gz
+tar -xzf models/adapters-v0.7.tar.gz -C models
 ```
 
-The checkpoint is 135 MB. It is not committed.
+The base checkpoint is 135 MB and the routed adapter bundle is 6 MB. They are not committed.
 
 ## Use
 
@@ -38,8 +32,10 @@ The checkpoint is 135 MB. It is not committed.
 uv run han2ids samples/疑.png
 ```
 
-The default checkpoint is `models/han2ids-v0.6.pt`. Point at another with `--checkpoint`, or set
-`HAN2IDS_MODEL`. Each line gives the reading of the printed form, the unified reading and the
+The default checkpoint is `models/han2ids-v0.7.pt`. Point at another with `--checkpoint`, or set
+`HAN2IDS_MODEL`. Pass `--adapter-dir models/adapters-v0.7` to enable automatic domain routing across
+Mincho/Song (frozen base), non-Mincho printed styles (`print-style` LoRA), and historical crops
+(`historical` LoRA). Each line gives the reading of the printed form, the unified reading and the
 confidence; see `docs/font-variants.md`. `--json` adds the chosen preprocessing variant;
 `--top-k 3` returns ranked beam alternatives; see `docs/multiple-ids.md`. `--no-tta` uses the em-box render only.
 

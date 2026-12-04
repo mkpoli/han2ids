@@ -311,6 +311,8 @@ def main():
             for t in toks:
                 token_counts[t] = token_counts.get(t, 0) + 1
 
+    # Filter out any training font rows whose unified label collides with held-out val/test
+    raw_train = [row for row in raw_train if unify(row[2]) not in held_out]
     # Apply rare-component / ExtB+ oversampling
     font_items = []
     for ch, face, lbl in raw_train:

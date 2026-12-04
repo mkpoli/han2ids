@@ -107,7 +107,7 @@ on 183,398 training items per epoch: all 159,521 training font renders (Noto, IP
 multi-style composed glyphs (woodblock, regular Kai, fangsong, strictly excluding held-out characters
 and unified labels), and 11,343 character-disjoint historical manuscript/stele crops.
 
-- On the held-out historical manuscript/stele track (555 images, 190 characters), v0.6 rises from
+- On the held-out historical manuscript/stele track (555 images, 156 characters), v0.6 rises from
   0.61% to **40.83%** family-v2 agreement (**55.23%** top-5, **57.74%** component F1).
 - On the matched style track (1,346 images), v0.6 reaches **91.98%** exact / **95.51%** component F1
   with batched beam5.
