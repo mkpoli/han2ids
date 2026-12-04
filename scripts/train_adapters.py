@@ -46,16 +46,22 @@ MINCHO_FACES = {
     ],
 }
 
-# Style fonts disjoint from the 6 held-out benchmark faces
-# (noto-sans, shippori-bold, dfkai-sb, kaiti, fangsong, simhei).
+# Style fonts disjoint from the held-out benchmark faces
+# (noto-sans, noto-sans-black, shippori-bold, dfkai-sb, kaiti, fangsong, simhei).
 DEFAULT_STYLE_FACES = {
     "yahei": [("/mnt/c/Windows/Fonts/msyh.ttc", 0)],
+    "yaheibold": [("/mnt/c/Windows/Fonts/msyhbd.ttc", 0)],
     "dengxian": [("/mnt/c/Windows/Fonts/Deng.ttf", 0)],
+    "dengbold": [("/mnt/c/Windows/Fonts/Dengb.ttf", 0)],
     "hirakaku": [("~/.local/share/fonts/tadh-template/HiraKakuProN-W6.otf", 0)],
+    "hggothice": [("/mnt/c/Windows/Fonts/HGRGE.TTC", 0)],
+    "bizgothicb": [("/mnt/c/Windows/Fonts/BIZ-UDGothicB.ttc", 0)],
+    "harmonybold": [("/mnt/c/Windows/Fonts/HarmonyOS_Sans_SC_Bold.ttf", 0)],
     "kyokasho": [("/mnt/c/Windows/Fonts/HGRKK.TTC", 0)],
     "gyosho": [("/mnt/c/Windows/Fonts/HGRGY.TTC", 0)],
     "seikaisho": [("/mnt/c/Windows/Fonts/HGRSKP.TTF", 0)],
     "minchob": [("/mnt/c/Windows/Fonts/HGRMB.TTC", 0)],
+    "minchoe": [("/mnt/c/Windows/Fonts/HGRME.TTC", 0)],
 }
 
 
@@ -82,20 +88,32 @@ def to_tensor(array: np.ndarray) -> torch.Tensor:
 
 
 def corrupt_image(img: Image.Image, rng: random.Random) -> Image.Image:
-    """Realistic print/book-scan and camera-crop degradations."""
+    """Realistic print/book-scan, ultra-heavy stroke, and camera-crop degradations."""
     # Occasional low-resolution crop simulation (real dictionary/book scan crops)
-    if rng.random() < 0.30:
+    if rng.random() < 0.25:
         low = rng.randint(44, 112)
         img = img.resize((low, low), Image.Resampling.BILINEAR).resize((SIZE, SIZE), Image.Resampling.BILINEAR)
     choice = rng.random()
-    if choice < 0.22:
+    if choice < 0.14:
+        img = img.filter(ImageFilter.MinFilter(5))  # ultra-heavy / closed-counter bold strokes
+    elif choice < 0.30:
         img = img.filter(ImageFilter.MinFilter(3))
-    elif choice < 0.38:
+    elif choice < 0.44:
         img = img.filter(ImageFilter.MaxFilter(3))
-    elif choice < 0.68:
+    elif choice < 0.72:
         img = img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(0.4, 1.3)))
     if rng.random() < 0.5:
-        img = img.rotate(rng.uniform(-3.5, 3.5), resample=Image.Resampling.BILINEAR, fillcolor=255)
+        img = img.rotate(rng.uniform(-4.0, 4.0), resample=Image.Resampling.BILINEAR, fillcolor=255)
+    # Mild perspective quad warp (camera/book-page curvature)
+    if rng.random() < 0.35:
+        d = SIZE * 0.05
+        quad = (
+            rng.uniform(-d, d), rng.uniform(-d, d),
+            rng.uniform(-d, d), SIZE + rng.uniform(-d, d),
+            SIZE + rng.uniform(-d, d), SIZE + rng.uniform(-d, d),
+            SIZE + rng.uniform(-d, d), rng.uniform(-d, d),
+        )
+        img = img.transform((SIZE, SIZE), Image.Transform.QUAD, quad, resample=Image.Resampling.BILINEAR, fillcolor=255)
     arr = np.asarray(img, dtype=np.float32)
     # Paper tone / contrast / low-contrast scan shift
     if rng.random() < 0.50:

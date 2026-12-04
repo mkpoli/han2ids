@@ -130,18 +130,19 @@ To measure generalization beyond the core Mincho clean track without regressing 
 - **Unencoded crops (`unencoded-crops`, n=300):** Isolated single-glyph bounding-box crops from real-world scans and photographs of unencoded characters.
 - **6-Style Expanded (`styles-expanded`, n=3,894):** 649 held-out clean-test characters each rendered in six unseen printed styles (`DFKai-SB`, `FangSong`, `KaiTi`, `Noto Sans CJK`, `Shippori Mincho B1 ExtraBold`, `SimHei`).
 
-| Track (`fam_v2`) | han2ids v0.5 | han2ids v0.6 | han2ids v0.5 + LoRA | **han2ids v0.7 + LoRA** | IDScribe v1.0.0 | GlyphStudio 0.1.0 |
+| Track (`fam_v2`) | han2ids v0.5 | han2ids v0.6 | han2ids v0.7 + LoRA | **han2ids v0.7 + LoRA v0.7.1** | IDScribe v1.0.0 | GlyphStudio 0.1.0 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Ext J** (1,000) | 80.40% | 75.50% | 80.40% | **80.90%** (base **81.00%**, top5 **86.60%**) | 71.10% | 55.90% |
-| **IRG WS2024** (300) | 75.67% | 72.00% | 75.67% | **77.67%** (base **78.33%**, top5 **82.67%**) | 66.33% | 51.33% |
-| **Unencoded crops** (300) | 14.66% | 25.56% | 19.17% | 21.80% (top5 **32.71%**, F1 41.91%) | **27.44%** (top5 32.33%) | 18.05% |
-| **6-Style Macro** (3,894) | 74.94% | 92.42% | 93.55% | **94.84%** (exact **94.76%**, top5 **97.56%**, F1 **96.91%**) | 93.68% (exact 80.07%, F1 89.49%) | 84.49% |
-| ↳ `dfkai-sb` | 55.16% | 91.53% | 93.68% | **94.45%** | 94.14% | 83.51% |
-| ↳ `fangsong` | 77.20% | 93.07% | 91.53% | **94.76%** | 94.30% | 85.67% |
-| ↳ `kaiti` | 40.68% | 91.37% | 93.84% | 94.30% | **94.45%** | 85.05% |
-| ↳ `noto-sans` | 91.68% | 92.76% | 94.45% | **95.22%** | 91.99% | 83.36% |
-| ↳ `shippori-bold` | 93.68% | 92.76% | 93.22% | **94.76%** | 94.14% | 84.13% |
-| ↳ `simhei` | 91.22% | 93.07% | 94.61% | **95.53%** | 93.07% | 85.21% |
+| **Ext J** (1,000) | 80.40% | 75.50% | 80.90% | **81.00%** (top5 86.50%, F1 **87.43%**) | 71.10% | 55.90% |
+| **IRG WS2024** (300) | 75.67% | 72.00% | 77.67% | **78.00%** (base **78.33%**, F1 **85.93%**) | 66.33% | 51.33% |
+| **Unencoded crops** (300) | 14.66% | 25.56% | 21.80% | 22.93% (top5 **33.46%**, F1 42.00%) | **27.44%** (top5 32.33%) | 18.05% |
+| **6-Style Macro** (3,894) | 74.94% | 92.42% | 94.84% | **94.99%** (exact **94.89%**, top5 **97.56%**) | 93.68% (exact 80.07%) | 84.49% |
+| ↳ `dfkai-sb` | 55.16% | 91.53% | 94.45% | **94.92%** | 94.14% | 83.51% |
+| ↳ `fangsong` | 77.20% | 93.07% | **94.76%** | 94.45% | 94.30% | 85.67% |
+| ↳ `kaiti` | 40.68% | 91.37% | 94.30% | **95.53%** | 94.45% | 85.05% |
+| ↳ `noto-sans` | 91.68% | 92.76% | **95.22%** | 94.30% | 91.99% | 83.36% |
+| ↳ `shippori-bold` | 93.68% | 92.76% | 94.76% | **94.92%** | 94.14% | 84.13% |
+| ↳ `simhei` | 91.22% | 93.07% | 95.53% | **95.84%** | 93.07% | 85.21% |
+| **Historical source-disjoint** (792) | 1.86% | *(seen)* | 66.44% | **68.78%** (top5 **84.49%**, F1 **80.10%**) | 2.28% | 3.12% |
 
 `han2ids v0.7` (`scripts/train_v7.py`) continues `v0.5` on clean multi-region serif faces (`Noto Serif SC/TC/HK`, `MingLiU`, `HiraMinProN-W3` alongside `Noto JP`, `IPAmj`, `Jigmo`) with an enriched online structural composer (`⿰`/`⿱`, ternary `⿲`/`⿳`, and enclosures `⿸`/`⿵`/`⿺`) under a strict clean validation gate (+2.46 pp over `v0.5`: 87.53% vs 85.07%). Paired with `adapters-v0.7` (6 MB total), `han2ids v0.7 + LoRA` leads every track except top-1 unencoded real-world crops (where it leads IDScribe on top-5 recall, 32.71% vs 32.33%).
 
