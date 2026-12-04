@@ -8,6 +8,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageOps
 
+from .dialects import convert_dialect
 from .forms import unify
 from .grammar import generate, generate_beam, generate_beam_batch, generate_beam_ensemble, valid_ids
 from .lora import load_adapter, set_adapter
@@ -71,6 +72,9 @@ class Reading:
     @property
     def unified(self) -> str:
         return unify(self.ids)
+
+    def as_dialect(self, dialect: str, *, strict: bool = False) -> str:
+        return convert_dialect(self.ids, dialect, strict=strict)
 
 
 class Han2IDS:

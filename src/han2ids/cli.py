@@ -8,6 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from .dialects import DIALECTS
 from .infer import Han2IDS
 
 
@@ -20,6 +21,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="directory containing router.pt and adapter-*.pt for multi-style/historical routing")
     parser.add_argument("--router-threshold", type=float, default=0.65,
                         help="minimum router confidence to switch from the frozen base to a domain adapter")
+    parser.add_argument("--dialect", choices=DIALECTS, default="raw",
+                        help="output IDS dialect (raw, unified, unicode, zitools, chise, babelstone)")
     parser.add_argument("--json", action="store_true", help="one JSON object per image")
     parser.add_argument("--no-tta", action="store_true", help="use only the em-box reading")
     parser.add_argument("--top-k", type=int, default=1, help="beam alternatives, at most this many")
@@ -53,28 +56,30 @@ def main(argv: list[str] | None = None) -> int:
             with Image.open(image) as opened:
                 readings = reader.read_topk(opened, k=args.top_k, tta=not args.no_tta)
             if args.json:
-                print(json.dumps({"image": str(image), "readings": [
-                    {"ids": item.ids, "unified": item.unified, "confidence": round(item.confidence, 4), "variant": item.variant, "valid": item.valid}
+                print(json.dumps({"image": str(image), "dialect": args.dialect, "readings": [
+                    {"ids": item.as_dialect(args.dialect), "unified": item.unified,
+                     "confidence": round(item.confidence, 4), "variant": item.variant, "valid": item.valid}
                     for item in readings]}, ensure_ascii=False))
             else:
                 for index, item in enumerate(readings):
-                    print(f"{image}\t{index + 1}\t{item.ids}\t{item.unified}\t{item.confidence:.3f}")
+                    print(f"{image}\t{index + 1}\t{item.as_dialect(args.dialect)}\t{item.unified}\t{item.confidence:.3f}")
             continue
         with Image.open(image) as opened:
             reading = reader.read(opened, tta=not args.no_tta)
             match = None
             if matcher:
                 match = matcher.match(opened, args.char) if args.char else matcher.match_reading(opened, reading.ids)
+        out_ids = reading.as_dialect(args.dialect)
         if args.json:
             record = {
-                "image": str(image), "ids": reading.ids, "unified": reading.unified, "confidence": round(reading.confidence, 4),
-                "variant": reading.variant, "valid": reading.valid,
+                "image": str(image), "dialect": args.dialect, "ids": out_ids, "unified": reading.unified,
+                "confidence": round(reading.confidence, 4), "variant": reading.variant, "valid": reading.valid,
             }
             if match:
                 record["variants"] = match.record()
             print(json.dumps(record, ensure_ascii=False))
         else:
-            print(f"{image}\t{reading.ids}\t{reading.unified}\t{reading.confidence:.3f}" + (f"\t{match.line()}" if match else ""))
+            print(f"{image}\t{out_ids}\t{reading.unified}\t{reading.confidence:.3f}" + (f"\t{match.line()}" if match else ""))
     return 0
 
 

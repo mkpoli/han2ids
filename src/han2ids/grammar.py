@@ -14,6 +14,15 @@ ARITY = {
 }
 
 
+def operator_arity(token: str) -> int | None:
+    """Return operand count for a bare or parameterized IDC operator (e.g. '⿻' or '⿻[1:]')."""
+    if token in ARITY:
+        return ARITY[token]
+    if len(token) > 3 and token[0] in ARITY and token[1] == "[" and token.endswith("]"):
+        return ARITY[token[0]]
+    return None
+
+
 def advance(stack: list[int], char: str) -> bool:
     """Fill one operand slot and push an operator's operands."""
     while stack and stack[-1] == 0:
@@ -21,8 +30,9 @@ def advance(stack: list[int], char: str) -> bool:
     if not stack:
         return False
     stack[-1] -= 1
-    if char in ARITY:
-        stack.append(ARITY[char])
+    arity = operator_arity(char)
+    if arity is not None:
+        stack.append(arity)
     while stack and stack[-1] == 0:
         stack.pop()
     return True
@@ -33,7 +43,7 @@ def valid_ids(text: str) -> bool:
         return False
     stack = [1]
     for char in split(text):
-        if len(char) > 1 and char[0] in ARITY:
+        if len(char) > 1 and char[0] in ARITY and operator_arity(char) is None:
             return False
         if not advance(stack, char):
             return False
@@ -51,8 +61,8 @@ def generate(model, images: torch.Tensor, itos: list[str], max_len: int = 48):
     finished = torch.zeros(batch, dtype=torch.bool, device=device)
     scores = torch.zeros(batch, device=device)
     lengths = torch.zeros(batch, device=device)
-    op_ids = torch.tensor([i for i, char in enumerate(itos) if char in ARITY], device=device)
-    char_ids = torch.tensor([i for i, char in enumerate(itos) if i >= 4 and char not in ARITY], device=device)
+    op_ids = torch.tensor([i for i, char in enumerate(itos) if operator_arity(char) is not None], device=device)
+    char_ids = torch.tensor([i for i, char in enumerate(itos) if i >= 4 and operator_arity(char) is None], device=device)
     for step in range(max_len):
         logits = (model.decode(memory, tokens) if memory is not None else model(images, tokens))[:, -1]
         logprobs = torch.log_softmax(logits.float(), dim=-1)
@@ -96,8 +106,8 @@ def generate_beam_batch(model, images: torch.Tensor, itos: list[str], k: int = 5
     model.eval()
     batch, device = images.size(0), images.device
     memory = model.encode(images) if hasattr(model, "encode") else None
-    op_ids = torch.tensor([i for i, char in enumerate(itos) if char in ARITY], device=device)
-    char_ids = torch.tensor([i for i, char in enumerate(itos) if i >= 4 and char not in ARITY], device=device)
+    op_ids = torch.tensor([i for i, char in enumerate(itos) if operator_arity(char) is not None], device=device)
+    char_ids = torch.tensor([i for i, char in enumerate(itos) if i >= 4 and operator_arity(char) is None], device=device)
     beams = [[{"tokens": [BOS], "stack": [1], "score": 0.0, "finished": False}] for _ in range(batch)]
 
     for step in range(max_len):
@@ -176,8 +186,8 @@ def generate_beam_ensemble(model_image_pairs: list[tuple], itos: list[str], k: i
         encoded.append((model, model.encode(images)))
     batch = model_image_pairs[0][1].size(0)
     device = model_image_pairs[0][1].device
-    op_ids = torch.tensor([i for i, char in enumerate(itos) if char in ARITY], device=device)
-    char_ids = torch.tensor([i for i, char in enumerate(itos) if i >= 4 and char not in ARITY], device=device)
+    op_ids = torch.tensor([i for i, char in enumerate(itos) if operator_arity(char) is not None], device=device)
+    char_ids = torch.tensor([i for i, char in enumerate(itos) if i >= 4 and operator_arity(char) is None], device=device)
     beams = [[{"tokens": [BOS], "stack": [1], "score": 0.0, "finished": False}] for _ in range(batch)]
 
     for step in range(max_len):
