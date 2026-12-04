@@ -96,6 +96,11 @@ class Han2IDS:
         payload = torch.load(path, map_location="cpu", weights_only=False)
         self.itos = payload["itos"]
         self.vocab = Vocabulary(self.itos)
+        self.prefix_tokens: dict[str, int] = {
+            tok: self.vocab.stoi[tok]
+            for tok in ("<babel>", "<zitools>")
+            if tok in self.vocab.stoi
+        }
         self.model = GlyphIDS(len(self.itos), payload["args"]["encoder"],
                               max_len=payload["args"].get("max_len", 48))
         self.model.load_state_dict(payload["model"])
@@ -128,15 +133,23 @@ class Han2IDS:
                 chosen.append(None)
         return chosen
 
+    def _prefix_for(self, dialect: str) -> int | None:
+        if dialect == "zitools" and "<zitools>" in self.prefix_tokens:
+            return self.prefix_tokens["<zitools>"]
+        return self.prefix_tokens.get("<babel>")
+
     @torch.no_grad()
-    def read(self, image: Image.Image, tta: bool = True) -> Reading:
+    def read(self, image: Image.Image, tta: bool = True, dialect: str = "raw") -> Reading:
         choices = variants(image) if tta else variants(image)[:1]
         adapter = self.route_tensors(tensor(choices[0][1]).unsqueeze(0).to(self.device))[0]
+        prefix = self._prefix_for(dialect)
         set_adapter(self.model, adapter)
         try:
             readings = []
             for name, picture in choices:
-                tokens, confidence = generate(self.model, tensor(picture).unsqueeze(0).to(self.device), self.itos)
+                tokens, confidence = generate(
+                    self.model, tensor(picture).unsqueeze(0).to(self.device), self.itos, prefix_token=prefix
+                )
                 text = self.vocab.decode(tokens[0].tolist())
                 readings.append(Reading(text, float(confidence[0]), name, valid_ids(text)))
         finally:
@@ -153,13 +166,16 @@ class Han2IDS:
         return readings[best]
 
     @torch.no_grad()
-    def read_topk(self, image: Image.Image, k: int = 3, tta: bool = True) -> list[Reading]:
+    def read_topk(self, image: Image.Image, k: int = 3, tta: bool = True, dialect: str = "raw") -> list[Reading]:
         choices = variants(image)
         adapter = self.route_tensors(tensor(choices[0][1]).unsqueeze(0).to(self.device))[0]
+        prefix = self._prefix_for(dialect)
         set_adapter(self.model, adapter)
         try:
             if not tta or len(choices) < 2:
-                readings = generate_beam(self.model, tensor(choices[0][1]).unsqueeze(0).to(self.device), self.itos, k=k)
+                readings = generate_beam(
+                    self.model, tensor(choices[0][1]).unsqueeze(0).to(self.device), self.itos, k=k, prefix_token=prefix
+                )
                 return [Reading(text, float(score), choices[0][0], valid_ids(text)) for text, score in readings]
             # Probability-level ensemble over em-box and ink-fitted 0.08 margin view.
             em_pic = choices[0][1]
@@ -168,17 +184,20 @@ class Han2IDS:
                 (self.model, tensor(em_pic).unsqueeze(0).to(self.device)),
                 (self.model, tensor(fit_pic).unsqueeze(0).to(self.device)),
             ]
-            readings = generate_beam_ensemble(pairs, self.itos, k=k)[0]
+            readings = generate_beam_ensemble(pairs, self.itos, k=k, prefix_token=prefix)[0]
             return [Reading(text, float(score), "tta-ens", valid_ids(text)) for text, score in readings]
         finally:
             if self.loaded_adapters:
                 set_adapter(self.model, None)
 
     @torch.no_grad()
-    def read_batch_topk(self, images: list[Image.Image], k: int = 5) -> tuple[list[list[Reading]], list[str | None]]:
+    def read_batch_topk(
+        self, images: list[Image.Image], k: int = 5, dialect: str = "raw"
+    ) -> tuple[list[list[Reading]], list[str | None]]:
         """Batched em-box beam search with per-image domain routing."""
         batch = torch.stack([tensor(variants(image)[0][1]) for image in images]).to(self.device)
         chosen = self.route_tensors(batch)
+        prefix = self._prefix_for(dialect)
         grouped: dict[str | None, list[int]] = {}
         for idx, adapter in enumerate(chosen):
             grouped.setdefault(adapter, []).append(idx)
@@ -187,7 +206,7 @@ class Han2IDS:
             for adapter, indices in grouped.items():
                 set_adapter(self.model, adapter)
                 sub = batch[indices]
-                beam_lists = generate_beam_batch(self.model, sub, self.itos, k=k)
+                beam_lists = generate_beam_batch(self.model, sub, self.itos, k=k, prefix_token=prefix)
                 tag = f"em:{adapter}" if adapter else "em"
                 for i, readings in zip(indices, beam_lists):
                     out[i] = [Reading(text, float(score), tag, valid_ids(text)) for text, score in readings]
@@ -196,6 +215,6 @@ class Han2IDS:
                 set_adapter(self.model, None)
         return out, chosen
 
-    def read_path(self, path: str | Path, tta: bool = True) -> Reading:
+    def read_path(self, path: str | Path, tta: bool = True, dialect: str = "raw") -> Reading:
         with Image.open(path) as image:
-            return self.read(image, tta=tta)
+            return self.read(image, tta=tta, dialect=dialect)
