@@ -27,7 +27,10 @@ def _gray(image: Image.Image) -> Image.Image:
     else:
         image = image.convert("L")
     array = np.asarray(image)
-    if array.mean() < 127:
+    # Judge paper vs ink polarity from the border pixels rather than whole-image mean,
+    # so ultra-heavy Black/UltraBold glyphs (>50% dark ink) are not wrongly inverted.
+    border = np.concatenate([array[0, :], array[-1, :], array[:, 0], array[:, -1]])
+    if float(np.median(border)) < 127.0:
         image = ImageOps.invert(image)
     return image
 
