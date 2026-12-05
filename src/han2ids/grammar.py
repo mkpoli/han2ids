@@ -50,20 +50,34 @@ def valid_ids(text: str) -> bool:
     return not stack
 
 
+def _is_leaf_token(index: int, char: str) -> bool:
+    if index < 4 or operator_arity(char) is not None:
+        return False
+    # Exclude dialect control prefixes such as <babel>, <zitools>.
+    return not (len(char) > 2 and char[0] == "<" and char[-1] == ">")
+
+
 @torch.no_grad()
-def generate(model, images: torch.Tensor, itos: list[str], max_len: int = 48):
+def generate(model, images: torch.Tensor, itos: list[str], max_len: int = 48, prefix_token: int | None = None):
     """Greedy decode with the operand-stack mask; returns tokens and geometric mean confidence."""
     model.eval()
     batch, device = images.size(0), images.device
     memory = model.encode(images) if hasattr(model, "encode") else None
-    tokens = torch.full((batch, 1), BOS, dtype=torch.long, device=device)
+    if prefix_token is None:
+        tokens = torch.full((batch, 1), BOS, dtype=torch.long, device=device)
+        start_col = 1
+    else:
+        tokens = torch.tensor([[BOS, prefix_token]] * batch, dtype=torch.long, device=device)
+        start_col = 2
     stacks = [[1] for _ in range(batch)]
     finished = torch.zeros(batch, dtype=torch.bool, device=device)
     scores = torch.zeros(batch, device=device)
     lengths = torch.zeros(batch, device=device)
     op_ids = torch.tensor([i for i, char in enumerate(itos) if operator_arity(char) is not None], device=device)
-    char_ids = torch.tensor([i for i, char in enumerate(itos) if i >= 4 and operator_arity(char) is None], device=device)
-    for step in range(max_len):
+    char_ids = torch.tensor([i for i, char in enumerate(itos) if _is_leaf_token(i, char)], device=device)
+    model_max = getattr(model, "max_len", None)
+    steps = min(max_len, max(1, model_max - start_col)) if isinstance(model_max, int) else max_len
+    for step in range(steps):
         logits = (model.decode(memory, tokens) if memory is not None else model(images, tokens))[:, -1]
         logprobs = torch.log_softmax(logits.float(), dim=-1)
         mask = torch.full_like(logprobs, float("-inf"))
@@ -91,26 +105,30 @@ def generate(model, images: torch.Tensor, itos: list[str], max_len: int = 48):
         if finished.all():
             break
     confidence = (scores / lengths.clamp(min=1)).exp()
-    return tokens[:, 1:], confidence
+    return tokens[:, start_col:], confidence
 
 
 @torch.no_grad()
-def generate_beam(model, image: torch.Tensor, itos: list[str], k: int = 3, max_len: int = 48):
+def generate_beam(model, image: torch.Tensor, itos: list[str], k: int = 3, max_len: int = 48, prefix_token: int | None = None):
     """Beam search for one image; returns up to k unique (text, confidence) readings."""
-    return generate_beam_batch(model, image, itos, k=k, max_len=max_len)[0]
+    return generate_beam_batch(model, image, itos, k=k, max_len=max_len, prefix_token=prefix_token)[0]
 
 
 @torch.no_grad()
-def generate_beam_batch(model, images: torch.Tensor, itos: list[str], k: int = 5, max_len: int = 48):
+def generate_beam_batch(model, images: torch.Tensor, itos: list[str], k: int = 5, max_len: int = 48, prefix_token: int | None = None):
     """Batched grammar-constrained beam search with cached encoder memory."""
     model.eval()
     batch, device = images.size(0), images.device
     memory = model.encode(images) if hasattr(model, "encode") else None
     op_ids = torch.tensor([i for i, char in enumerate(itos) if operator_arity(char) is not None], device=device)
-    char_ids = torch.tensor([i for i, char in enumerate(itos) if i >= 4 and operator_arity(char) is None], device=device)
-    beams = [[{"tokens": [BOS], "stack": [1], "score": 0.0, "finished": False}] for _ in range(batch)]
+    char_ids = torch.tensor([i for i, char in enumerate(itos) if _is_leaf_token(i, char)], device=device)
+    init_toks = [BOS] if prefix_token is None else [BOS, prefix_token]
+    start_col = len(init_toks)
+    beams = [[{"tokens": list(init_toks), "stack": [1], "score": 0.0, "finished": False}] for _ in range(batch)]
+    model_max = getattr(model, "max_len", None)
+    steps = min(max_len, max(1, model_max - start_col)) if isinstance(model_max, int) else max_len
 
-    for step in range(max_len):
+    for step in range(steps):
         # Gather all active (unfinished) beams across the batch into one forward pass.
         active_refs = []
         active_tokens = []
@@ -167,16 +185,22 @@ def generate_beam_batch(model, images: torch.Tensor, itos: list[str], k: int = 5
     for b_list in beams:
         out, seen = [], set()
         for beam in sorted(b_list, key=lambda item: item["score"], reverse=True):
-            text = "".join(itos[token] for token in beam["tokens"][1:] if token not in (EOS, PAD))
+            text = "".join(itos[token] for token in beam["tokens"][start_col:] if token not in (EOS, PAD))
             if text and text not in seen:
                 seen.add(text)
-                out.append((text, math.exp(beam["score"] / max(1, len(beam["tokens"]) - 1))))
+                out.append((text, math.exp(beam["score"] / max(1, len(beam["tokens"]) - start_col))))
         all_out.append(out)
     return all_out
 
 
 @torch.no_grad()
-def generate_beam_ensemble(model_image_pairs: list[tuple], itos: list[str], k: int = 5, max_len: int = 48):
+def generate_beam_ensemble(
+    model_image_pairs: list[tuple],
+    itos: list[str],
+    k: int = 5,
+    max_len: int = 48,
+    prefix_token: int | None = None,
+):
     """Probability-averaged grammar-constrained beam search across views and/or checkpoints."""
     if not model_image_pairs:
         raise ValueError("model_image_pairs must be nonempty")
@@ -187,10 +211,15 @@ def generate_beam_ensemble(model_image_pairs: list[tuple], itos: list[str], k: i
     batch = model_image_pairs[0][1].size(0)
     device = model_image_pairs[0][1].device
     op_ids = torch.tensor([i for i, char in enumerate(itos) if operator_arity(char) is not None], device=device)
-    char_ids = torch.tensor([i for i, char in enumerate(itos) if i >= 4 and operator_arity(char) is None], device=device)
-    beams = [[{"tokens": [BOS], "stack": [1], "score": 0.0, "finished": False}] for _ in range(batch)]
+    char_ids = torch.tensor([i for i, char in enumerate(itos) if _is_leaf_token(i, char)], device=device)
+    init_toks = [BOS] if prefix_token is None else [BOS, prefix_token]
+    start_col = len(init_toks)
+    beams = [[{"tokens": list(init_toks), "stack": [1], "score": 0.0, "finished": False}] for _ in range(batch)]
+    model_maxes = [getattr(m, "max_len", None) for m, _ in model_image_pairs]
+    int_maxes = [m for m in model_maxes if isinstance(m, int)]
+    steps = min(max_len, max(1, min(int_maxes) - start_col)) if int_maxes else max_len
 
-    for step in range(max_len):
+    for step in range(steps):
         active_refs, active_tokens, active_img_idx = [], [], []
         for b_idx, b_list in enumerate(beams):
             for beam in b_list:
@@ -203,12 +232,11 @@ def generate_beam_ensemble(model_image_pairs: list[tuple], itos: list[str], k: i
 
         tok_tensor = torch.tensor(active_tokens, dtype=torch.long, device=device)
         idx_tensor = torch.tensor(active_img_idx, dtype=torch.long, device=device)
-        probs = None
-        for model, mem in encoded:
-            logits = model.decode(mem[idx_tensor], tok_tensor)[:, -1].float()
-            p = torch.softmax(logits, dim=-1)
-            probs = p if probs is None else probs + p
-        logprobs = torch.log((probs / len(encoded)).clamp(min=1e-12))
+        lp_list = [
+            torch.log_softmax(model.decode(mem[idx_tensor], tok_tensor)[:, -1].float(), dim=-1)
+            for model, mem in encoded
+        ]
+        logprobs = torch.logsumexp(torch.stack(lp_list, dim=0), dim=0) - math.log(len(encoded))
 
         next_candidates = [[beam for beam in b_list if beam["finished"]] for b_list in beams]
         for row_idx, (b_idx, beam) in enumerate(active_refs):
@@ -245,9 +273,9 @@ def generate_beam_ensemble(model_image_pairs: list[tuple], itos: list[str], k: i
     for b_list in beams:
         out, seen = [], set()
         for beam in sorted(b_list, key=lambda item: item["score"], reverse=True):
-            text = "".join(itos[token] for token in beam["tokens"][1:] if token not in (EOS, PAD))
+            text = "".join(itos[token] for token in beam["tokens"][start_col:] if token not in (EOS, PAD))
             if text and text not in seen:
                 seen.add(text)
-                out.append((text, math.exp(beam["score"] / max(1, len(beam["tokens"]) - 1))))
+                out.append((text, math.exp(beam["score"] / max(1, len(beam["tokens"]) - start_col))))
         all_out.append(out)
     return all_out

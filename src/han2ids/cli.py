@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     for image in args.images:
         if args.top_k > 1:
             with Image.open(image) as opened:
-                readings = reader.read_topk(opened, k=args.top_k, tta=not args.no_tta)
+                readings = reader.read_topk(opened, k=args.top_k, tta=not args.no_tta, dialect=args.dialect)
             if args.json:
                 print(json.dumps({"image": str(image), "dialect": args.dialect, "readings": [
                     {"ids": item.as_dialect(args.dialect), "unified": item.unified,
@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"{image}\t{index + 1}\t{item.as_dialect(args.dialect)}\t{item.unified}\t{item.confidence:.3f}")
             continue
         with Image.open(image) as opened:
-            reading = reader.read(opened, tta=not args.no_tta)
+            reading = reader.read(opened, tta=not args.no_tta, dialect=args.dialect)
             match = None
             if matcher:
                 match = matcher.match(opened, args.char) if args.char else matcher.match_reading(opened, reading.ids)

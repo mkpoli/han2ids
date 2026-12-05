@@ -69,3 +69,53 @@ def test_batched_beam_and_ensemble_with_cached_encode():
 
     ens = generate_beam_ensemble([(m1, imgs), (m2, imgs)], itos, k=3, max_len=6)
     assert ens[0][0][0] == "⿰木日" and ens[1][0][0] == "⿰木日"
+
+
+def test_prefix_token_strips_control_and_blocks_leaf_emission():
+    import torch
+    from han2ids.grammar import generate, generate_beam_batch, generate_beam_ensemble
+
+    itos = ["<pad>", "<bos>", "<eos>", "<unk>", "<babel>", "<zitools>", "⿰", "木", "#(丨一)", "日"]
+
+    class DualModel(torch.nn.Module):
+        max_len = 8
+
+        def encode(self, images):
+            return images[:, :1]
+
+        def decode(self, memory, tokens):
+            b, t = tokens.shape
+            logits = torch.full((b, t, len(itos)), -5.0, device=tokens.device)
+            # Tempt decoder with huge logits on <babel>/<zitools> to prove mask blocks them.
+            logits[:, -1, 4] = 99.0
+            logits[:, -1, 5] = 99.0
+            is_zt = tokens[:, 1].eq(5) if t >= 2 else torch.zeros(b, dtype=torch.bool, device=tokens.device)
+            if t == 2:
+                logits[:, -1, 6] = 5.0  # ⿰
+            elif t == 3:
+                logits[is_zt, -1, 8] = 5.0  # #(丨一)
+                logits[~is_zt, -1, 7] = 5.0  # 木
+            elif t == 4:
+                logits[:, -1, 9] = 5.0  # 日
+            else:
+                logits[:, -1, 2] = 5.0  # EOS
+            return logits
+
+        def forward(self, images, tokens):
+            return self.decode(self.encode(images), tokens)
+
+    m = DualModel()
+    imgs = torch.zeros((2, 3))
+
+    toks_b, _ = generate(m, imgs, itos, max_len=8, prefix_token=4)
+    toks_z, _ = generate(m, imgs, itos, max_len=8, prefix_token=5)
+    assert "".join(itos[i] for i in toks_b[0].tolist() if i > 3) == "⿰木日"
+    assert "".join(itos[i] for i in toks_z[0].tolist() if i > 3) == "⿰#(丨一)日"
+
+    beam_b = generate_beam_batch(m, imgs, itos, k=3, max_len=8, prefix_token=4)
+    beam_z = generate_beam_batch(m, imgs, itos, k=3, max_len=8, prefix_token=5)
+    assert beam_b[0][0][0] == "⿰木日"
+    assert beam_z[0][0][0] == "⿰#(丨一)日"
+
+    ens_z = generate_beam_ensemble([(m, imgs), (m, imgs)], itos, k=3, max_len=8, prefix_token=5)
+    assert ens_z[0][0][0] == "⿰#(丨一)日"
