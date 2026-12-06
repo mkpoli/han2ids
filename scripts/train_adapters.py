@@ -372,6 +372,7 @@ class AdapterDataset(Dataset):
         self.hw_items = hw_items or []
         self.renderer = renderer
         self.vocab = vocab
+        self.prefix_id: int | None = vocab.stoi.get("<babel>")
         self.corrupt_prob = corrupt_prob
         self.seed = seed
         self.epoch = 0
@@ -422,6 +423,8 @@ class AdapterDataset(Dataset):
             if rng.random() < self.corrupt_prob:
                 img = corrupt_image(img, rng)
         tokens = self.vocab.encode(ids)
+        if self.prefix_id is not None:
+            tokens = [tokens[0], self.prefix_id, *tokens[1:]][:48]
         return to_tensor(np.asarray(img, dtype=np.uint8)), torch.tensor(tokens, dtype=torch.long)
 
 
@@ -443,12 +446,13 @@ def evaluate_images(
     batch_size: int = 32,
 ) -> tuple[float, float]:
     model.eval()
+    prefix_id = vocab.stoi.get("<babel>")
     exact = 0
     uni = 0
     for i in range(0, len(items), batch_size):
         chunk = items[i : i + batch_size]
         imgs = torch.stack([to_tensor(np.asarray(im, dtype=np.uint8)) for im, _ in chunk]).to(device)
-        tokens, _ = generate(model, imgs, vocab.itos)
+        tokens, _ = generate(model, imgs, vocab.itos, prefix_token=prefix_id)
         preds = [vocab.decode(row.tolist()) for row in tokens]
         for pred, (_, truth) in zip(preds, chunk):
             if pred == truth:
