@@ -125,6 +125,7 @@ def generate_beam_batch(model, images: torch.Tensor, itos: list[str], k: int = 5
     init_toks = [BOS] if prefix_token is None else [BOS, prefix_token]
     start_col = len(init_toks)
     beams = [[{"tokens": list(init_toks), "stack": [1], "score": 0.0, "finished": False}] for _ in range(batch)]
+    completed: list[list[dict]] = [[] for _ in range(batch)]
     model_max = getattr(model, "max_len", None)
     steps = min(max_len, max(1, model_max - start_col)) if isinstance(model_max, int) else max_len
 
@@ -150,7 +151,7 @@ def generate_beam_batch(model, images: torch.Tensor, itos: list[str], k: int = 5
             logits = model(images[idx_tensor], tok_tensor)[:, -1]
         logprobs = torch.log_softmax(logits.float(), dim=-1)
 
-        next_candidates = [[beam for beam in b_list if beam["finished"]] for b_list in beams]
+        next_candidates = [[] for _ in range(batch)]
         for row_idx, (b_idx, beam) in enumerate(active_refs):
             lp = logprobs[row_idx]
             allowed = torch.full_like(lp, float("-inf"))
@@ -172,23 +173,33 @@ def generate_beam_batch(model, images: torch.Tensor, itos: list[str], k: int = 5
                     stack = []
                 else:
                     advance(stack, itos[index])
-                next_candidates[b_idx].append({
+                cand = {
                     "tokens": beam["tokens"] + [index],
                     "stack": stack,
                     "score": beam["score"] + value,
                     "finished": finished,
-                })
+                }
+                if finished:
+                    completed[b_idx].append(cand)
+                else:
+                    next_candidates[b_idx].append(cand)
         beams = [sorted(cands, key=lambda item: item["score"], reverse=True)[:k]
                  for cands in next_candidates]
 
     all_out = []
-    for b_list in beams:
+    for b_idx, b_list in enumerate(beams):
         out, seen = [], set()
-        for beam in sorted(b_list, key=lambda item: item["score"], reverse=True):
+        # Rank completed (valid tree) hypotheses ahead of unfinished ones.
+        ordered = sorted(completed[b_idx], key=lambda item: item["score"], reverse=True) + sorted(
+            b_list, key=lambda item: item["score"], reverse=True
+        )
+        for beam in ordered:
             text = "".join(itos[token] for token in beam["tokens"][start_col:] if token not in (EOS, PAD))
             if text and text not in seen:
                 seen.add(text)
                 out.append((text, math.exp(beam["score"] / max(1, len(beam["tokens"]) - start_col))))
+                if len(out) >= k:
+                    break
         all_out.append(out)
     return all_out
 
@@ -215,6 +226,7 @@ def generate_beam_ensemble(
     init_toks = [BOS] if prefix_token is None else [BOS, prefix_token]
     start_col = len(init_toks)
     beams = [[{"tokens": list(init_toks), "stack": [1], "score": 0.0, "finished": False}] for _ in range(batch)]
+    completed: list[list[dict]] = [[] for _ in range(batch)]
     model_maxes = [getattr(m, "max_len", None) for m, _ in model_image_pairs]
     int_maxes = [m for m in model_maxes if isinstance(m, int)]
     steps = min(max_len, max(1, min(int_maxes) - start_col)) if int_maxes else max_len
@@ -238,7 +250,7 @@ def generate_beam_ensemble(
         ]
         logprobs = torch.logsumexp(torch.stack(lp_list, dim=0), dim=0) - math.log(len(encoded))
 
-        next_candidates = [[beam for beam in b_list if beam["finished"]] for b_list in beams]
+        next_candidates = [[] for _ in range(batch)]
         for row_idx, (b_idx, beam) in enumerate(active_refs):
             lp = logprobs[row_idx]
             allowed = torch.full_like(lp, float("-inf"))
@@ -260,22 +272,32 @@ def generate_beam_ensemble(
                     stack = []
                 else:
                     advance(stack, itos[index])
-                next_candidates[b_idx].append({
+                cand = {
                     "tokens": beam["tokens"] + [index],
                     "stack": stack,
                     "score": beam["score"] + value,
                     "finished": finished,
-                })
+                }
+                if finished:
+                    completed[b_idx].append(cand)
+                else:
+                    next_candidates[b_idx].append(cand)
         beams = [sorted(cands, key=lambda item: item["score"], reverse=True)[:k]
                  for cands in next_candidates]
 
     all_out = []
-    for b_list in beams:
+    for b_idx, b_list in enumerate(beams):
         out, seen = [], set()
-        for beam in sorted(b_list, key=lambda item: item["score"], reverse=True):
+        # Rank completed (valid tree) hypotheses ahead of unfinished ones.
+        ordered = sorted(completed[b_idx], key=lambda item: item["score"], reverse=True) + sorted(
+            b_list, key=lambda item: item["score"], reverse=True
+        )
+        for beam in ordered:
             text = "".join(itos[token] for token in beam["tokens"][start_col:] if token not in (EOS, PAD))
             if text and text not in seen:
                 seen.add(text)
                 out.append((text, math.exp(beam["score"] / max(1, len(beam["tokens"]) - start_col))))
+                if len(out) >= k:
+                    break
         all_out.append(out)
     return all_out

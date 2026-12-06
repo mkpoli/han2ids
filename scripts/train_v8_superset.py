@@ -49,13 +49,15 @@ CORE_FACES = {
     ],
 }
 
-_TRAILING_PARENS = re.compile(r"\([^()]*\)$")
+_TRAILING_PARENS = re.compile(r"(?<!#)\([^()]*\)$")
 _SELF_REF_PREFIX = re.compile(r"^\{[^{}]+\}")
+_DANGLING_HASH = re.compile(r"#(?!\()")
 
 
 def han(char: str) -> bool:
     cp = ord(char)
-    return 0x3400 <= cp <= 0x9FFF or 0x20000 <= cp <= 0x3347F
+    # Exclude Extension J (U+323B0..U+3347F) so it stays strictly held out.
+    return 0x3400 <= cp <= 0x9FFF or 0x20000 <= cp < 0x323B0
 
 
 def char_split(char: str) -> str:
@@ -91,7 +93,7 @@ def load_yibai_lv1(path: Path) -> dict[str, str]:
         expr = cols[1].split(";")[0].strip()
         expr = _TRAILING_PARENS.sub("", expr)
         expr = _SELF_REF_PREFIX.sub("", expr)
-        if not expr or not valid_ids(expr):
+        if not expr or _DANGLING_HASH.search(expr) or not valid_ids(expr):
             continue
         out[ch] = expr
     return out
@@ -125,15 +127,23 @@ class SharpRenderer:
         for font, cm in self.fonts.get(face, ()):
             if cp not in cm:
                 continue
-            if not fitted:
-                canvas = Image.new("L", (SIZE, SIZE), 255)
-                ImageDraw.Draw(canvas).text((SIZE // 2, int(SIZE * 0.80)), char, font=font, fill=0, anchor="ms")
-                return np.asarray(canvas, dtype=np.uint8)
             canvas = Image.new("L", (448, 448), 255)
             ImageDraw.Draw(canvas).text((224, 300), char, font=font, fill=0, anchor="ms")
             box = ImageOps.invert(canvas).getbbox()
             if not box:
                 return None
+            if not fitted:
+                # Preserve em-box framing on a large canvas without clipping tall top bearings.
+                em_box = (
+                    min(112, box[0]),
+                    min(121, box[1]),
+                    max(336, box[2]),
+                    max(345, box[3]),
+                )
+                part = canvas.crop(em_box)
+                if part.size != (SIZE, SIZE):
+                    part = ImageOps.pad(part, (SIZE, SIZE), method=Image.Resampling.LANCZOS, color=255)
+                return np.asarray(part, dtype=np.uint8)
             part = canvas.crop(box)
             scale = (SIZE - 2 * padding) / max(part.size)
             part = part.resize((max(1, round(part.width * scale)), max(1, round(part.height * scale))), Image.Resampling.LANCZOS)

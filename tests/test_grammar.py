@@ -119,3 +119,38 @@ def test_prefix_token_strips_control_and_blocks_leaf_emission():
 
     ens_z = generate_beam_ensemble([(m, imgs), (m, imgs)], itos, k=3, max_len=8, prefix_token=5)
     assert ens_z[0][0][0] == "⿰#(丨一)日"
+
+
+def test_beam_prefers_finished_tree_over_incomplete_loop():
+    import torch
+    from han2ids.grammar import generate_beam_batch
+
+    itos = ["<pad>", "<bos>", "<eos>", "<unk>", "⿰", "木", "日"]
+
+    class LoopOrFinish(torch.nn.Module):
+        max_len = 6
+
+        def encode(self, images):
+            return images[:, :1]
+
+        def decode(self, memory, tokens):
+            b, t = tokens.shape
+            logits = torch.full((b, t, len(itos)), -10.0, device=tokens.device)
+            if t == 1:
+                logits[:, -1, 4] = 5.0  # ⿰
+            elif t == 2:
+                logits[:, -1, 4] = 5.0  # tempting infinite ⿰ loop
+                logits[:, -1, 5] = 4.0  # 木 (completes tree)
+            elif t == 3:
+                logits[:, -1, 4] = 5.0
+                logits[:, -1, 6] = 4.0  # 日
+            else:
+                logits[:, -1, 4] = 5.0
+                logits[:, -1, 2] = 4.0  # EOS when stack is empty
+            return logits
+
+        def forward(self, images, tokens):
+            return self.decode(self.encode(images), tokens)
+
+    out = generate_beam_batch(LoopOrFinish(), torch.zeros((1, 3)), itos, k=4, max_len=5)[0]
+    assert out[0][0] == "⿰木日"
