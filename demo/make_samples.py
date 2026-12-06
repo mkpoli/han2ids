@@ -5,9 +5,11 @@ The font is the one `scripts/fetch_fonts.py` caches; pass `--font` for another M
 from __future__ import annotations
 
 import argparse
+import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "demo" / "static" / "samples"
@@ -20,7 +22,20 @@ SHEETS = {
     "sheet-grid.png": ["明曼", "川二"],
     "sheet-row.png": ["疑明謝鬱"],
     "glyph-chuan.png": ["川"],
+    "glyph-ge.png": ["葛"],
+    "glyph-yu.png": ["鬱"],
 }
+
+
+def scan_degrade(image: Image.Image) -> Image.Image:
+    """Simulate a low-resolution book/woodblock scan crop."""
+    w, h = image.size
+    low = image.resize((52, 52), Image.Resampling.BILINEAR).resize((w, h), Image.Resampling.BILINEAR)
+    blurred = low.filter(ImageFilter.GaussianBlur(radius=0.8))
+    arr = np.asarray(blurred, dtype=np.float32) * 0.78 + 28.0
+    noise = np.random.default_rng(2026).normal(0.0, 6.0, arr.shape).astype(np.float32)
+    out = np.clip(arr + noise, 0, 255).astype(np.uint8)
+    return Image.fromarray(out, mode="L")
 
 
 def sheet(rows: list[str], font: ImageFont.FreeTypeFont) -> Image.Image:
@@ -55,6 +70,10 @@ def main(argv: list[str] | None = None) -> int:
         picture = sheet(rows, font)
         picture.save(args.out / name, optimize=True)
         print(f"{args.out / name}\t{picture.width} × {picture.height}")
+
+    zhao_scan = scan_degrade(sheet(["照"], font))
+    zhao_scan.save(args.out / "glyph-zhao-scan.png", optimize=True)
+    print(f"{args.out / 'glyph-zhao-scan.png'}\t{zhao_scan.width} × {zhao_scan.height}")
     return 0
 
 

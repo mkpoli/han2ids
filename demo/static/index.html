@@ -141,8 +141,15 @@
             <p class="drop-hint" data-i18n="drop.hint">PNG, JPEG, or WebP. Paste with ⌘V / Ctrl+V.</p>
             <div class="drop-actions">
               <button class="ui-button" type="button" data-variant="primary" data-size="lg" id="choose-file" data-i18n="drop.choose">Choose image</button>
-              <button class="ui-button" type="button" data-size="lg" data-variant="quiet" id="try-sample" data-i18n="drop.sample">Try 疑</button>
-              <button class="ui-button" type="button" data-size="lg" data-variant="quiet" id="try-sheet" data-i18n="drop.sheet">Try a sheet</button>
+            </div>
+            <div class="sample-strip" id="sample-strip" role="group" aria-label="Example inputs" data-i18n-aria="drop.examples">
+              <button class="ui-chip" type="button" data-interactive id="try-sample" data-sample="sample-yi.png" data-sample-label="疑.png" data-i18n="drop.sample">Try 疑</button>
+              <button class="ui-chip" type="button" data-interactive data-sample="glyph-chuan.png" data-sample-label="川.png" lang="zh-Hani">川</button>
+              <button class="ui-chip" type="button" data-interactive data-sample="glyph-ge.png" data-sample-label="葛.png" lang="zh-Hani">葛</button>
+              <button class="ui-chip" type="button" data-interactive data-sample="glyph-yu.png" data-sample-label="鬱.png" lang="zh-Hani">鬱</button>
+              <button class="ui-chip" type="button" data-interactive data-sample="glyph-zhao-scan.png" data-sample-label="照-scan.png" data-i18n="drop.scan">照 (scan)</button>
+              <button class="ui-chip" type="button" data-interactive id="try-sheet" data-sample="sheet-grid.png" data-sample-label="sheet-grid.png" data-i18n="drop.sheet">Try a sheet</button>
+              <button class="ui-chip" type="button" data-interactive data-sample="sheet-row.png" data-sample-label="sheet-row.png" data-i18n="drop.rowSheet">Row sheet</button>
             </div>
           </div>
 
@@ -207,8 +214,8 @@
           <h2 id="result-heading" data-i18n="reading.title">Reading</h2>
           <div class="card-head-controls">
             <div class="ui-switch-bar dialect-switch" id="dialect-switch" role="group" aria-label="IDS dialect">
-              <button class="ui-button" type="button" data-size="xs" data-dialect="raw" aria-pressed="true">BabelStone</button>
-              <button class="ui-button" type="button" data-size="xs" data-dialect="zitools" aria-pressed="false">zi.tools</button>
+              <button class="ui-button" type="button" data-size="xs" data-dialect="zitools" aria-pressed="true">zi.tools</button>
+              <button class="ui-button" type="button" data-size="xs" data-dialect="raw" aria-pressed="false">BabelStone</button>
             </div>
             <span class="ui-chip status-chip" id="reading-status" hidden>
               <span class="ui-spinner" aria-hidden="true"></span>
