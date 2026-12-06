@@ -549,7 +549,7 @@ def main() -> None:
         if (tdir / "inputs.jsonl").exists():
             in_map = {r["sample_id"]: r["image"] for r in map(json.loads, (tdir / "inputs.jsonl").open(encoding="utf-8"))}
             for r in map(json.loads, (tdir / "references.jsonl").open(encoding="utf-8")):
-                if str(r.get("source", "")) in excluded_sources:
+                if str(r.get("font") or r.get("source") or "") in excluded_sources:
                     continue
                 if char_split(r["char"]) != "train":
                     continue
@@ -568,7 +568,7 @@ def main() -> None:
         if (vdir / "inputs.jsonl").exists():
             in_map = {r["sample_id"]: r["image"] for r in map(json.loads, (vdir / "inputs.jsonl").open(encoding="utf-8"))}
             for r in map(json.loads, (vdir / "references.jsonl").open(encoding="utf-8")):
-                if str(r.get("source", "")) in excluded_sources:
+                if str(r.get("font") or r.get("source") or "") in excluded_sources:
                     continue
                 lbl = r.get("ids", "")
                 if not valid_ids(lbl) or not fits_budget(lbl):
