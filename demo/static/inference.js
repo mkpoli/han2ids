@@ -29,11 +29,11 @@ function start() {
   return worker;
 }
 
-export function recognize(input, { onProgress } = {}) {
+export function recognize(input, { onProgress, dialect } = {}) {
   const active = start();
   const requestId = ++sequence;
   return new Promise((resolve, reject) => {
     pending.set(requestId, { resolve, reject, onProgress });
-    active.postMessage({ type: 'recognize', requestId, input: input.buffer }, [input.buffer]);
+    active.postMessage({ type: 'recognize', requestId, input: input.buffer, dialect }, [input.buffer]);
   });
 }
