@@ -674,6 +674,35 @@ body {
   flex-wrap: wrap;
 }
 
+.example-menu {
+  position: relative;
+}
+
+.example-menu-list {
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(128px, 1fr));
+  gap: 2px;
+  min-inline-size: 276px;
+  padding: var(--ui-space-xs);
+}
+
+.example-menu-list[hidden] {
+  display: none;
+}
+
+.example-menu-item {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
 .auto-note {
   margin-inline-start: auto;
   color: var(--ui-color-ink-muted);

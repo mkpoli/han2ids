@@ -2,7 +2,7 @@ import { selectElements } from './elements.js';
 import { analyseImage } from './detect.js';
 import { uid } from './identity.js';
 
-export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput', 'replaceImage', 'stage', 'imageEditor', 'sampleStrip'])) {
+export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput', 'replaceImage', 'stage', 'imageEditor', 'sampleStrip', 'exampleMenu', 'addExample', 'exampleMenuList'])) {
   const sources = new Map();
   const bitmaps = new Map();
   let clock = 0;
@@ -40,6 +40,60 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
     const name = button.getAttribute('data-sample');
     const label = button.getAttribute('data-sample-label') || name;
     if (name) loadSample(name, label);
+  });
+
+  function closeExampleMenu() {
+    if (!els.exampleMenuList || els.exampleMenuList.hidden) return;
+    els.exampleMenuList.hidden = true;
+    els.addExample?.setAttribute('aria-expanded', 'false');
+  }
+
+  function openExampleMenu() {
+    if (!els.exampleMenuList || !els.sampleStrip) return;
+    const items = [];
+    for (const source of els.sampleStrip.querySelectorAll('button[data-sample]')) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'ui-menu-item example-menu-item';
+      item.setAttribute('role', 'menuitem');
+      item.dataset.sample = source.getAttribute('data-sample') || '';
+      item.dataset.sampleLabel = source.getAttribute('data-sample-label') || '';
+      const lang = source.getAttribute('lang');
+      if (lang) item.setAttribute('lang', lang);
+      item.textContent = source.textContent;
+      items.push(item);
+    }
+    els.exampleMenuList.replaceChildren(...items);
+    els.exampleMenuList.hidden = false;
+    els.addExample?.setAttribute('aria-expanded', 'true');
+  }
+
+  els.addExample?.addEventListener('click', event => {
+    event.stopPropagation();
+    if (els.exampleMenuList?.hidden) openExampleMenu();
+    else closeExampleMenu();
+  });
+
+  els.exampleMenuList?.addEventListener('click', event => {
+    const button = event.target instanceof Element ? event.target.closest('button[data-sample]') : null;
+    if (!button) return;
+    const name = button.dataset.sample;
+    const label = button.dataset.sampleLabel || name;
+    closeExampleMenu();
+    if (name) loadSample(name, label);
+  });
+
+  document.addEventListener('click', event => {
+    if (!els.exampleMenu || els.exampleMenuList?.hidden) return;
+    if (event.target instanceof Node && els.exampleMenu.contains(event.target)) return;
+    closeExampleMenu();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !els.exampleMenuList?.hidden) {
+      closeExampleMenu();
+      els.addExample?.focus();
+    }
   });
 
   function hasFiles(event) {
