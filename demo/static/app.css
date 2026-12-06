@@ -431,7 +431,7 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--ui-space-xs);
-  max-inline-size: 38ch;
+  max-inline-size: 48ch;
   margin-block-start: var(--ui-space-md);
 }
 
