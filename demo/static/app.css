@@ -201,10 +201,24 @@ body {
 
 .card-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--ui-space-lg);
   min-block-size: 28px;
+  flex-wrap: wrap;
+}
+
+.card-head-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-sm);
+  flex-wrap: wrap;
+}
+
+.dialect-switch .ui-button {
+  min-block-size: 24px;
+  padding-inline: 0.55rem;
+  font-size: var(--ui-text-xs);
 }
 
 .card-head h2 {

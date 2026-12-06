@@ -205,10 +205,16 @@
       <aside class="ui-card result-card" id="result-card" aria-labelledby="result-heading">
         <div class="card-head">
           <h2 id="result-heading" data-i18n="reading.title">Reading</h2>
-          <span class="ui-chip status-chip" id="reading-status" hidden>
-            <span class="ui-spinner" aria-hidden="true"></span>
-            <span id="reading-status-text" data-i18n="status.ready">Ready</span>
-          </span>
+          <div class="card-head-controls">
+            <div class="ui-switch-bar dialect-switch" id="dialect-switch" role="group" aria-label="IDS dialect">
+              <button class="ui-button" type="button" data-size="xs" data-dialect="raw" aria-pressed="true">BabelStone</button>
+              <button class="ui-button" type="button" data-size="xs" data-dialect="zitools" aria-pressed="false">zi.tools</button>
+            </div>
+            <span class="ui-chip status-chip" id="reading-status" hidden>
+              <span class="ui-spinner" aria-hidden="true"></span>
+              <span id="reading-status-text" data-i18n="status.ready">Ready</span>
+            </span>
+          </div>
         </div>
 
         <div class="model-load" id="model-load" hidden>
