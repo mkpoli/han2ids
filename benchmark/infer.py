@@ -145,32 +145,37 @@ class HanAdapter:
         )
         self.decode = args.decode
         self.tta = not args.no_tta
+        self.dialect = getattr(args, "dialect", "raw")
+        self.prefix_token = self.reader._prefix_for(self.dialect) if hasattr(self.reader, "_prefix_for") else None
 
     def predict(self, images):
         if self.decode == "greedy-batched":
             # Exactly the shipped em-box variant and tensor conversion, then
             # one call to the same grammar-constrained greedy decoder.
             batch = self.torch.stack([self.tensor(self.variants(image)[0][1]) for image in images])
-            tokens, confidence = self.generate(self.reader.model, batch.to(self.reader.device), self.reader.itos)
+            tokens, confidence = self.generate(
+                self.reader.model, batch.to(self.reader.device), self.reader.itos, prefix_token=self.prefix_token
+            )
             return [[{"text": self.unify(text), "raw_text": text, "score": float(confidence[i]), "variant": "em",
                       "valid": bool(self.valid_ids(text))}]
                     for i, text in enumerate(self.reader.vocab.decode(row.tolist()) for row in tokens)]
         if self.decode == "beam5-batched":
             if getattr(self.reader, "router", None) is not None and getattr(self.reader, "loaded_adapters", None):
-                batch_readings, _ = self.reader.read_batch_topk(images, k=5)
+                batch_readings, _ = self.reader.read_batch_topk(images, k=5, dialect=self.dialect)
                 return [[{"text": self.unify(x.ids), "raw_text": x.ids, "score": float(x.confidence),
                           "variant": x.variant, "valid": bool(x.valid)} for x in readings]
                         for readings in batch_readings]
             batch = self.torch.stack([self.tensor(self.variants(image)[0][1]) for image in images])
-            beam_lists = self.generate_beam_batch(self.reader.model, batch.to(self.reader.device),
-                                                  self.reader.itos, k=5)
+            beam_lists = self.generate_beam_batch(
+                self.reader.model, batch.to(self.reader.device), self.reader.itos, k=5, prefix_token=self.prefix_token
+            )
             return [[{"text": self.unify(text), "raw_text": text, "score": float(score), "variant": "em",
                       "valid": bool(self.valid_ids(text))} for text, score in readings]
                     for readings in beam_lists]
         results = []
         for image in images:
-            readings = ([self.reader.read(image, tta=self.tta)] if self.decode == "greedy"
-                        else self.reader.read_topk(image, k=5, tta=self.tta))
+            readings = ([self.reader.read(image, tta=self.tta, dialect=self.dialect)] if self.decode == "greedy"
+                        else self.reader.read_topk(image, k=5, tta=self.tta, dialect=self.dialect))
             results.append([{"text": self.unify(x.ids), "raw_text": x.ids, "score": float(x.confidence),
                              "variant": x.variant, "valid": bool(x.valid)} for x in readings])
         return results
@@ -327,6 +332,7 @@ def run(args, adapter_factory=None):
                                 else "shipped-grammar-beam8-top5" if args.system == "idscribe"
                                 else "shipped-ensemble-beam"),
                      "tta": not args.no_tta if args.system == "han2ids" else None,
+                     "dialect": getattr(args, "dialect", "raw") if args.system == "han2ids" else None,
                      "reading": "unified" if args.system == "han2ids" else None,
                      "score_note": ("Shipped batched decoder can accumulate extra EOS scores for finished rows; "
                                     "scores are not comparable to single-image CLI confidence"
@@ -449,6 +455,7 @@ def parser():
     p.add_argument("--batch-size", type=positive, default=1)
     p.add_argument("--limit", type=positive)
     p.add_argument("--decode", choices=("greedy", "greedy-batched", "beam5", "beam5-batched"), default="greedy")
+    p.add_argument("--dialect", choices=("raw", "zitools"), default="raw", help="han2ids dual-dialect prefix mode")
     p.add_argument("--no-tta", action="store_true", help="han2ids em-box only")
     p.add_argument("--adapter-dir", type=Path, default=None, help="directory with router.pt and adapter-*.pt")
     p.add_argument("--router", type=Path, default=None, help="override router.pt path")
