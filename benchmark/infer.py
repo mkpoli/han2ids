@@ -149,33 +149,35 @@ class HanAdapter:
         self.prefix_token = self.reader._prefix_for(self.dialect) if hasattr(self.reader, "_prefix_for") else None
 
     def predict(self, images):
+        prefix_kw = {"prefix_token": self.prefix_token} if self.prefix_token is not None else {}
+        dialect_kw = {"dialect": self.dialect} if self.prefix_token is not None else {}
         if self.decode == "greedy-batched":
             # Exactly the shipped em-box variant and tensor conversion, then
             # one call to the same grammar-constrained greedy decoder.
             batch = self.torch.stack([self.tensor(self.variants(image)[0][1]) for image in images])
             tokens, confidence = self.generate(
-                self.reader.model, batch.to(self.reader.device), self.reader.itos, prefix_token=self.prefix_token
+                self.reader.model, batch.to(self.reader.device), self.reader.itos, **prefix_kw
             )
             return [[{"text": self.unify(text), "raw_text": text, "score": float(confidence[i]), "variant": "em",
                       "valid": bool(self.valid_ids(text))}]
                     for i, text in enumerate(self.reader.vocab.decode(row.tolist()) for row in tokens)]
         if self.decode == "beam5-batched":
             if getattr(self.reader, "router", None) is not None and getattr(self.reader, "loaded_adapters", None):
-                batch_readings, _ = self.reader.read_batch_topk(images, k=5, dialect=self.dialect)
+                batch_readings, _ = self.reader.read_batch_topk(images, k=5, **dialect_kw)
                 return [[{"text": self.unify(x.ids), "raw_text": x.ids, "score": float(x.confidence),
                           "variant": x.variant, "valid": bool(x.valid)} for x in readings]
                         for readings in batch_readings]
             batch = self.torch.stack([self.tensor(self.variants(image)[0][1]) for image in images])
             beam_lists = self.generate_beam_batch(
-                self.reader.model, batch.to(self.reader.device), self.reader.itos, k=5, prefix_token=self.prefix_token
+                self.reader.model, batch.to(self.reader.device), self.reader.itos, k=5, **prefix_kw
             )
             return [[{"text": self.unify(text), "raw_text": text, "score": float(score), "variant": "em",
                       "valid": bool(self.valid_ids(text))} for text, score in readings]
                     for readings in beam_lists]
         results = []
         for image in images:
-            readings = ([self.reader.read(image, tta=self.tta, dialect=self.dialect)] if self.decode == "greedy"
-                        else self.reader.read_topk(image, k=5, tta=self.tta, dialect=self.dialect))
+            readings = ([self.reader.read(image, tta=self.tta, **dialect_kw)] if self.decode == "greedy"
+                        else self.reader.read_topk(image, k=5, tta=self.tta, **dialect_kw))
             results.append([{"text": self.unify(x.ids), "raw_text": x.ids, "score": float(x.confidence),
                              "variant": x.variant, "valid": bool(x.valid)} for x in readings])
         return results
