@@ -246,7 +246,16 @@
         <div class="result-body" id="result-body" hidden>
           <div class="sequence-block">
             <div class="sequence-head">
-              <img class="model-view" id="model-view" alt="" data-i18n-alt="reading.view" data-i18n-title="reading.view" width="224" height="224">
+              <div class="compare-pair">
+                <figure class="compare-tile" id="input-tile">
+                  <img class="model-view" id="model-view" alt="" data-i18n-alt="reading.view" data-i18n-title="reading.view" width="224" height="224">
+                  <figcaption data-i18n="reading.input">Input</figcaption>
+                </figure>
+                <figure class="compare-tile" id="composed-tile" hidden>
+                  <img class="model-view composed-view" id="composed-view" alt="" data-i18n-alt="reading.composed" data-i18n-title="reading.composed" width="224" height="224">
+                  <figcaption data-i18n="reading.composed">han-compose</figcaption>
+                </figure>
+              </div>
               <div class="ids-text" id="ids-text" lang="zh-Hani"></div>
             </div>
             <div class="unified-row" id="unified-row" hidden>
@@ -256,6 +265,7 @@
             </div>
             <div class="meta-row">
               <span class="ui-chip" id="score-chip">Model score</span>
+              <span class="ui-chip" id="similarity-chip" hidden></span>
               <span class="ui-chip" data-variant="accent" id="validity-chip" data-i18n="reading.valid">Valid IDS</span>
               <span class="ui-chip source-chip" id="source-chip" hidden></span>
             </div>

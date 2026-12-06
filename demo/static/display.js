@@ -1,13 +1,17 @@
 import { selectElements } from './elements.js';
 import { clamp } from './geometry.js';
 import { renderIds } from './render-ids.js';
+import { recomposeAndCompare } from './recompose.js';
 
-export function createDisplay(deps, els = selectElements(['modelLoad', 'modelProgress', 'modelProgressText', 'resultEmpty', 'resultBody', 'resultError', 'readingStatus', 'candidates', 'idsText', 'modelView', 'unifiedRow', 'unifiedText', 'copyUnified', 'resultCard', 'errorTitle', 'errorDetail', 'openWorkshop', 'scoreChip', 'validityChip', 'copyIds', 'sourceChip', 'candidateList', 'readingStatusText', 'liveStatus'])) {
+export function createDisplay(deps, els = selectElements(['modelLoad', 'modelProgress', 'modelProgressText', 'resultEmpty', 'resultBody', 'resultError', 'readingStatus', 'candidates', 'idsText', 'inputTile', 'modelView', 'composedTile', 'composedView', 'similarityChip', 'unifiedRow', 'unifiedText', 'copyUnified', 'resultCard', 'errorTitle', 'errorDetail', 'openWorkshop', 'scoreChip', 'validityChip', 'copyIds', 'sourceChip', 'candidateList', 'readingStatusText', 'liveStatus'])) {
   let copied = false;
   let copyFailed = false;
   let copyField = 'ids';
   let copyTimer;
   let lastCopyAnnouncement = '';
+  let compareSeq = 0;
+  let lastCompareKey = '';
+  let lastCompareResult = null;
 
   function showModelProgress(fraction) {
     els.modelLoad.hidden = false;
@@ -38,6 +42,10 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
       els.readingStatus.hidden = true;
       els.candidates.hidden = true;
       els.idsText.replaceChildren();
+      els.composedTile.hidden = true;
+      els.similarityChip.hidden = true;
+      lastCompareKey = '';
+      lastCompareResult = null;
       return;
     }
 
@@ -55,7 +63,9 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
     if (reading) {
       renderIds(els.idsText, reading.ids);
       if (item.thumbUrl && els.modelView.getAttribute('src') !== item.thumbUrl) els.modelView.src = item.thumbUrl;
+      els.inputTile.hidden = !item.thumbUrl;
       els.modelView.hidden = !item.thumbUrl;
+      syncRecompose(item.thumbUrl, reading.ids);
       els.openWorkshop.href = `https://ids.mkpo.li/?ids=${encodeURIComponent(reading.ids)}`;
       const score = Math.round(reading.score * 1000) / 10;
       els.scoreChip.textContent = deps.t('reading.score', { value: score.toFixed(1) });
@@ -81,12 +91,59 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
     } else {
       els.sourceChip.hidden = true;
       els.candidates.hidden = true;
+      els.composedTile.hidden = true;
+      els.similarityChip.hidden = true;
+      lastCompareKey = '';
+      lastCompareResult = null;
     }
 
     if (item.phase === 'reading') setStatus(deps.isLoading() ? 'status.loading' : 'status.reading', 'busy');
     else if (item.phase === 'error') setStatus('status.error', 'error');
     else if (item.phase === 'queued') setStatus('status.queued', 'idle');
     else setStatus('status.ready', 'idle');
+  }
+
+  function applyCompareResult(result) {
+    if (!result) {
+      els.composedTile.hidden = true;
+      els.similarityChip.hidden = true;
+      return;
+    }
+    if (els.composedView.getAttribute('src') !== result.dataUrl) els.composedView.src = result.dataUrl;
+    els.composedTile.hidden = false;
+    const pct = Math.round(result.score * 100);
+    const cos = Math.round(result.cosine * 100);
+    const dice = Math.round(result.dice * 100);
+    els.similarityChip.textContent = deps.t('reading.similarity', { value: String(pct) });
+    els.similarityChip.title = deps.t('reading.similarityHint', { cosine: String(cos), dice: String(dice) });
+    if (result.score >= 0.72) els.similarityChip.dataset.variant = 'accent';
+    else delete els.similarityChip.dataset.variant;
+    els.similarityChip.hidden = false;
+  }
+
+  function syncRecompose(thumbUrl, ids) {
+    if (!thumbUrl || !ids) {
+      els.composedTile.hidden = true;
+      els.similarityChip.hidden = true;
+      lastCompareKey = '';
+      lastCompareResult = null;
+      return;
+    }
+    const key = `${thumbUrl}::${ids}`;
+    if (key === lastCompareKey) {
+      applyCompareResult(lastCompareResult);
+      return;
+    }
+    lastCompareKey = key;
+    lastCompareResult = null;
+    els.composedTile.hidden = true;
+    els.similarityChip.hidden = true;
+    const token = ++compareSeq;
+    recomposeAndCompare(thumbUrl, ids).then(result => {
+      if (token !== compareSeq || key !== lastCompareKey) return;
+      lastCompareResult = result;
+      applyCompareResult(result);
+    });
   }
 
   function candidateRow(reading, index) {
