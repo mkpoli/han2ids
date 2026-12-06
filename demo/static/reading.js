@@ -83,7 +83,7 @@ export function createReading(deps, els = selectElements(['recognize'])) {
     try {
       const { recognize } = await loadInference();
       const readings = await recognize(input, {
-        dialect: deps.dialect?.() ?? 'raw',
+        dialect: deps.dialect?.() ?? 'zitools',
         onProgress(fraction) {
           if (!firstLoad || !loading) return;
           progress = fraction;

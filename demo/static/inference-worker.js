@@ -208,7 +208,7 @@ function prefixFor(model, dialect) {
   return model.prefixTokens['<babel>'] ?? null;
 }
 
-async function run(model, input, { dialect = 'raw' } = {}) {
+async function run(model, input, { dialect = 'zitools' } = {}) {
   const images = new ort.Tensor('float32', input, [1, 3, 224, 224]);
   const encoded = await model.encoder.run({ images });
   const tokens = new BigInt64Array(MAX_LEN);
@@ -244,7 +244,7 @@ async function run(model, input, { dialect = 'raw' } = {}) {
   return [{ ids: text, unified: unify(text, model.forms), score: readingScore, variant: 'em', valid }];
 }
 
-async function recognize(input, { onProgress, dialect = 'raw' } = {}) {
+async function recognize(input, { onProgress, dialect = 'zitools' } = {}) {
   let loaded;
   try {
     loaded = await model(onProgress);

@@ -426,6 +426,19 @@ body {
   margin-block-start: var(--ui-space-md);
 }
 
+.sample-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ui-space-xs);
+  max-inline-size: 48ch;
+  margin-block-start: var(--ui-space-md);
+}
+
+.sample-strip .ui-chip {
+  cursor: pointer;
+}
+
 .image-editor {
   inline-size: 100%;
   min-inline-size: 0;

@@ -11,9 +11,9 @@ initTheme();
 const DIALECT_KEY = 'han2ids.dialect';
 let currentDialect = (() => {
   try {
-    return localStorage.getItem(DIALECT_KEY) === 'zitools' ? 'zitools' : 'raw';
+    return localStorage.getItem(DIALECT_KEY) === 'raw' ? 'raw' : 'zitools';
   } catch {
-    return 'raw';
+    return 'zitools';
   }
 })();
 const dialectSwitch = document.getElementById('dialect-switch');

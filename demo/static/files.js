@@ -2,7 +2,7 @@ import { selectElements } from './elements.js';
 import { analyseImage } from './detect.js';
 import { uid } from './identity.js';
 
-export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput', 'replaceImage', 'stage', 'imageEditor', 'trySample', 'trySheet'])) {
+export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput', 'replaceImage', 'stage', 'imageEditor', 'sampleStrip'])) {
   const sources = new Map();
   const bitmaps = new Map();
   let clock = 0;
@@ -34,8 +34,13 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
     }
   }
 
-  els.trySample.addEventListener('click', () => loadSample('sample-yi.png', '疑.png'));
-  els.trySheet.addEventListener('click', () => loadSample('sheet-grid.png', 'sheet-grid.png'));
+  els.sampleStrip?.addEventListener('click', event => {
+    const button = event.target instanceof Element ? event.target.closest('button[data-sample]') : null;
+    if (!button) return;
+    const name = button.getAttribute('data-sample');
+    const label = button.getAttribute('data-sample-label') || name;
+    if (name) loadSample(name, label);
+  });
 
   function hasFiles(event) {
     return [...(event.dataTransfer?.types ?? [])].includes('Files');
