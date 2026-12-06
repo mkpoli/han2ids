@@ -352,7 +352,7 @@ function frame({ pixels, w, h }, box, margin) {
 }
 
 function bilinear(pixels, w, h, sx, sy) {
-  const x = Math.min(w - 1, Math.max(0, sx - 0.5 + 0.5 * 0));
+  const x = Math.min(w - 1, Math.max(0, sx));
   const y = Math.min(h - 1, Math.max(0, sy));
   const x0 = Math.min(w - 2 < 0 ? 0 : w - 2, Math.floor(x));
   const y0 = Math.min(h - 2 < 0 ? 0 : h - 2, Math.floor(y));

@@ -160,9 +160,11 @@ class Han2IDS:
             valid = [i for i, item in enumerate(readings) if item.valid]
             best = max(valid, key=lambda i: readings[i].confidence) if valid else 0
         else:
-            for i in range(1, len(readings)):
-                if readings[i].valid and readings[i].confidence > readings[0].confidence + 0.08:
-                    best = i
+            valid_alts = [i for i in range(1, len(readings)) if readings[i].valid]
+            if valid_alts:
+                best_alt = max(valid_alts, key=lambda i: readings[i].confidence)
+                if readings[best_alt].confidence > readings[0].confidence + 0.08:
+                    best = best_alt
         return readings[best]
 
     @torch.no_grad()
