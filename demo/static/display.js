@@ -49,7 +49,8 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
       return;
     }
 
-    const reading = item.readings[0];
+    const activeIndex = Math.min(item.activeReading ?? 0, Math.max(0, item.readings.length - 1));
+    const reading = item.readings[activeIndex];
     els.resultBody.hidden = !reading;
     els.resultEmpty.hidden = Boolean(reading) || item.phase === 'error';
     els.resultError.hidden = item.phase !== 'error';
@@ -85,9 +86,9 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
         : source.name;
       els.sourceChip.title = source.name;
 
-      const alternatives = item.readings.slice(1);
-      els.candidateList.replaceChildren(...alternatives.map(candidateRow));
-      els.candidates.hidden = alternatives.length === 0;
+      const hasMultiple = item.readings.length > 1;
+      els.candidateList.replaceChildren(...(hasMultiple ? item.readings.map((cand, index) => candidateRow(item, cand, index, index === activeIndex)) : []));
+      els.candidates.hidden = !hasMultiple;
     } else {
       els.sourceChip.hidden = true;
       els.candidates.hidden = true;
@@ -146,24 +147,58 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
     });
   }
 
-  function candidateRow(reading, index) {
+  function candidateRow(item, reading, index, active) {
     const row = document.createElement('li');
-    row.className = 'ui-list-row';
+    row.className = 'candidate-item';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ui-list-row candidate-button';
+    if (active) {
+      button.setAttribute('aria-current', 'true');
+      button.dataset.selected = 'true';
+    }
 
     const rank = document.createElement('span');
     rank.className = 'candidate-rank';
-    rank.textContent = String(index + 2);
+    rank.textContent = String(index + 1);
+
+    const preview = document.createElement('img');
+    preview.className = 'candidate-thumb';
+    preview.width = 28;
+    preview.height = 28;
+    preview.alt = '';
+    preview.hidden = true;
 
     const ids = document.createElement('span');
     ids.className = 'candidate-ids';
     ids.title = reading.ids;
     renderIds(ids, reading.ids);
 
-    const score = document.createElement('span');
-    score.className = 'ui-list-row-note';
-    score.textContent = `${(reading.score * 100).toFixed(1)}%`;
+    const meta = document.createElement('span');
+    meta.className = 'ui-list-row-note candidate-meta';
+    meta.textContent = `${(reading.score * 100).toFixed(1)}%`;
 
-    row.append(rank, ids, score);
+    button.append(rank, preview, ids, meta);
+    button.addEventListener('click', () => {
+      if ((item.activeReading ?? 0) === index) return;
+      item.activeReading = index;
+      copied = false;
+      copyFailed = false;
+      renderResult();
+    });
+
+    if (item.thumbUrl && reading.ids) {
+      recomposeAndCompare(item.thumbUrl, reading.ids).then(res => {
+        if (!res || !button.isConnected) return;
+        preview.src = res.dataUrl;
+        preview.hidden = false;
+        const pct = Math.round(res.score * 100);
+        meta.textContent = `${(reading.score * 100).toFixed(1)}% · ${pct}%`;
+      });
+    }
+
+    row.append(button);
     return row;
   }
   function setStatus(key, kind) {
@@ -187,7 +222,9 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
   /* ---------- Copy ---------- */
 
   async function copy(field) {
-    const text = deps.selectedItem()?.readings[0]?.[field];
+    const item = deps.selectedItem();
+    const activeIndex = Math.min(item?.activeReading ?? 0, Math.max(0, (item?.readings.length ?? 1) - 1));
+    const text = item?.readings[activeIndex]?.[field];
     if (!text) return;
     copyField = field;
     let succeeded = true;
