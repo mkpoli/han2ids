@@ -828,9 +828,31 @@ body {
 
 .sequence-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--ui-space-xl);
+  gap: var(--ui-space-lg);
   min-inline-size: 0;
+}
+
+.compare-pair {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-sm);
+  flex: none;
+}
+
+.compare-tile {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.compare-tile figcaption {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--ui-color-ink-muted);
 }
 
 .sequence-head .ids-text {
@@ -845,6 +867,12 @@ body {
   border: 1px solid var(--ui-color-border);
   border-radius: var(--ui-radius-md);
   background: #fff;
+}
+
+.composed-view {
+  padding: 4px;
+  box-sizing: border-box;
+  object-fit: contain;
 }
 
 .ids-text {
