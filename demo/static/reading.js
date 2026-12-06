@@ -99,6 +99,7 @@ export function createReading(deps, els = selectElements(['recognize'])) {
         return;
       }
       item.readings = readings;
+      item.activeReading = 0;
       item.phase = 'done';
       deps.touch(item);
       if (item.id === deps.selectedItem()?.id) {

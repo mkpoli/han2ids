@@ -939,6 +939,46 @@ body {
   padding-inline: var(--ui-space-2xs);
 }
 
+.candidate-item {
+  list-style: none;
+}
+
+.candidate-button {
+  inline-size: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.candidate-button:hover {
+  background: var(--ui-color-surface-subtle);
+}
+
+.candidate-button[data-selected="true"] {
+  border-color: var(--ui-color-accent);
+  background: var(--ui-color-accent-soft, var(--ui-color-surface-subtle));
+}
+
+.candidate-thumb {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 2px;
+  box-sizing: border-box;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-xs, 4px);
+  background: #fff;
+  object-fit: contain;
+}
+
+.candidate-meta {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .candidate-rank {
   flex: none;
   inline-size: 14px;
