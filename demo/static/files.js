@@ -19,7 +19,7 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
 
   els.stage.addEventListener('click', event => {
     if (!els.imageEditor.hidden) return;
-    if (event.target.closest('button, a, input, label')) return;
+    if (event.target.closest('button, a, input, label, #draw-pad')) return;
     els.fileInput.click();
   });
 
@@ -102,7 +102,7 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
     return Boolean(file) && (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|avif)$/i.test(file.name));
   }
 
-  async function loadFile(file) {
+  async function loadFile(file, options) {
     if (!isImageFile(file)) {
       deps.onError({ titleKey: 'error.imageType.title', detailKey: 'error.imageType.detail' });
       return;
@@ -116,7 +116,7 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
       return;
     }
 
-    deps.onSourceLoaded(source);
+    deps.onSourceLoaded(source, options);
   }
 
   async function addSource(file) {
@@ -178,5 +178,5 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
     source.inkLight = found.inkLight;
   }
 
-  return { getSource: id => sources.get(id), sourceUrl, bitmapFor, updateAnalysis, syncExamples };
+  return { getSource: id => sources.get(id), sourceUrl, bitmapFor, updateAnalysis, loadFile, syncExamples };
 }

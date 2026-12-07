@@ -446,6 +446,44 @@ body {
   justify-content: center;
 }
 
+.draw-pad {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  inline-size: 100%;
+  padding-block: var(--ui-space-sm);
+}
+
+.draw-pad[hidden],
+.draw-controls[hidden] {
+  display: none;
+}
+
+.draw-board {
+  position: relative;
+  inline-size: min(320px, 100%);
+  aspect-ratio: 1;
+  border-radius: var(--ui-radius-md);
+  background-color: #fff;
+  background-image:
+    linear-gradient(to right, transparent calc(50% - 0.5px), rgba(128, 128, 128, 0.22) calc(50% - 0.5px), rgba(128, 128, 128, 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(128, 128, 128, 0.22) calc(50% - 0.5px), rgba(128, 128, 128, 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  box-shadow: 0 0 0 1px var(--ui-color-border-strong);
+  overflow: hidden;
+}
+
+.draw-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.draw-controls {
+  padding-block-start: var(--ui-space-md);
+}
+
 .image-wrap {
   --cut-x: 0%;
   --cut-y: 0%;

@@ -129,6 +129,10 @@
             <p class="card-sub" data-i18n="image.sub">Mincho and Song serif faces.</p>
           </div>
           <div class="head-chips">
+            <div class="ui-switch-bar input-mode-switch" id="input-mode-switch" role="group" aria-label="Input mode" data-i18n-aria="mode.label">
+              <button class="ui-button" type="button" data-size="xs" data-mode="image" aria-pressed="true" data-i18n="mode.image">Image</button>
+              <button class="ui-button" type="button" data-size="xs" data-mode="draw" aria-pressed="false" data-i18n="mode.draw">Draw</button>
+            </div>
             <span class="ui-chip box-count" id="box-count" hidden></span>
             <span class="ui-chip image-size" id="image-size" hidden></span>
           </div>
@@ -145,6 +149,7 @@
             <p class="drop-hint" data-i18n="drop.hint">PNG, JPEG, or WebP. Paste with ⌘V / Ctrl+V.</p>
             <div class="drop-actions">
               <button class="ui-button" type="button" data-variant="primary" data-size="lg" id="choose-file" data-i18n="drop.choose">Choose image</button>
+              <button class="ui-button" type="button" data-variant="quiet" data-size="lg" id="start-draw" data-i18n="mode.draw">Draw</button>
             </div>
             <div class="sample-strip" id="sample-strip" role="group" aria-label="Example inputs" data-i18n-aria="drop.examples">
               <button class="ui-chip" type="button" data-interactive id="try-sample" data-sample="sample-yi.png" data-sample-label="疑.png" data-i18n="drop.sample">Try 疑</button>
@@ -159,6 +164,12 @@
               <button class="ui-chip" type="button" data-interactive data-sample="glyph-inverted.png" data-sample-label="龍-inverted.png" data-i18n="drop.inverted">龍 (inverted)</button>
               <button class="ui-chip" type="button" data-interactive id="try-sheet" data-sample="sheet-grid.png" data-sample-label="sheet-grid.png" data-i18n="drop.sheet">Try a sheet</button>
               <button class="ui-chip" type="button" data-interactive data-sample="sheet-row.png" data-sample-label="sheet-row.png" data-i18n="drop.rowSheet">Row sheet</button>
+            </div>
+          </div>
+
+          <div class="draw-pad" id="draw-pad" hidden>
+            <div class="draw-board">
+              <canvas class="draw-canvas" id="draw-canvas" width="448" height="448" aria-label="Draw a glyph" data-i18n-aria="draw.canvas"></canvas>
             </div>
           </div>
 
@@ -189,6 +200,15 @@
             <p class="ui-visually-hidden" id="crop-hint" data-i18n="crop.hint">Drag the handles to change the cut. Arrow keys move it by 0.5% of the image; Shift and arrow keys resize it by 2% from the top-left corner.</p>
             <p class="ui-visually-hidden" id="crop-state"></p>
             <div class="ui-visually-hidden" id="crop-live" aria-live="polite" aria-atomic="true"></div>
+          </div>
+        </div>
+
+        <div class="draw-controls" id="draw-controls" hidden>
+          <div class="action-row">
+            <button class="ui-button" type="button" data-variant="primary" data-size="lg" id="draw-recognize" data-i18n="action.recognize" disabled>Recognise</button>
+            <button class="ui-button" type="button" data-size="lg" data-variant="quiet" id="draw-undo" data-i18n="draw.undo" disabled>Undo</button>
+            <button class="ui-button" type="button" data-size="lg" data-variant="quiet" id="draw-clear" data-i18n="draw.clear" disabled>Clear</button>
+            <span class="auto-note" data-i18n="draw.autoNote">Reads automatically when you pause.</span>
           </div>
         </div>
 

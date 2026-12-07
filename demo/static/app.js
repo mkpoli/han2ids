@@ -5,6 +5,7 @@ import { createStage } from './stage.js';
 import { createQueue } from './queue.js';
 import { createReading } from './reading.js';
 import { createDisplay } from './display.js';
+import { createDrawPad } from './draw.js';
 import { RAW } from './prepare.js';
 
 initTheme();
@@ -28,17 +29,27 @@ const language = createLanguage({ onTranslationsChanged() {
   files.syncExamples(); queue.renderQueue(); stage.renderStage(); display.renderResult(); display.clearLive();
 } });
 const t = (...args) => language.t(...args);
-const files = createFiles({ t, onError: error => reading.showError(error), onSourceLoaded(source) {
+const files = createFiles({ t, onError: error => reading.showError(error), onSourceLoaded(source, { keepMode = false } = {}) {
   display.clearError();
+  if (!keepMode && drawPad.isDrawing()) drawPad.setMode('image');
   const items = queue.add(source);
   queue.selectItem(items[0].id);
   queue.renderQueue();
+  if (drawPad.isDrawing()) drawPad.syncModeUi();
   reading.enqueue(items);
 } });
+const drawPad = createDrawPad({
+  onDrawn(file) {
+    files.loadFile(file, { keepMode: true });
+  },
+  onExitDraw() {
+    stage.renderStage();
+  },
+});
 const queue = createQueue({ t, getSource: id => files.getSource(id), onSelect({ scroll }) {
   display.clearCopied();
   reading.cancelScheduled();
-  stage.renderStage();
+  if (!drawPad.isDrawing()) stage.renderStage();
   queue.renderQueue({ scroll });
   display.renderResult();
 } });
