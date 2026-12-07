@@ -54,6 +54,26 @@ CORE_FACES = {
     ],
 }
 
+# Style fonts strictly disjoint from held-out benchmark faces.
+STYLE_FACES = {
+    "yahei": [("/mnt/c/Windows/Fonts/msyh.ttc", 0)],
+    "yaheibold": [("/mnt/c/Windows/Fonts/msyhbd.ttc", 0)],
+    "dengxian": [("/mnt/c/Windows/Fonts/Deng.ttf", 0)],
+    "dengbold": [("/mnt/c/Windows/Fonts/Dengb.ttf", 0)],
+    "hirakaku": [("~/.local/share/fonts/tadh-template/HiraKakuProN-W6.otf", 0)],
+    "hggothice": [("/mnt/c/Windows/Fonts/HGRGE.TTC", 0)],
+    "bizgothicb": [("/mnt/c/Windows/Fonts/BIZ-UDGothicB.ttc", 0)],
+    "harmonybold": [("/mnt/c/Windows/Fonts/HarmonyOS_Sans_SC_Bold.ttf", 0)],
+    "kyokasho": [("/mnt/c/Windows/Fonts/HGRKK.TTC", 0)],
+    "gyosho": [("/mnt/c/Windows/Fonts/HGRGY.TTC", 0)],
+    "seikaisho": [("/mnt/c/Windows/Fonts/HGRSKP.TTF", 0)],
+    "minchob": [("/mnt/c/Windows/Fonts/HGRMB.TTC", 0)],
+    "minchoe": [("/mnt/c/Windows/Fonts/HGRME.TTC", 0)],
+    "vf-sans-sc-900": [("/mnt/c/Windows/Fonts/NotoSansSC-VF.ttf", 0, 900)],
+    "vf-sans-tc-850": [("/mnt/c/Windows/Fonts/NotoSansTC-VF.ttf", 0, 850)],
+    "vf-serif-sc-900": [("/mnt/c/Windows/Fonts/NotoSerifSC-VF.ttf", 0, 900)],
+}
+
 _TRAILING_PARENS = re.compile(r"(?<!#)\([^()]*\)$")
 _SELF_REF_PREFIX = re.compile(r"^\{[^{}]+\}")
 _DANGLING_HASH = re.compile(r"#(?!\()")
@@ -126,6 +146,17 @@ def degrade_scan(img: Image.Image, rng: random.Random, *, mild: bool = False) ->
         oy = (SIZE - nh) // 2
         canvas.paste(scaled, (ox, oy))
         img = canvas
+
+    # Mild camera/page perspective quad warp
+    if not mild and rng.random() < 0.25:
+        d = SIZE * 0.05
+        quad = (
+            rng.uniform(-d, d), rng.uniform(-d, d),
+            rng.uniform(-d, d), SIZE + rng.uniform(-d, d),
+            SIZE + rng.uniform(-d, d), SIZE + rng.uniform(-d, d),
+            SIZE + rng.uniform(-d, d), rng.uniform(-d, d),
+        )
+        img = img.transform((SIZE, SIZE), Image.Transform.QUAD, quad, resample=Image.Resampling.BILINEAR, fillcolor=255)
 
     # Stroke morphology: ink bleed or thin-stroke erosion/breakage (mutually exclusive with heavy downscale)
     eroded = False
@@ -217,18 +248,27 @@ def load_yibai_lv1(path: Path) -> dict[str, str]:
 
 
 class SharpRenderer:
-    def __init__(self, fonts_root: Path):
+    def __init__(self, fonts_root: Path, face_specs: dict[str, list[tuple]] | None = None):
+        specs = face_specs or CORE_FACES
         self.fonts: dict[str, list[tuple[ImageFont.FreeTypeFont, set[int]]]] = {}
-        for name, files in CORE_FACES.items():
+        for name, files in specs.items():
             entries = []
-            for file, index in files:
+            for spec in files:
+                file, index = spec[0], spec[1]
+                wght = spec[2] if len(spec) > 2 else None
                 p = Path(file).expanduser()
                 if not p.is_absolute():
                     p = fonts_root / file
                 if not p.exists():
                     continue
+                ft = ImageFont.truetype(str(p), SIZE, index=index)
+                if wght is not None:
+                    try:
+                        ft.set_variation_by_axes([wght])
+                    except Exception:
+                        continue
                 entries.append((
-                    ImageFont.truetype(str(p), SIZE, index=index),
+                    ft,
                     set(TTFont(str(p), fontNumber=index).getBestCmap()),
                 ))
             if entries:
@@ -270,6 +310,41 @@ class SharpRenderer:
         return None
 
 
+def render_handwriting_medians(medians: list, rng: random.Random) -> Image.Image:
+    """Render MakeMeAHanzi stroke-median polylines with ballpoint, felt-tip, or brush strokes."""
+    bg_val = rng.randint(235, 255)
+    canvas = Image.new("L", (256, 256), bg_val)
+    draw = ImageDraw.Draw(canvas)
+    base_w = rng.randint(4, 16)
+    vary = base_w >= 9
+    jitter = rng.uniform(0.8, 3.0)
+    scale = rng.uniform(195.0, 220.0)
+    ox = (256.0 - scale) / 2.0 + rng.uniform(-6.0, 6.0)
+    oy = (256.0 - scale) / 2.0 + rng.uniform(-6.0, 6.0)
+    for stroke in medians:
+        if len(stroke) < 2:
+            continue
+        pts = [
+            (
+                (x / 1024.0) * scale + ox + rng.uniform(-jitter, jitter),
+                ((900.0 - y) / 1024.0) * scale + oy + rng.uniform(-jitter, jitter),
+            )
+            for x, y in stroke
+        ]
+        ink = rng.randint(0, 45)
+        for i in range(len(pts) - 1):
+            w = max(3, base_w + (rng.randint(-2, 2) if vary else 0))
+            draw.line([pts[i], pts[i + 1]], fill=ink, width=w, joint="curve")
+            r = w / 2.0
+            draw.ellipse([pts[i][0] - r, pts[i][1] - r, pts[i][0] + r, pts[i][1] + r], fill=ink)
+        r = base_w / 2.0
+        draw.ellipse([pts[-1][0] - r, pts[-1][1] - r, pts[-1][0] + r, pts[-1][1] + r], fill=ink)
+    canvas = canvas.rotate(rng.uniform(-4.5, 4.5), resample=Image.Resampling.BILINEAR, fillcolor=bg_val)
+    if rng.random() < 0.7:
+        canvas = canvas.filter(ImageFilter.GaussianBlur(radius=rng.uniform(0.3, 0.8)))
+    return canvas.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+
+
 class V9Dataset(Dataset):
     def __init__(
         self,
@@ -279,6 +354,7 @@ class V9Dataset(Dataset):
         vocab: Vocabulary,
         renderer: SharpRenderer,
         *,
+        hw_items: list[tuple[list, str, str]] | None = None,  # (medians, prefix, ids)
         corrupt_prob: float = 0.45,
         hist_jitter_prob: float = 0.25,
         seed: int = 2029,
@@ -286,6 +362,7 @@ class V9Dataset(Dataset):
         self.font_items = font_items
         self.composed_shards = composed_shards
         self.hist_items = hist_items
+        self.hw_items = hw_items or []
         self.vocab = vocab
         self.renderer = renderer
         self.corrupt_prob = corrupt_prob
@@ -300,6 +377,8 @@ class V9Dataset(Dataset):
                 self.index.append(("comp", s_idx, r_idx, prefix, ids))
         for i in range(len(hist_items)):
             self.index.append(("hist", i))
+        for i in range(len(self.hw_items)):
+            self.index.append(("hw", i))
 
     def __len__(self) -> int:
         return len(self.index)
@@ -330,6 +409,11 @@ class V9Dataset(Dataset):
             img.paste(scaled, (pad + rng.randint(-3, 3), pad + rng.randint(-3, 3)))
             if rng.random() < self.corrupt_prob:
                 img = degrade_scan(img, rng, mild=False)
+        elif kind == "hw":
+            medians, prefix, ids = self.hw_items[entry[1]]
+            img = render_handwriting_medians(medians, rng)
+            if rng.random() < 0.25:
+                img = degrade_scan(img, rng, mild=True)
         else:
             path, prefix, ids = self.hist_items[entry[1]]
             with Image.open(path) as im:
@@ -416,8 +500,13 @@ def main() -> None:
     p.add_argument("--yibai-lv1", type=Path, required=True)
     p.add_argument("--composed-dir", type=Path, help="Composed shards directory (*.npy + *.jsonl)")
     p.add_argument("--historical-dir", type=Path, help="Historical crop dataset directory (train/ and val/)")
+    p.add_argument("--include-styles", action="store_true", help="Include 16 disjoint Sans/Kai/Gyosho/UltraBold style faces")
+    p.add_argument("--style-chars-per-face", type=int, default=2500, help="Max train chars sampled per style face")
+    p.add_argument("--handwriting-graphics", type=Path, default=None, help="MakeMeAHanzi graphics.txt for stroke handwriting")
+    p.add_argument("--handwriting-repeat", type=int, default=2, help="Repeat factor for handwriting training items")
     p.add_argument("--exclude-hist-sources", default="15,25,26", help="Comma-separated historical sources held out from train and val")
     p.add_argument("--extra-held-out", type=Path, nargs="*", default=[], help="Extra references.jsonl files whose IDS/chars must be excluded from training")
+    p.add_argument("--version", default="0.9", help="Checkpoint version tag stored in args")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--log", type=Path, required=True)
     p.add_argument("--epochs", type=int, default=3)
@@ -457,7 +546,12 @@ def main() -> None:
     yibai_map = load_yibai_lv1(args.yibai_lv1)
     print(f"Loaded BabelStone={len(babel_map):,} | yi-bai lv1={len(yibai_map):,} | vocab={len(itos):,}", flush=True)
 
-    renderer = SharpRenderer(args.fonts_root)
+    face_specs = {**CORE_FACES, **STYLE_FACES} if args.include_styles else CORE_FACES
+    renderer = SharpRenderer(args.fonts_root, face_specs)
+    core_faces = [f for f in CORE_FACES if f in renderer.fonts]
+    style_faces = [f for f in STYLE_FACES if f in renderer.fonts]
+    if style_faces:
+        print(f"Loaded {len(style_faces)} disjoint style faces: {style_faces}", flush=True)
     held_out: set[str] = set()
     for ch, ids in babel_map.items():
         if han(ch) and char_split(ch) != "train":
@@ -491,7 +585,7 @@ def main() -> None:
         if not han(ch):
             continue
         sp = char_split(ch)
-        for face in renderer.faces:
+        for face in core_faces:
             if not renderer.has_char(face, ch):
                 continue
             lbl = gold(ch, face, raw_ids)
@@ -508,13 +602,53 @@ def main() -> None:
         if not fits_budget(expr):
             continue
         sp = char_split(ch)
-        for face in renderer.faces:
+        for face in core_faces:
             if not renderer.has_char(face, ch):
                 continue
             if sp == "train" and unify(expr) not in held_out:
                 font_items.append((ZITOOLS_PREFIX, ch, face, expr))
             elif sp == "val":
                 val_zi_rows.append((ch, face, expr))
+
+    # Optional multi-style Sans/Kai/Gyosho/UltraBold faces (both <babel> and <zitools>)
+    style_total = 0
+    if style_faces and args.style_chars_per_face > 0:
+        train_babel_chars = [
+            ch for ch, raw_ids in babel_map.items()
+            if han(ch) and char_split(ch) == "train" and unify(raw_ids) not in held_out and fits_budget(raw_ids)
+        ]
+        for face in style_faces:
+            covered = [ch for ch in train_babel_chars if renderer.has_char(face, ch)]
+            rng.shuffle(covered)
+            for ch in covered[: args.style_chars_per_face]:
+                lbl = gold(ch, face, babel_map[ch])
+                if fits_budget(lbl) and unify(lbl) not in held_out:
+                    font_items.append((BABEL_PREFIX, ch, face, lbl))
+                    style_total += 1
+                zt = yibai_map.get(ch)
+                if zt and fits_budget(zt) and unify(zt) not in held_out:
+                    font_items.append((ZITOOLS_PREFIX, ch, face, zt))
+                    style_total += 1
+
+    # Optional MakeMeAHanzi stroke handwriting medians (dual-dialect <babel> + <zitools>)
+    hw_items: list[tuple[list, str, str]] = []
+    if args.handwriting_graphics and args.handwriting_graphics.exists():
+        for line in args.handwriting_graphics.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            ch = rec.get("character", "")
+            medians = rec.get("medians")
+            if not ch or not medians or not han(ch) or char_split(ch) != "train":
+                continue
+            lbl = babel_map.get(ch)
+            if lbl and valid_ids(lbl) and unify(lbl) not in held_out and fits_budget(lbl):
+                for _ in range(args.handwriting_repeat):
+                    hw_items.append((medians, BABEL_PREFIX, lbl))
+            zt = yibai_map.get(ch)
+            if zt and valid_ids(zt) and unify(zt) not in held_out and fits_budget(zt):
+                for _ in range(args.handwriting_repeat):
+                    hw_items.append((medians, ZITOOLS_PREFIX, zt))
 
     # Load composed shards (both <babel> and dialect-converted <zitools> when strict conversion succeeds)
     composed_shards: list[tuple[Path, list[tuple[int, str, str]]]] = []
@@ -603,12 +737,13 @@ def main() -> None:
         hist_items=hist_items,
         vocab=vocab,
         renderer=renderer,
+        hw_items=hw_items,
         corrupt_prob=args.corrupt,
         hist_jitter_prob=args.hist_jitter,
         seed=args.seed,
     )
     print(
-        f"Train total={len(ds):,} (fonts={len(font_items):,}, composed={composed_total:,}, hist={len(hist_items):,}) "
+        f"Train total={len(ds):,} (fonts={len(font_items):,}, styles={style_total:,}, composed={composed_total:,}, hist={len(hist_items):,}, hw={len(hw_items):,}) "
         f"| val_babel={len(val_babel_clean)} val_hist={len(val_hist)} val_zi={len(val_zi_clean)}",
         flush=True,
     )
@@ -715,7 +850,7 @@ def main() -> None:
         avg_loss = running / max(1, len(loader))
         score = evaluate_all(epoch, avg_loss, time.time() - t0)
         ep_path = args.out.with_name(f"{args.out.stem}-epoch{epoch}{args.out.suffix}")
-        ckpt = {"model": model.state_dict(), "itos": vocab.itos, "args": {**cargs, "dual_dialect": True, "version": "0.9"}}
+        ckpt = {"model": model.state_dict(), "itos": vocab.itos, "args": {**cargs, "dual_dialect": True, "version": args.version}}
         torch.save(ckpt, ep_path)
         if score > best_score:
             best_score = score
