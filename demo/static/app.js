@@ -25,7 +25,7 @@ function syncDialectButtons() {
 }
 syncDialectButtons();
 const language = createLanguage({ onTranslationsChanged() {
-  queue.renderQueue(); stage.renderStage(); display.renderResult(); display.clearLive();
+  files.syncExamples(); queue.renderQueue(); stage.renderStage(); display.renderResult(); display.clearLive();
 } });
 const t = (...args) => language.t(...args);
 const files = createFiles({ t, onError: error => reading.showError(error), onSourceLoaded(source) {

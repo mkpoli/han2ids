@@ -674,6 +674,32 @@ body {
   flex-wrap: wrap;
 }
 
+.queue-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-xs);
+  margin-block-start: var(--ui-space-md);
+  padding-block-start: var(--ui-space-md);
+  border-block-start: 1px solid var(--ui-color-border);
+}
+
+.queue-examples-title {
+  margin: 0;
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-semibold);
+  color: var(--ui-color-ink-muted);
+}
+
+.queue-examples-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.queue-examples-strip .ui-chip {
+  cursor: pointer;
+}
+
 .auto-note {
   margin-inline-start: auto;
   color: var(--ui-color-ink-muted);
