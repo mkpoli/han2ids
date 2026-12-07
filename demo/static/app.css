@@ -674,32 +674,29 @@ body {
   flex-wrap: wrap;
 }
 
-.example-menu {
-  position: relative;
+.queue-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-xs);
+  margin-block-start: var(--ui-space-md);
+  padding-block-start: var(--ui-space-md);
+  border-block-start: 1px solid var(--ui-color-border);
 }
 
-.example-menu-list {
-  position: absolute;
-  inset-block-end: calc(100% + 6px);
-  inset-inline-start: 0;
-  z-index: 30;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(128px, 1fr));
-  gap: 2px;
-  min-inline-size: 276px;
-  padding: var(--ui-space-xs);
+.queue-examples-title {
+  margin: 0;
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-semibold);
+  color: var(--ui-color-ink-muted);
 }
 
-.example-menu-list[hidden] {
-  display: none;
+.queue-examples-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.example-menu-item {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
+.queue-examples-strip .ui-chip {
   cursor: pointer;
 }
 

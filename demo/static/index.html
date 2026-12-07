@@ -116,6 +116,10 @@
           </button>
           <span class="queue-position" id="queue-position"></span>
         </div>
+        <div class="queue-examples">
+          <h3 class="queue-examples-title" data-i18n="drop.examples">Example inputs</h3>
+          <div class="queue-examples-strip" id="queue-examples" role="group" aria-label="Example inputs" data-i18n-aria="drop.examples"></div>
+        </div>
       </section>
 
       <section class="ui-card input-card" aria-labelledby="image-heading">
@@ -209,14 +213,6 @@
           <div class="action-row">
             <button class="ui-button" type="button" data-variant="primary" data-size="lg" id="recognize" data-i18n="action.recognize">Recognise</button>
             <button class="ui-button" type="button" data-size="lg" data-variant="quiet" id="replace-image" data-i18n="action.add">Add image</button>
-            <div class="example-menu" id="example-menu">
-              <button class="ui-button" type="button" data-size="lg" data-variant="quiet" id="add-example"
-                aria-haspopup="menu" aria-expanded="false" aria-controls="example-menu-list">
-                <span data-i18n="action.addExample">Add example</span>
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
-              </button>
-              <div class="ui-menu example-menu-list" id="example-menu-list" role="menu" aria-label="Example inputs" data-i18n-aria="drop.examples" hidden></div>
-            </div>
             <span class="auto-note" data-i18n="cut.autoNote">Reads automatically after each cut.</span>
           </div>
         </div>
