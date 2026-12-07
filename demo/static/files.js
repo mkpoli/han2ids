@@ -2,7 +2,7 @@ import { selectElements } from './elements.js';
 import { analyseImage } from './detect.js';
 import { uid } from './identity.js';
 
-export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput', 'replaceImage', 'stage', 'imageEditor', 'sampleStrip'])) {
+export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput', 'replaceImage', 'stage', 'imageEditor', 'sampleStrip', 'queueExamples'])) {
   const sources = new Map();
   const bitmaps = new Map();
   let clock = 0;
@@ -34,13 +34,35 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
     }
   }
 
-  els.sampleStrip?.addEventListener('click', event => {
+  function handleSampleClick(event) {
     const button = event.target instanceof Element ? event.target.closest('button[data-sample]') : null;
     if (!button) return;
     const name = button.getAttribute('data-sample');
     const label = button.getAttribute('data-sample-label') || name;
     if (name) loadSample(name, label);
-  });
+  }
+
+  function syncExamples() {
+    if (!els.queueExamples || !els.sampleStrip) return;
+    const chips = [];
+    for (const source of els.sampleStrip.querySelectorAll('button[data-sample]')) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'ui-chip';
+      chip.setAttribute('data-interactive', '');
+      chip.dataset.sample = source.getAttribute('data-sample') || '';
+      chip.dataset.sampleLabel = source.getAttribute('data-sample-label') || '';
+      const lang = source.getAttribute('lang');
+      if (lang) chip.setAttribute('lang', lang);
+      chip.textContent = source.textContent;
+      chips.push(chip);
+    }
+    els.queueExamples.replaceChildren(...chips);
+  }
+
+  els.sampleStrip?.addEventListener('click', handleSampleClick);
+  els.queueExamples?.addEventListener('click', handleSampleClick);
+  syncExamples();
 
   function hasFiles(event) {
     return [...(event.dataTransfer?.types ?? [])].includes('Files');
@@ -156,5 +178,5 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
     source.inkLight = found.inkLight;
   }
 
-  return { getSource: id => sources.get(id), sourceUrl, bitmapFor, updateAnalysis, loadFile };
+  return { getSource: id => sources.get(id), sourceUrl, bitmapFor, updateAnalysis, loadFile, syncExamples };
 }
