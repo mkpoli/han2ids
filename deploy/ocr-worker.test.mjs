@@ -84,3 +84,82 @@ test('keeps asset redirects under the OCR prefix', async () => {
   const response = await worker.fetch(new Request('https://example.com/ocr/x'), elsewhere.env);
   assert.equal(response.headers.get('location'), 'https://other.example/x');
 });
+
+function mockDb() {
+  const inserted = [];
+  return {
+    inserted,
+    DB: {
+      prepare(sql) {
+        return {
+          bind(...values) {
+            return { sql, values };
+          },
+        };
+      },
+      async batch(statements) {
+        inserted.push(...statements);
+        return statements.map(() => ({ success: true }));
+      },
+    },
+  };
+}
+
+test('POST /ocr/api/record stores valid drawing batches in D1', async () => {
+  const db = mockDb();
+  const payload = [{
+    type: 'drawing',
+    session: 'sess-1',
+    dialect: 'zitools',
+    predicted: '⿰日月',
+    picked: '⿰日月',
+    place: 0,
+    strokes: [[[0.1, 0.2], [0.1, 0.8]]],
+    times: [[0, 120]],
+    pressure: [[0.5, 0.6]],
+    pointer: 'pen',
+    width: 320,
+    height: 320,
+    locale: 'en',
+  }];
+  const response = await worker.fetch(new Request('https://example.com/ocr/api/record', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  }), { DB: db.DB });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { stored: 1 });
+  assert.equal(db.inserted.length, 1);
+  assert.equal(db.inserted[0].values[3], '⿰日月');
+  assert.equal(db.inserted[0].values[7], 1);
+});
+
+test('POST /ocr/api/record enforces method, DB presence, rate limit, and validation', async () => {
+  const getResp = await worker.fetch(new Request('https://example.com/ocr/api/record', { method: 'GET' }), {});
+  assert.equal(getResp.status, 405);
+
+  const noDb = await worker.fetch(new Request('https://example.com/ocr/api/record', {
+    method: 'POST',
+    body: JSON.stringify({ type: 'drawing', strokes: [[[0, 0]]] }),
+  }), {});
+  assert.equal(noDb.status, 503);
+
+  const limited = await worker.fetch(new Request('https://example.com/ocr/api/record', {
+    method: 'POST',
+    body: '{}',
+  }), { RECORD: { async limit() { return { success: false }; } } });
+  assert.equal(limited.status, 429);
+
+  const db = mockDb();
+  const badJson = await worker.fetch(new Request('https://example.com/ocr/api/record', {
+    method: 'POST',
+    body: '{bad',
+  }), { DB: db.DB });
+  assert.equal(badJson.status, 400);
+
+  const emptyStrokes = await worker.fetch(new Request('https://example.com/ocr/api/record', {
+    method: 'POST',
+    body: JSON.stringify({ type: 'drawing', strokes: [] }),
+  }), { DB: db.DB });
+  assert.equal(emptyStrokes.status, 400);
+});

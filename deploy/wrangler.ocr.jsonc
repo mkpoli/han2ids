@@ -7,6 +7,17 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
+  "ratelimits": [
+    { "name": "RECORD", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "han2ids-records",
+      "database_id": "5e851d9d-23fc-4ff2-a2b2-36061eba14af",
+      "migrations_dir": "./migrations"
+    }
+  ],
   "routes": [{ "pattern": "ids.mkpo.li/ocr*", "zone_name": "mkpo.li" }],
   "workers_dev": false,
   "observability": { "enabled": true }
