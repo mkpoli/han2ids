@@ -584,15 +584,22 @@ body {
 
 .glyph-box-number {
   position: absolute;
-  inset-block-start: 1px;
-  inset-inline-start: 1px;
-  min-inline-size: 15px;
+  inset-block-end: calc(100% + 2px);
+  inset-inline-start: -1px;
+  min-inline-size: 14px;
   padding-inline: 3px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--ui-color-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--ui-color-accent) 85%, transparent);
   color: var(--ui-color-on-accent);
-  font: var(--ui-weight-semibold) var(--ui-text-2xs) / 1.55 var(--ui-font-mono);
+  font: var(--ui-weight-semibold) 10px / 1.4 var(--ui-font-mono);
   text-align: center;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.glyph-box[data-tag-pos='below'] .glyph-box-number {
+  inset-block-end: auto;
+  inset-block-start: calc(100% + 2px);
 }
 
 .glyph-box[data-selected] .glyph-box-number {
