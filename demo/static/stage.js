@@ -56,6 +56,7 @@ export function createStage(deps, els = selectElements(['cleanUp', 'imageEditor'
       box.dataset.id = entry.id;
       box.dataset.state = entry.phase;
       if (entry.id === item.id) box.dataset.selected = 'true';
+      if (entry.crop.y < 0.05 && entry.crop.y + entry.crop.h < 0.94) box.dataset.tagPos = 'below';
       box.style.insetInlineStart = `${entry.crop.x * 100}%`;
       box.style.insetBlockStart = `${entry.crop.y * 100}%`;
       box.style.inlineSize = `${entry.crop.w * 100}%`;
