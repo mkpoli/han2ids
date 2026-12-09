@@ -192,6 +192,7 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
       item.activeReading = index;
       copied = false;
       copyFailed = false;
+      deps.onPickCandidate?.(item, reading, index);
       renderResult();
     });
 
@@ -240,8 +241,10 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
   async function copy(field) {
     const item = deps.selectedItem();
     const activeIndex = Math.min(item?.activeReading ?? 0, Math.max(0, (item?.readings.length ?? 1) - 1));
-    const text = item?.readings[activeIndex]?.[field];
+    const reading = item?.readings[activeIndex];
+    const text = reading?.[field];
     if (!text) return;
+    if (field === 'ids') deps.onPickCandidate?.(item, reading, activeIndex);
     copyField = field;
     let succeeded = true;
     try {

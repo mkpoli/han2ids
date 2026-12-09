@@ -7,6 +7,7 @@ import { createReading } from './reading.js';
 import { createDisplay } from './display.js';
 import { createDrawPad } from './draw.js';
 import { precomposeReadings } from './recompose.js';
+import { recordDrawing } from './record.js';
 import { RAW } from './prepare.js';
 
 initTheme();
@@ -30,8 +31,9 @@ const language = createLanguage({ onTranslationsChanged() {
   files.syncExamples(); queue.renderQueue(); stage.renderStage(); display.renderResult(); display.clearLive();
 } });
 const t = (...args) => language.t(...args);
-const files = createFiles({ t, onError: error => reading.showError(error), onSourceLoaded(source, { keepMode = false } = {}) {
+const files = createFiles({ t, onError: error => reading.showError(error), onSourceLoaded(source, { keepMode = false, drawing = null } = {}) {
   display.clearError();
+  if (drawing) source.drawing = drawing;
   if (!keepMode && drawPad.isDrawing()) drawPad.setMode('image');
   const items = queue.add(source);
   queue.selectItem(items[0].id);
@@ -40,8 +42,8 @@ const files = createFiles({ t, onError: error => reading.showError(error), onSou
   reading.enqueue(items);
 } });
 const drawPad = createDrawPad({
-  onDrawn(file) {
-    files.loadFile(file, { keepMode: true });
+  onDrawn(file, drawing) {
+    files.loadFile(file, { keepMode: true, drawing });
   },
   onExitDraw() {
     stage.renderStage();
@@ -74,7 +76,19 @@ const stage = createStage({
   },
 });
 const display = createDisplay({ t, selectedItem: () => queue.selectedItem(),
-  getSource: id => files.getSource(id), itemsOf: id => queue.itemsOf(id), isLoading: () => reading.isLoading() });
+  getSource: id => files.getSource(id), itemsOf: id => queue.itemsOf(id), isLoading: () => reading.isLoading(),
+  onPickCandidate(item, reading, place) {
+    const drawing = files.getSource(item.sourceId)?.drawing;
+    if (!drawing) return;
+    recordDrawing({
+      ...drawing,
+      dialect: currentDialect,
+      predicted: item.readings[0]?.ids ?? null,
+      picked: reading.ids,
+      place,
+      locale: document.documentElement.lang || null,
+    });
+  } });
 const reading = createReading({
   selectedItem: () => queue.selectedItem(), byId: id => queue.byId(id), isDragging: () => stage.isDragging(),
   getSource: id => files.getSource(id), bitmapFor: source => files.bitmapFor(source),
@@ -88,6 +102,20 @@ const reading = createReading({
     queue.updateRow(item); stage.renderBoxes();
     if (item.phase === 'done' && item.thumbUrl && item.readings.length) {
       precomposeReadings(item.thumbUrl, item.readings);
+    }
+    if (item.phase === 'done' && !item.recorded) {
+      const drawing = files.getSource(item.sourceId)?.drawing;
+      if (drawing) {
+        item.recorded = true;
+        recordDrawing({
+          ...drawing,
+          dialect: currentDialect,
+          predicted: item.readings[0]?.ids ?? null,
+          picked: null,
+          place: 0,
+          locale: document.documentElement.lang || null,
+        });
+      }
     }
     if (item.id === queue.selectedItem()?.id) display.renderResult();
   },
