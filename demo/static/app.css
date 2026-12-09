@@ -22,8 +22,8 @@
 }
 
 :root {
-  --glyph-font: 'han2ids Forms', 'han2ids Glyphs', 'Noto Serif CJK JP', 'Noto Serif JP', 'Hiragino Mincho ProN',
-    'Yu Mincho', 'Songti SC', 'SimSun', serif;
+  --glyph-font: 'han2ids Forms', 'Noto Sans CJK JP', 'Noto Sans JP', 'Hiragino Sans',
+    'Yu Gothic', 'PingFang SC', 'Microsoft YaHei', 'han2ids Glyphs', sans-serif;
 }
 
 [hidden] {
@@ -944,6 +944,86 @@ body {
   padding: 4px;
   box-sizing: border-box;
   object-fit: contain;
+  border-color: color-mix(in srgb, var(--ui-color-accent) 32%, var(--ui-color-border));
+}
+
+.idc {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.14em;
+  margin-inline: 0.04em;
+}
+
+.idc-raw {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  font-size: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ids-icon {
+  display: block;
+  inline-size: 0.86em;
+  block-size: 0.86em;
+  overflow: visible;
+  --_icon-ink: color-mix(in srgb, var(--ui-color-ink) 62%, transparent);
+  --_icon-accent: var(--ui-color-accent);
+}
+
+.ids-icon :is(rect, path) {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ids-icon .part {
+  fill: color-mix(in srgb, var(--_icon-ink) 20%, transparent);
+  stroke: var(--_icon-ink);
+  stroke-width: 1.25;
+}
+
+.ids-icon[data-op='⿻'] .part:last-of-type {
+  fill: color-mix(in srgb, var(--_icon-accent) 22%, transparent);
+  stroke: var(--_icon-accent);
+}
+
+.ids-icon .wrap {
+  fill: none;
+  stroke: var(--_icon-ink);
+  stroke-width: 2.5;
+}
+
+.ids-icon .mark {
+  fill: none;
+  stroke: var(--_icon-ink);
+  stroke-width: 2.2;
+}
+
+.ids-icon .accent {
+  fill: none;
+  stroke: var(--_icon-accent);
+  stroke-width: 2.2;
+}
+
+.ids-icon .axis {
+  fill: none;
+  stroke: var(--_icon-accent);
+  stroke-width: 1.1;
+  stroke-dasharray: 2 1.6;
+}
+
+.ids-icon .dot {
+  fill: var(--_icon-accent);
+}
+
+.ids-icon .hole {
+  fill: var(--ui-color-surface);
+  stroke: var(--_icon-accent);
+  stroke-width: 1.4;
 }
 
 .ids-text {
