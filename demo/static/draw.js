@@ -21,10 +21,12 @@ export function createDrawPad(
   ]),
 ) {
   let mode = 'image';
-  /** @type {{ points: { x: number, y: number }[], width: number }[]} */
+  /** @type {{ points: { x: number, y: number, t: number, p: number | null }[], width: number }[]} */
   let strokes = [];
   let activeStroke = null;
   let activePointerId = null;
+  let strokeOriginMs = 0;
+  let lastPointerType = 'mouse';
   let autoTimer = 0;
 
   const ctx = els.drawCanvas?.getContext('2d');
@@ -106,9 +108,45 @@ export function createDrawPad(
 
   function canvasPoint(event) {
     const rect = els.drawCanvas.getBoundingClientRect();
+    const now = performance.now();
+    if (!strokeOriginMs) strokeOriginMs = now;
+    const pressure = typeof event.pressure === 'number' && event.pressure > 0 ? Math.round(event.pressure * 1000) / 1000 : null;
     return {
       x: ((event.clientX - rect.left) / Math.max(1, rect.width)) * CANVAS_SIZE,
       y: ((event.clientY - rect.top) / Math.max(1, rect.height)) * CANVAS_SIZE,
+      t: Math.max(0, Math.round(now - strokeOriginMs)),
+      p: pressure,
+    };
+  }
+
+  function snapshotDrawing() {
+    const rect = els.drawCanvas?.getBoundingClientRect();
+    const round4 = n => Math.round((n / CANVAS_SIZE) * 10000) / 10000;
+    const normStrokes = [];
+    const times = [];
+    const pressures = [];
+    let hasPressure = false;
+    for (const stroke of strokes) {
+      const s = [];
+      const ts = [];
+      const ps = [];
+      for (const pt of stroke.points) {
+        s.push([round4(pt.x), round4(pt.y)]);
+        ts.push(pt.t);
+        ps.push(pt.p);
+        if (pt.p !== null) hasPressure = true;
+      }
+      normStrokes.push(s);
+      times.push(ts);
+      pressures.push(ps);
+    }
+    return {
+      strokes: normStrokes,
+      times,
+      pressure: hasPressure ? pressures : null,
+      pointer: lastPointerType,
+      width: Math.round(rect?.width || CANVAS_SIZE),
+      height: Math.round(rect?.height || CANVAS_SIZE),
     };
   }
 
@@ -149,8 +187,9 @@ export function createDrawPad(
   async function submitDrawing() {
     clearTimeout(autoTimer);
     if (!strokes.length) return;
+    const drawing = snapshotDrawing();
     const file = await exportFile();
-    if (file) deps.onDrawn?.(file);
+    if (file) deps.onDrawn?.(file, drawing);
   }
 
   els.drawCanvas?.addEventListener('pointerdown', event => {
@@ -158,6 +197,8 @@ export function createDrawPad(
     event.preventDefault();
     clearTimeout(autoTimer);
     activePointerId = event.pointerId;
+    lastPointerType = event.pointerType || 'mouse';
+    if (!strokes.length) strokeOriginMs = performance.now();
     els.drawCanvas.setPointerCapture?.(event.pointerId);
     const pressure = event.pointerType === 'pen' && event.pressure > 0 ? 0.75 + event.pressure * 0.65 : 1;
     activeStroke = { points: [canvasPoint(event)], width: 16 * pressure };
@@ -200,6 +241,7 @@ export function createDrawPad(
     clearTimeout(autoTimer);
     strokes = [];
     activeStroke = null;
+    strokeOriginMs = 0;
     redraw();
     syncButtons();
     deps.onClear?.();
