@@ -1,7 +1,7 @@
 import { selectElements } from './elements.js';
 import { clamp } from './geometry.js';
 import { renderIds } from './render-ids.js';
-import { recomposeAndCompare } from './recompose.js';
+import { getCachedComparison, recomposeAndCompare } from './recompose.js';
 
 export function createDisplay(deps, els = selectElements(['modelLoad', 'modelProgress', 'modelProgressText', 'resultEmpty', 'resultBody', 'resultError', 'readingStatus', 'candidates', 'idsText', 'inputTile', 'modelView', 'composedTile', 'composedView', 'similarityChip', 'unifiedRow', 'unifiedText', 'copyUnified', 'resultCard', 'errorTitle', 'errorDetail', 'openWorkshop', 'scoreChip', 'validityChip', 'copyIds', 'sourceChip', 'candidateList', 'readingStatusText', 'liveStatus'])) {
   let copied = false;
@@ -131,6 +131,13 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
       return;
     }
     const key = `${thumbUrl}::${ids}`;
+    const cached = getCachedComparison(thumbUrl, ids);
+    if (cached !== undefined) {
+      lastCompareKey = key;
+      lastCompareResult = cached;
+      applyCompareResult(cached);
+      return;
+    }
     if (key === lastCompareKey) {
       applyCompareResult(lastCompareResult);
       return;
@@ -140,7 +147,7 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
     els.composedTile.hidden = true;
     els.similarityChip.hidden = true;
     const token = ++compareSeq;
-    recomposeAndCompare(thumbUrl, ids).then(result => {
+    recomposeAndCompare(thumbUrl, ids, { priority: true }).then(result => {
       if (token !== compareSeq || key !== lastCompareKey) return;
       lastCompareResult = result;
       applyCompareResult(result);
@@ -190,13 +197,22 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
     });
 
     if (item.thumbUrl && reading.ids) {
-      recomposeAndCompare(item.thumbUrl, reading.ids).then(res => {
-        if (!res || !button.isConnected) return;
+      const applyCandidate = res => {
+        if (!res) return;
         preview.src = res.dataUrl;
         preview.hidden = false;
         const pct = Math.round(res.score * 100);
         meta.textContent = `${(reading.score * 100).toFixed(1)}% · ${pct}%`;
-      });
+      };
+      const cached = getCachedComparison(item.thumbUrl, reading.ids);
+      if (cached !== undefined) {
+        applyCandidate(cached);
+      } else {
+        recomposeAndCompare(item.thumbUrl, reading.ids, { priority: true }).then(res => {
+          if (!button.isConnected) return;
+          applyCandidate(res);
+        });
+      }
     }
 
     row.append(button);
