@@ -4,9 +4,17 @@ const SERIF_EXPORT = 'https://ids-input-composer.mkpoli.workers.dev/6290a89809fd
 const GRID = 64;
 const PAD = 6;
 const KERNEL = [0.06136, 0.24477, 0.38774, 0.24477, 0.06136]; // 1D Gaussian, sigma ~1.05
+const MAX_CACHE = 400;
+const BG_CONCURRENCY = 4;
 
 let composerPromise = null;
 const svgCache = new Map();
+const resultCache = new Map();
+const inFlight = new Map();
+const highQueue = [];
+const primaryQueue = [];
+const lowQueue = [];
+let activeWorkers = 0;
 
 function loadComposer() {
   if (!composerPromise) {
@@ -179,14 +187,30 @@ export function compareInkMaps(a, b, size = GRID) {
   return { score, cosine, dice };
 }
 
+function cacheKey(originalUrl, ids) {
+  return `${originalUrl}::${ids}`;
+}
+
+function storeResult(key, value) {
+  if (resultCache.size >= MAX_CACHE) {
+    const oldest = resultCache.keys().next().value;
+    if (oldest !== undefined) resultCache.delete(oldest);
+  }
+  resultCache.set(key, value);
+}
+
 /**
- * Compose `ids` via han-compose and compute visual similarity against `originalUrl`.
+ * Synchronous cache lookup for an already-composed comparison.
  * @param {string} originalUrl
  * @param {string} ids
- * @returns {Promise<{ dataUrl: string, score: number, cosine: number, dice: number } | null>}
+ * @returns {{ dataUrl: string, score: number, cosine: number, dice: number } | null | undefined}
  */
-export async function recomposeAndCompare(originalUrl, ids) {
-  if (!originalUrl || !ids) return null;
+export function getCachedComparison(originalUrl, ids) {
+  if (!originalUrl || !ids) return undefined;
+  return resultCache.get(cacheKey(originalUrl, ids));
+}
+
+async function computeComparison(originalUrl, ids) {
   const composed = await composeIds(ids);
   if (!composed) return null;
   try {
@@ -198,5 +222,91 @@ export async function recomposeAndCompare(originalUrl, ids) {
     return { dataUrl: composed.dataUrl, ...metrics };
   } catch {
     return { dataUrl: composed.dataUrl, score: 0, cosine: 0, dice: 0 };
+  }
+}
+
+function nextJob() {
+  if (highQueue.length) return highQueue.shift();
+  if (primaryQueue.length) return primaryQueue.shift();
+  if (lowQueue.length) return lowQueue.shift();
+  return null;
+}
+
+function pumpQueue() {
+  while (activeWorkers < BG_CONCURRENCY) {
+    const job = nextJob();
+    if (!job) break;
+    activeWorkers += 1;
+    computeComparison(job.originalUrl, job.ids)
+      .then(result => {
+        storeResult(job.key, result);
+        job.resolve(result);
+      })
+      .catch(() => {
+        storeResult(job.key, null);
+        job.resolve(null);
+      })
+      .finally(() => {
+        inFlight.delete(job.key);
+        activeWorkers -= 1;
+        if (highQueue.length || primaryQueue.length || lowQueue.length) setTimeout(pumpQueue, 0);
+      });
+  }
+}
+
+function promote(queue, key, target) {
+  const idx = queue.findIndex(job => job.key === key);
+  if (idx >= 0) {
+    const [job] = queue.splice(idx, 1);
+    target.push(job);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Compose `ids` via han-compose and compute visual similarity against `originalUrl`.
+ * Uses a 3-tier queue: active/selected (`high`) > top-1 of all items (`primary`) > background alternatives (`low`).
+ * @param {string} originalUrl
+ * @param {string} ids
+ * @param {{ priority?: boolean | 'high' | 'primary' | 'low' }} [options]
+ * @returns {Promise<{ dataUrl: string, score: number, cosine: number, dice: number } | null>}
+ */
+export function recomposeAndCompare(originalUrl, ids, { priority = false } = {}) {
+  if (!originalUrl || !ids) return Promise.resolve(null);
+  const tier = priority === true || priority === 'high' ? 'high' : priority === 'primary' ? 'primary' : 'low';
+  const key = cacheKey(originalUrl, ids);
+  if (resultCache.has(key)) return Promise.resolve(resultCache.get(key));
+  const existing = inFlight.get(key);
+  if (existing) {
+    if (tier === 'high') {
+      promote(primaryQueue, key, highQueue) || promote(lowQueue, key, highQueue);
+    } else if (tier === 'primary') {
+      promote(lowQueue, key, primaryQueue);
+    }
+    return existing;
+  }
+  const promise = new Promise(resolve => {
+    const job = { key, originalUrl, ids, resolve };
+    if (tier === 'high') highQueue.push(job);
+    else if (tier === 'primary') primaryQueue.push(job);
+    else lowQueue.push(job);
+  });
+  inFlight.set(key, promise);
+  pumpQueue();
+  return promise;
+}
+
+/**
+ * Queue background pre-composition for all readings of an item:
+ * top-1 runs in `primary` tier (ahead of all background alternatives), rest in `low` tier.
+ * @param {string} originalUrl
+ * @param {{ ids?: string }[]} readings
+ */
+export function precomposeReadings(originalUrl, readings) {
+  if (!originalUrl || !Array.isArray(readings) || !readings.length) return;
+  if (readings[0]?.ids) void recomposeAndCompare(originalUrl, readings[0].ids, { priority: 'primary' });
+  for (let i = 1; i < readings.length; i += 1) {
+    if (readings[i]?.ids) void recomposeAndCompare(originalUrl, readings[i].ids, { priority: 'low' });
   }
 }

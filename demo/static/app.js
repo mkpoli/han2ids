@@ -6,6 +6,7 @@ import { createQueue } from './queue.js';
 import { createReading } from './reading.js';
 import { createDisplay } from './display.js';
 import { createDrawPad } from './draw.js';
+import { precomposeReadings } from './recompose.js';
 import { RAW } from './prepare.js';
 
 initTheme();
@@ -85,6 +86,9 @@ const reading = createReading({
   announceReading: item => display.announceReading(item),
   touch(item) {
     queue.updateRow(item); stage.renderBoxes();
+    if (item.phase === 'done' && item.thumbUrl && item.readings.length) {
+      precomposeReadings(item.thumbUrl, item.readings);
+    }
     if (item.id === queue.selectedItem()?.id) display.renderResult();
   },
   cropInvalidated(item) {
