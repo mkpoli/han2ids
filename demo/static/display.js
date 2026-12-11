@@ -62,7 +62,7 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
     }
 
     if (reading) {
-      renderIds(els.idsText, reading.ids);
+      renderIds(els.idsText, reading.ids, { scopes: true });
       if (item.thumbUrl && els.modelView.getAttribute('src') !== item.thumbUrl) els.modelView.src = item.thumbUrl;
       els.inputTile.hidden = !item.thumbUrl;
       els.modelView.hidden = !item.thumbUrl;
