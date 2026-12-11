@@ -112,12 +112,23 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
       if (item.genre !== activeGenre) continue;
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = 'ui-chip';
+      chip.className = 'ui-chip example-chip';
       chip.setAttribute('data-interactive', '');
       chip.dataset.sample = item.file;
       chip.dataset.sampleLabel = item.fileLabel;
       if (item.lang) chip.setAttribute('lang', item.lang);
-      chip.textContent = item.labelKey ? deps.t(item.labelKey) : item.text;
+      const thumb = document.createElement('img');
+      thumb.className = 'example-thumb';
+      thumb.src = `./samples/${item.file}`;
+      thumb.alt = '';
+      thumb.width = 20;
+      thumb.height = 20;
+      thumb.loading = 'lazy';
+      thumb.decoding = 'async';
+      const label = document.createElement('span');
+      label.className = 'example-label';
+      label.textContent = item.labelKey ? deps.t(item.labelKey) : item.text;
+      chip.append(thumb, label);
       chips.append(chip);
     }
 

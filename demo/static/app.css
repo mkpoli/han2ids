@@ -857,6 +857,26 @@ body {
   cursor: pointer;
 }
 
+.example-chip {
+  gap: 5px;
+  padding-inline: 5px 9px;
+  padding-block: 3px;
+}
+
+.example-thumb {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 3px;
+  border: 1px solid var(--ui-color-border);
+  background: #fff;
+  object-fit: contain;
+}
+
+.example-label {
+  font-family: var(--glyph-font);
+}
+
 .example-atlas-row {
   display: flex;
   justify-content: center;
