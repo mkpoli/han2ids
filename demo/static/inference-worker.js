@@ -1,5 +1,5 @@
 import * as ort from './ort/ort.wasm.min.mjs';
-import { operatorArity, unify } from './ids.js';
+import { normalizeDialect, operatorArity, unify } from './ids.js';
 
 const MAX_LEN = 48;
 const BOS = 1;
@@ -273,13 +273,14 @@ async function run(model, input, { dialect = 'zitools', topK = BEAM_SIZE } = {})
   const unique = new Map();
   for (const beam of beams) {
     if (!beam.text) continue;
+    const normalized = normalizeDialect(beam.text, dialect, model.forms);
     const readingScore = Math.exp(beam.score / Math.max(1, beam.steps));
     const valid = beam.stack.length === 0;
-    const existing = unique.get(beam.text);
+    const existing = unique.get(normalized);
     if (!existing || readingScore > existing.score) {
-      unique.set(beam.text, {
-        ids: beam.text,
-        unified: unify(beam.text, model.forms),
+      unique.set(normalized, {
+        ids: normalized,
+        unified: unify(normalized, model.forms),
         score: readingScore,
         variant: 'em',
         valid,
