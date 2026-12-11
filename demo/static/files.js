@@ -204,7 +204,7 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
 
     let source;
     try {
-      source = await addSource(file);
+      source = await addSource(file, options);
     } catch {
       deps.onError({ titleKey: 'error.open.title', detailKey: 'error.open.detail' });
       return;
@@ -213,10 +213,11 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
     deps.onSourceLoaded(source, options);
   }
 
-  async function addSource(file) {
+  async function addSource(file, options = {}) {
     const bitmap = await createImageBitmap(file);
     const id = uid();
     const found = analyseImage(bitmap);
+    const singleGlyph = Boolean(options?.drawing || options?.singleGlyph);
     const source = {
       id,
       name: file.name || deps.t('source.pasted'),
@@ -228,7 +229,7 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
       transparent: found.transparent,
       inkLight: found.inkLight,
       inkBox: found.inkBox,
-      boxes: found.boxes,
+      boxes: singleGlyph ? [] : found.boxes,
     };
     keepBitmap(id, bitmap);
     sources.set(id, source);

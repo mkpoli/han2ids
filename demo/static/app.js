@@ -40,7 +40,7 @@ const files = createFiles({ t, onError: error => reading.showError(error), onSou
   queue.selectItem(items[0].id);
   queue.renderQueue();
   if (drawPad.isDrawing()) drawPad.syncModeUi();
-  reading.enqueue(items);
+  reading.enqueue(items, { priority: Boolean(drawing) });
 } });
 const drawPad = createDrawPad({
   onDrawn(file, drawing) {
