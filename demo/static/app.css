@@ -760,14 +760,108 @@ body {
   color: var(--ui-color-ink-muted);
 }
 
-.queue-examples-strip {
+.example-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  max-inline-size: 460px;
+  margin-block-start: var(--ui-space-sm);
+}
+
+.example-picker-compact {
+  align-items: stretch;
+  max-inline-size: none;
+  margin-block-start: 0;
+  gap: 8px;
+}
+
+.example-genres {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.example-picker-compact .example-genres {
+  justify-content: flex-start;
+}
+
+.example-genre-tab {
+  appearance: none;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: var(--ui-color-ink-muted);
+  font: inherit;
+  font-size: var(--ui-text-2xs);
+  font-weight: var(--ui-weight-semibold);
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color var(--ui-duration) var(--ui-ease),
+    color var(--ui-duration) var(--ui-ease),
+    border-color var(--ui-duration) var(--ui-ease);
+}
+
+.example-genre-tab:hover {
+  color: var(--ui-color-ink);
+  background: var(--ui-color-surface-subtle);
+}
+
+.example-genre-tab[aria-selected='true'] {
+  border-color: color-mix(in srgb, var(--ui-color-accent) 32%, transparent);
+  background: var(--ui-color-accent-soft);
+  color: var(--ui-color-accent);
+}
+
+.example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
 }
 
-.queue-examples-strip .ui-chip {
+.example-picker-compact .example-chips {
+  justify-content: flex-start;
+}
+
+.example-chips .ui-chip,
+.atlas-random-chip {
   cursor: pointer;
+}
+
+.example-atlas-row {
+  display: flex;
+  justify-content: center;
+}
+
+.example-picker-compact .example-atlas-row {
+  justify-content: flex-start;
+}
+
+.atlas-random-chip {
+  gap: 6px;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--ui-color-accent) 45%, var(--ui-color-border));
+  color: var(--ui-color-accent);
+}
+
+.atlas-random-chip:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.source-link {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.source-link:hover {
+  color: var(--ui-color-accent);
 }
 
 .auto-note {

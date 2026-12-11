@@ -1,6 +1,9 @@
 import { selectElements } from './elements.js';
 import { analyseImage } from './detect.js';
 import { uid } from './identity.js';
+import { GENRES, EXAMPLES } from './examples.js';
+
+const SHUFFLE_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
 
 export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput', 'replaceImage', 'stage', 'imageEditor', 'sampleStrip', 'queueExamples'])) {
   const sources = new Map();
@@ -23,6 +26,9 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
     els.fileInput.click();
   });
 
+  let activeGenre = GENRES[0].id;
+  let randomLoading = false;
+
   async function loadSample(name, label) {
     try {
       const response = await fetch(`./samples/${name}`, { cache: 'no-cache' });
@@ -34,34 +40,111 @@ export function createFiles(deps, els = selectElements(['chooseFile', 'fileInput
     }
   }
 
-  function handleSampleClick(event) {
-    const button = event.target instanceof Element ? event.target.closest('button[data-sample]') : null;
-    if (!button) return;
-    const name = button.getAttribute('data-sample');
-    const label = button.getAttribute('data-sample-label') || name;
+  async function loadRandomAtlas(style = '') {
+    if (randomLoading) return;
+    randomLoading = true;
+    syncExamples();
+    try {
+      const query = style ? `?style=${encodeURIComponent(style)}` : '';
+      const metaRes = await fetch(`./api/glyph-atlas/random${query}`, { cache: 'no-store' });
+      if (!metaRes.ok) throw new Error(`HTTP ${metaRes.status}`);
+      const meta = await metaRes.json();
+      if (!meta?.imageUrl) throw new Error('Missing imageUrl');
+      const imgRes = await fetch(meta.imageUrl, { cache: 'force-cache' });
+      if (!imgRes.ok) throw new Error(`HTTP ${imgRes.status}`);
+      const blob = await imgRes.blob();
+      const parts = [meta.label || meta.id, meta.source, meta.year ? String(meta.year) : ''].filter(Boolean);
+      const name = parts.join(' · ') || `glyph-atlas-${meta.id}.webp`;
+      await loadFile(new File([blob], name, { type: blob.type || 'image/webp' }), {
+        externalUrl: meta.cropUrl || null,
+      });
+    } catch {
+      deps.onError({ titleKey: 'error.atlas.title', detailKey: 'error.atlas.detail' });
+    } finally {
+      randomLoading = false;
+      syncExamples();
+    }
+  }
+
+  function handleExampleClick(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const genreBtn = target.closest('button[data-genre]');
+    if (genreBtn) {
+      const next = genreBtn.getAttribute('data-genre');
+      if (next && next !== activeGenre) {
+        activeGenre = next;
+        syncExamples();
+      }
+      return;
+    }
+    const randomBtn = target.closest('button[data-atlas-random]');
+    if (randomBtn) {
+      loadRandomAtlas(randomBtn.getAttribute('data-atlas-style') || '');
+      return;
+    }
+    const sampleBtn = target.closest('button[data-sample]');
+    if (!sampleBtn) return;
+    const name = sampleBtn.getAttribute('data-sample');
+    const label = sampleBtn.getAttribute('data-sample-label') || name;
     if (name) loadSample(name, label);
   }
 
-  function syncExamples() {
-    if (!els.queueExamples || !els.sampleStrip) return;
-    const chips = [];
-    for (const source of els.sampleStrip.querySelectorAll('button[data-sample]')) {
+  function renderPicker(container) {
+    if (!container) return;
+    const tabs = document.createElement('div');
+    tabs.className = 'example-genres';
+    tabs.setAttribute('role', 'tablist');
+    for (const genre of GENRES) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'example-genre-tab';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', String(genre.id === activeGenre));
+      tab.dataset.genre = genre.id;
+      tab.textContent = deps.t(genre.labelKey);
+      tabs.append(tab);
+    }
+
+    const chips = document.createElement('div');
+    chips.className = 'example-chips';
+    for (const item of EXAMPLES) {
+      if (item.genre !== activeGenre) continue;
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'ui-chip';
       chip.setAttribute('data-interactive', '');
-      chip.dataset.sample = source.getAttribute('data-sample') || '';
-      chip.dataset.sampleLabel = source.getAttribute('data-sample-label') || '';
-      const lang = source.getAttribute('lang');
-      if (lang) chip.setAttribute('lang', lang);
-      chip.textContent = source.textContent;
-      chips.push(chip);
+      chip.dataset.sample = item.file;
+      chip.dataset.sampleLabel = item.fileLabel;
+      if (item.lang) chip.setAttribute('lang', item.lang);
+      chip.textContent = item.labelKey ? deps.t(item.labelKey) : item.text;
+      chips.append(chip);
     }
-    els.queueExamples.replaceChildren(...chips);
+
+    const atlasRow = document.createElement('div');
+    atlasRow.className = 'example-atlas-row';
+    const randomBtn = document.createElement('button');
+    randomBtn.type = 'button';
+    randomBtn.className = 'ui-chip atlas-random-chip';
+    randomBtn.setAttribute('data-interactive', '');
+    randomBtn.setAttribute('data-atlas-random', '');
+    randomBtn.disabled = randomLoading;
+    randomBtn.innerHTML = `${SHUFFLE_SVG}<span></span>`;
+    randomBtn.querySelector('span').textContent = randomLoading
+      ? deps.t('drop.atlasLoading')
+      : deps.t('drop.atlasRandom');
+    atlasRow.append(randomBtn);
+
+    container.replaceChildren(tabs, chips, atlasRow);
   }
 
-  els.sampleStrip?.addEventListener('click', handleSampleClick);
-  els.queueExamples?.addEventListener('click', handleSampleClick);
+  function syncExamples() {
+    renderPicker(els.sampleStrip);
+    renderPicker(els.queueExamples);
+  }
+
+  els.sampleStrip?.addEventListener('click', handleExampleClick);
+  els.queueExamples?.addEventListener('click', handleExampleClick);
   syncExamples();
 
   function hasFiles(event) {

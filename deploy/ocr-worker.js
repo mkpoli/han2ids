@@ -6,6 +6,10 @@ const EVENTS = 20;
 const MAX_STROKES = 400;
 const MAX_POINTS = 20_000;
 const DAY = 86_400_000;
+const GLYPH_ATLAS_ORIGIN = 'https://glyphatlas.org';
+const GLYPH_ATLAS_MEDIA = /^\/atlas\/media\/([a-f0-9]{64})\.webp$/;
+const GLYPH_ATLAS_STYLES = new Set(['formal', 'cursive']);
+const MAX_SEED = 2_147_483_647;
 
 const COLUMNS = [
   'at', 'session', 'dialect', 'predicted', 'picked', 'place',
@@ -113,11 +117,96 @@ async function handleRecord(request, env) {
   return Response.json({ stored: statements.length }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
+async function handleGlyphAtlasRandom(request) {
+  if (request.method !== 'GET') {
+    return new Response('GET only', { status: 405, headers: { Allow: 'GET', 'Cache-Control': 'no-store' } });
+  }
+  const url = new URL(request.url);
+  const styleParam = url.searchParams.get('style') || '';
+  const style = GLYPH_ATLAS_STYLES.has(styleParam) ? styleParam : '';
+  const seed = Math.floor(Math.random() * MAX_SEED);
+  const upstream = new URL('/atlas', GLYPH_ATLAS_ORIGIN);
+  upstream.searchParams.set('limit', '24');
+  upstream.searchParams.set('seed', String(seed));
+  if (style) upstream.searchParams.set('style', style);
+
+  let response;
+  try {
+    response = await fetch(upstream.href, {
+      headers: { Accept: 'application/json', 'User-Agent': 'han2ids-ocr/1.0' },
+    });
+  } catch {
+    return Response.json({ error: 'Glyph Atlas unavailable' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
+  if (!response.ok) {
+    return Response.json({ error: `Glyph Atlas HTTP ${response.status}` }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    return Response.json({ error: 'Invalid Glyph Atlas response' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
+  const candidates = (Array.isArray(data?.items) ? data.items : []).filter(item => {
+    if (!item || item.withheld) return false;
+    if (item.category !== 'kanji') return false;
+    return typeof item.image === 'string' && GLYPH_ATLAS_MEDIA.test(item.image);
+  });
+  if (!candidates.length) {
+    return Response.json({ error: 'No kanji crop found' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  const hash = pick.image.match(GLYPH_ATLAS_MEDIA)[1];
+  return Response.json({
+    id: pick.id,
+    label: typeof pick.label === 'string' ? pick.label : '',
+    source: typeof pick.source === 'string' ? pick.source : '',
+    year: typeof pick.year === 'number' ? pick.year : null,
+    style: typeof pick.style === 'string' ? pick.style : '',
+    licence: typeof pick.licence === 'string' ? pick.licence : '',
+    cropUrl: `${GLYPH_ATLAS_ORIGIN}/crop/${encodeURIComponent(pick.id)}`,
+    imageUrl: `./api/glyph-atlas/media/${hash}.webp`,
+  }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+async function handleGlyphAtlasMedia(request, hash) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('GET only', { status: 405, headers: { Allow: 'GET, HEAD', 'Cache-Control': 'no-store' } });
+  }
+  let response;
+  try {
+    response = await fetch(`${GLYPH_ATLAS_ORIGIN}/atlas/media/${hash}.webp`, {
+      method: request.method,
+      headers: { Accept: 'image/webp,image/*;q=0.8', 'User-Agent': 'han2ids-ocr/1.0' },
+    });
+  } catch {
+    return new Response('Upstream error', { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
+  if (!response.ok) {
+    return new Response('Not found', { status: response.status === 404 ? 404 : 502, headers: { 'Cache-Control': 'no-store' } });
+  }
+  return new Response(response.body, {
+    status: 200,
+    headers: {
+      'Content-Type': response.headers.get('Content-Type') || 'image/webp',
+      'Cache-Control': 'public, max-age=86400, immutable',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/ocr/api/record') {
       return handleRecord(request, env);
+    }
+    if (url.pathname === '/ocr/api/glyph-atlas/random') {
+      return handleGlyphAtlasRandom(request);
+    }
+    const mediaMatch = url.pathname.match(/^\/ocr\/api\/glyph-atlas\/media\/([a-f0-9]{64})\.webp$/);
+    if (mediaMatch) {
+      return handleGlyphAtlasMedia(request, mediaMatch[1]);
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method Not Allowed', { status: 405, headers: { 'Cache-Control': 'no-store' } });

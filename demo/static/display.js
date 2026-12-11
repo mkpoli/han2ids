@@ -81,9 +81,20 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
 
       const source = deps.getSource(item.sourceId);
       els.sourceChip.hidden = false;
-      els.sourceChip.textContent = deps.itemsOf(item.sourceId).length > 1
+      const sourceLabel = deps.itemsOf(item.sourceId).length > 1
         ? `${source.name} · ${item.index}`
         : source.name;
+      if (source.externalUrl) {
+        const link = document.createElement('a');
+        link.className = 'source-link';
+        link.href = source.externalUrl;
+        link.target = '_blank';
+        link.rel = 'noreferrer';
+        link.textContent = sourceLabel;
+        els.sourceChip.replaceChildren(link);
+      } else {
+        els.sourceChip.textContent = sourceLabel;
+      }
       els.sourceChip.title = source.name;
 
       const hasMultiple = item.readings.length > 1;

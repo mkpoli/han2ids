@@ -31,9 +31,10 @@ const language = createLanguage({ onTranslationsChanged() {
   files.syncExamples(); queue.renderQueue(); stage.renderStage(); display.renderResult(); display.clearLive();
 } });
 const t = (...args) => language.t(...args);
-const files = createFiles({ t, onError: error => reading.showError(error), onSourceLoaded(source, { keepMode = false, drawing = null } = {}) {
+const files = createFiles({ t, onError: error => reading.showError(error), onSourceLoaded(source, { keepMode = false, drawing = null, externalUrl = null } = {}) {
   display.clearError();
   if (drawing) source.drawing = drawing;
+  if (externalUrl) source.externalUrl = externalUrl;
   if (!keepMode && drawPad.isDrawing()) drawPad.setMode('image');
   const items = queue.add(source);
   queue.selectItem(items[0].id);
