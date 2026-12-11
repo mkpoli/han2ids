@@ -35,7 +35,7 @@
       <a class="ui-button nav-link" data-variant="quiet" data-size="sm" href="./benchmark.html" aria-current="page" data-i18n="nav.benchmark">Benchmark</a>
       <a class="ui-button nav-link workshop-link" data-variant="quiet" data-size="sm" href="https://ids.mkpo.li/">IDS Workshop</a>
       <a class="ui-button version-link" data-variant="quiet" data-size="sm" href="https://github.com/mkpoli/han2ids" target="_blank" rel="noreferrer">
-        <span class="version-number">v0.9.0 · int8 ONNX</span>
+        <span class="version-number">v0.13-zitools · int8 ONNX</span>
         <span class="github-label">GitHub</span>
         <span class="build-mark">int8 ONNX</span>
       </a>
@@ -100,8 +100,6 @@
         <ul class="bench-legend" id="legend" aria-label="Legend" data-i18n-aria="bench.legend">
           <li><span class="bench-swatch" data-group="han2ids"></span><span>han2ids</span></li>
           <li><span class="bench-swatch" data-group="external"></span><span data-i18n="bench.external">Other readers</span></li>
-          <li><span class="bench-swatch" data-group="han2ids" data-overlap="true"></span><span data-i18n="bench.overlap">Trained on test characters</span></li>
-          <li><span class="bench-range-key" aria-hidden="true"></span><span data-i18n="bench.range">Expanded sensitivity</span></li>
         </ul>
       </div>
     </section>
@@ -112,9 +110,9 @@
       <h2 id="sources-heading" data-i18n="bench.sources">Sources</h2>
       <ul>
         <li><a href="https://github.com/mkpoli/han2ids/blob/main/benchmark/RESULTS.md" data-i18n="bench.results">Full results</a> · <a href="https://github.com/mkpoli/han2ids/blob/main/benchmark/PROTOCOL.md" data-i18n="bench.protocol">Protocol</a></li>
-        <li>Andrew West, <a href="https://www.babelstone.co.uk/CJK/IDS.TXT">BabelStone IDS</a>, 2025-06-27</li>
-        <li><a href="https://github.com/chise/ids/tree/c3057f890b4d7a990628873f19274ec33b58a7aa">CHISE IDS</a>, c3057f8, GPL-2.0-or-later</li>
-        <li>GlyphStudio 0.1.0, <span class="bench-hash">GlyphStudio-source-with-models-0.1.0.zip</span></li>
+        <li><a href="https://github.com/yi-bai/ids">yi-bai/ids</a> (lv1) · Andrew West, <a href="https://www.babelstone.co.uk/CJK/IDS.TXT">BabelStone IDS</a> · <a href="https://github.com/chise/ids">CHISE IDS</a></li>
+        <li><a href="https://github.com/Kushim-Jiang/ocr">IDScribe v1.0 &amp; ids-ocr (vitnest2)</a> (Kushim-Jiang; vitnest2 outputs stroke-level IDS scored via <code>tools.structure.Normalizer</code> <code>vs_ids</code>)</li>
+        <li><a href="https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr">PP-OCRv6 Hanzi IDS</a> (fang718)</li>
         <li><a href="https://github.com/notofonts/noto-cjk">Noto CJK</a> · <a href="https://moji.or.jp/mojikiban/font/">IPAmj Mincho</a> · <a href="https://kamichikoichi.github.io/jigmo/">Jigmo</a> · <a href="https://github.com/fontdasu/ShipporiMincho">Shippori Mincho</a></li>
       </ul>
     </section>
