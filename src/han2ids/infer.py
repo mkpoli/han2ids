@@ -138,6 +138,19 @@ class Han2IDS:
             return self.prefix_tokens["<zitools>"]
         return self.prefix_tokens.get("<babel>")
 
+    @staticmethod
+    def _normalize_output(text: str, dialect: str) -> str:
+        return text if dialect == "raw" else convert_dialect(text, dialect)
+
+    @classmethod
+    def _dedup_readings(cls, readings: list[Reading], k: int) -> list[Reading]:
+        best_by_ids: dict[str, Reading] = {}
+        for item in readings:
+            prev = best_by_ids.get(item.ids)
+            if prev is None or (item.valid, item.confidence) > (prev.valid, prev.confidence):
+                best_by_ids[item.ids] = item
+        return sorted(best_by_ids.values(), key=lambda r: (r.valid, r.confidence), reverse=True)[:k]
+
     @torch.no_grad()
     def read(self, image: Image.Image, tta: bool = True, dialect: str = "raw") -> Reading:
         choices = variants(image) if tta else variants(image)[:1]
@@ -150,7 +163,7 @@ class Han2IDS:
                 tokens, confidence = generate(
                     self.model, tensor(picture).unsqueeze(0).to(self.device), self.itos, prefix_token=prefix
                 )
-                text = self.vocab.decode(tokens[0].tolist())
+                text = self._normalize_output(self.vocab.decode(tokens[0].tolist()), dialect)
                 readings.append(Reading(text, float(confidence[0]), name, valid_ids(text)))
         finally:
             if self.loaded_adapters:
@@ -178,7 +191,12 @@ class Han2IDS:
                 readings = generate_beam(
                     self.model, tensor(choices[0][1]).unsqueeze(0).to(self.device), self.itos, k=k, prefix_token=prefix
                 )
-                return [Reading(text, float(score), choices[0][0], valid_ids(text)) for text, score in readings]
+                normed = [
+                    Reading(nt, float(score), choices[0][0], valid_ids(nt))
+                    for text, score in readings
+                    for nt in (self._normalize_output(text, dialect),)
+                ]
+                return self._dedup_readings(normed, k)
             # Probability-level ensemble over em-box and ink-fitted 0.08 margin view.
             em_pic = choices[0][1]
             fit_pic = choices[2][1] if len(choices) > 2 else choices[1][1]
@@ -187,7 +205,12 @@ class Han2IDS:
                 (self.model, tensor(fit_pic).unsqueeze(0).to(self.device)),
             ]
             readings = generate_beam_ensemble(pairs, self.itos, k=k, prefix_token=prefix)[0]
-            return [Reading(text, float(score), "tta-ens", valid_ids(text)) for text, score in readings]
+            normed = [
+                Reading(nt, float(score), "tta-ens", valid_ids(nt))
+                for text, score in readings
+                for nt in (self._normalize_output(text, dialect),)
+            ]
+            return self._dedup_readings(normed, k)
         finally:
             if self.loaded_adapters:
                 set_adapter(self.model, None)
@@ -211,7 +234,12 @@ class Han2IDS:
                 beam_lists = generate_beam_batch(self.model, sub, self.itos, k=k, prefix_token=prefix)
                 tag = f"em:{adapter}" if adapter else "em"
                 for i, readings in zip(indices, beam_lists):
-                    out[i] = [Reading(text, float(score), tag, valid_ids(text)) for text, score in readings]
+                    normed = [
+                        Reading(nt, float(score), tag, valid_ids(nt))
+                        for text, score in readings
+                        for nt in (self._normalize_output(text, dialect),)
+                    ]
+                    out[i] = self._dedup_readings(normed, k)
         finally:
             if self.loaded_adapters:
                 set_adapter(self.model, None)

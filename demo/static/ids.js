@@ -49,8 +49,43 @@ export function split(text) {
 }
 
 /** The reading with each printed form replaced by the component that stands for it. */
-export function unify(text, forms) {
+export function unify(text, forms = {}) {
   return split(text).map(token => forms[token] ?? token.replace(SELECTOR, '')).join('');
+}
+
+/* Mirrors ZITOOLS_CANONICAL_COMPONENTS in src/han2ids/dialects.py. */
+export const ZITOOLS_CANONICAL_COMPONENTS = {
+  '㇒': '丿', '㐅': '乂', '⺄': '㇈', '𤣩': '王', '牜': '牛', '𩙿': '飠',
+  '𠆢': '人', '𠘨': '几', '⺮': '𥫗', '⺗': '㣺', '⻌': '辶', '⻍': '辶',
+  '⻎': '辶', '⻖': '阝', '⻏': '阝', '⻕': '阝', '⺡': '氵', '⺨': '犭',
+  '⺾': '艹', '⺍': '⺌', '⺐': '尢', '⺳': '罒', '⻂': '衤', '⻃': '覀',
+  '⻊': '足', '⻗': '雨', '⻟': '飠', '⻠': '飠', '⻡': '食', '⻣': '骨',
+  '⻤': '鬼',
+};
+
+const BRACKET_SUFFIX = /\[[^\[\]]+\]$/;
+const STROKE_CHAIN = /^#\([^()]+\)$/;
+const ENTITY_OR_BRACE = /^(&[A-Za-z0-9+_-]+;|\{[^{}]+\})$/;
+
+/** Normalize an IDS sequence into the requested output dialect ('zitools', 'babelstone', 'unicode', 'raw'). */
+export function normalizeDialect(text, dialect = 'raw', forms = {}) {
+  if (!text || dialect === 'raw') return text;
+  const base = unify(text, forms);
+  if (dialect === 'unified') return base;
+  return split(base).map(token => {
+    const isOp = operatorArity(token) !== null;
+    if (dialect === 'zitools') {
+      if (isOp || STROKE_CHAIN.test(token)) return token;
+      if (ENTITY_OR_BRACE.test(token)) return '？';
+      return ZITOOLS_CANONICAL_COMPONENTS[token] ?? token;
+    }
+    if (dialect === 'babelstone' || dialect === 'unicode') {
+      if (isOp) return token.replace(BRACKET_SUFFIX, '');
+      if (STROKE_CHAIN.test(token)) return '？';
+      return token;
+    }
+    return token;
+  }).join('');
 }
 
 /** Whether the text is a complete sequence: an operator first, every slot filled, none left over. */
