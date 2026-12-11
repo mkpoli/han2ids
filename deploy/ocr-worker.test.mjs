@@ -163,3 +163,50 @@ test('POST /ocr/api/record enforces method, DB presence, rate limit, and validat
   }), { DB: db.DB });
   assert.equal(emptyStrokes.status, 400);
 });
+
+test('GET /ocr/api/glyph-atlas/random filters to kanji crops and rewrites image URL', async () => {
+  const hash = 'a'.repeat(64);
+  const origFetch = globalThis.fetch;
+  let seenUrl = '';
+  globalThis.fetch = async (url) => {
+    seenUrl = String(url);
+    return Response.json({
+      items: [
+        { id: 'kana1', label: 'の', category: 'kana', withheld: false, image: `/atlas/media/${hash}.webp` },
+        { id: 'c1g0025', label: '行', category: 'kanji', withheld: false, source: '東参名勝案内', year: 1901, style: 'ming', licence: 'PDM-1.0', image: `/atlas/media/${hash}.webp` },
+      ],
+    });
+  };
+  try {
+    const resp = await worker.fetch(new Request('https://example.com/ocr/api/glyph-atlas/random?style=formal'), {});
+    assert.equal(resp.status, 200);
+    assert.equal(resp.headers.get('cache-control'), 'no-store');
+    assert.match(seenUrl, /^https:\/\/glyphatlas\.org\/atlas\?limit=24&seed=\d+&style=formal$/);
+    const body = await resp.json();
+    assert.equal(body.id, 'c1g0025');
+    assert.equal(body.label, '行');
+    assert.equal(body.cropUrl, 'https://glyphatlas.org/crop/c1g0025');
+    assert.equal(body.imageUrl, `./api/glyph-atlas/media/${hash}.webp`);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+test('GET /ocr/api/glyph-atlas/media proxies valid 64-hex hashes and rejects invalid paths', async () => {
+  const hash = 'b'.repeat(64);
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    assert.equal(String(url), `https://glyphatlas.org/atlas/media/${hash}.webp`);
+    return new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'image/webp' } });
+  };
+  try {
+    const ok = await worker.fetch(new Request(`https://example.com/ocr/api/glyph-atlas/media/${hash}.webp`), {});
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get('content-type'), 'image/webp');
+    assert.match(ok.headers.get('cache-control') || '', /immutable/);
+    const bad = await worker.fetch(new Request('https://example.com/ocr/api/glyph-atlas/media/not-a-hash.webp'), assets(404).env);
+    assert.equal(bad.status, 404);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
