@@ -30,6 +30,13 @@
 }
 
 @font-face {
+  font-family: 'IDS Project';
+  src: url('./fonts/Plangothic-ids-project.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+3136B, U+33473;
+}
+
+@font-face {
   font-family: 'IDS Operators';
   src: url('./fonts/NotoSansCJKjp-ids-operators.woff2') format('woff2');
   font-display: swap;
@@ -50,7 +57,7 @@
 }
 
 :root {
-  --glyph-font: 'han2ids Forms', 'IDS Strokes', 'IDS Parts', 'IDS Operators',
+  --glyph-font: 'han2ids Forms', 'IDS Strokes', 'IDS Parts', 'IDS Project', 'IDS Operators',
     'Noto Sans CJK JP', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'PingFang SC',
     'Microsoft YaHei', 'han2ids Glyphs', sans-serif;
 }
