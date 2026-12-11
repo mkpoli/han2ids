@@ -13,21 +13,27 @@ export function createReading(deps, els = selectElements(['recognize'])) {
   els.recognize.addEventListener('click', () => {
     clearTimeout(readTimer);
     const item = deps.selectedItem();
-    if (item) enqueue([item]);
+    if (item) enqueue([item], { priority: true });
   });
 
   function scheduleRead(delay = READ_DELAY) {
     clearTimeout(readTimer);
     const item = deps.selectedItem();
     if (!item || deps.isDragging()) return;
-    readTimer = setTimeout(() => enqueue([item]), delay);
+    readTimer = setTimeout(() => enqueue([item], { priority: true }), delay);
   }
 
-  function enqueue(items) {
+  function enqueue(items, { priority = false } = {}) {
     for (const item of items) {
       item.phase = 'queued';
       item.errorKey = null;
-      if (!pending.includes(item.id)) pending.push(item.id);
+      const idx = pending.indexOf(item.id);
+      if (priority) {
+        if (idx >= 0) pending.splice(idx, 1);
+        pending.unshift(item.id);
+      } else if (idx < 0) {
+        pending.push(item.id);
+      }
       deps.touch(item);
     }
     pump();
@@ -64,7 +70,10 @@ export function createReading(deps, els = selectElements(['recognize'])) {
     try {
       const bitmap = await deps.bitmapFor(source);
       if (item.seq !== seq) return;
-      const prepared = modelInput(bitmap, source, item.crop, deps.prepareOptions());
+      const prepared = modelInput(bitmap, source, item.crop, {
+        ...deps.prepareOptions(),
+        rotation: item.rotation ?? 0,
+      });
       input = prepared.input;
       await deps.makeThumb(item, prepared.view);
     } catch {

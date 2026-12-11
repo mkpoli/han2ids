@@ -164,7 +164,7 @@ test('POST /ocr/api/record enforces method, DB presence, rate limit, and validat
   assert.equal(emptyStrokes.status, 400);
 });
 
-test('GET /ocr/api/glyph-atlas/random filters to kanji crops and rewrites image URL', async () => {
+test('GET /ocr/api/glyph-atlas/random filters strictly to single-Hanzi crops and rewrites image URL', async () => {
   const hash = 'a'.repeat(64);
   const origFetch = globalThis.fetch;
   let seenUrl = '';
@@ -172,8 +172,11 @@ test('GET /ocr/api/glyph-atlas/random filters to kanji crops and rewrites image 
     seenUrl = String(url);
     return Response.json({
       items: [
-        { id: 'kana1', label: 'の', category: 'kana', withheld: false, image: `/atlas/media/${hash}.webp` },
-        { id: 'c1g0025', label: '行', category: 'kanji', withheld: false, source: '東参名勝案内', year: 1901, style: 'ming', licence: 'PDM-1.0', image: `/atlas/media/${hash}.webp` },
+        { id: 'kana1', label: 'の', category: 'kana', script: 'kana', withheld: false, image: `/atlas/media/${hash}.webp` },
+        { id: 'blank1', label: '', category: 'kanji', script: 'han', withheld: false, image: `/atlas/media/${hash}.webp` },
+        { id: 'tangut1', label: '𗀀', category: 'kanji', script: 'tangut', withheld: false, image: `/atlas/media/${hash}.webp` },
+        { id: 'punct1', label: '、', category: 'kanji', script: 'han', withheld: false, image: `/atlas/media/${hash}.webp` },
+        { id: 'c1g0025', label: '行', category: 'kanji', script: 'han', withheld: false, source: '東参名勝案内', year: 1901, style: 'ming', licence: 'PDM-1.0', image: `/atlas/media/${hash}.webp` },
       ],
     });
   };
@@ -181,7 +184,7 @@ test('GET /ocr/api/glyph-atlas/random filters to kanji crops and rewrites image 
     const resp = await worker.fetch(new Request('https://example.com/ocr/api/glyph-atlas/random?style=formal'), {});
     assert.equal(resp.status, 200);
     assert.equal(resp.headers.get('cache-control'), 'no-store');
-    assert.match(seenUrl, /^https:\/\/glyphatlas\.org\/atlas\?limit=24&seed=\d+&style=formal$/);
+    assert.match(seenUrl, /^https:\/\/glyphatlas\.org\/atlas\?category=kanji&limit=36&seed=\d+&style=formal$/);
     const body = await resp.json();
     assert.equal(body.id, 'c1g0025');
     assert.equal(body.label, '行');

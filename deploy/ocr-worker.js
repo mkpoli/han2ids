@@ -9,6 +9,7 @@ const DAY = 86_400_000;
 const GLYPH_ATLAS_ORIGIN = 'https://glyphatlas.org';
 const GLYPH_ATLAS_MEDIA = /^\/atlas\/media\/([a-f0-9]{64})\.webp$/;
 const GLYPH_ATLAS_STYLES = new Set(['formal', 'cursive']);
+const SINGLE_HANZI = /^\p{Script=Han}$/u;
 const MAX_SEED = 2_147_483_647;
 
 const COLUMNS = [
@@ -124,42 +125,49 @@ async function handleGlyphAtlasRandom(request) {
   const url = new URL(request.url);
   const styleParam = url.searchParams.get('style') || '';
   const style = GLYPH_ATLAS_STYLES.has(styleParam) ? styleParam : '';
-  const seed = Math.floor(Math.random() * MAX_SEED);
-  const upstream = new URL('/atlas', GLYPH_ATLAS_ORIGIN);
-  upstream.searchParams.set('limit', '24');
-  upstream.searchParams.set('seed', String(seed));
-  if (style) upstream.searchParams.set('style', style);
 
-  let response;
-  try {
-    response = await fetch(upstream.href, {
-      headers: { Accept: 'application/json', 'User-Agent': 'han2ids-ocr/1.0' },
+  let candidates = [];
+  for (let attempt = 0; attempt < 3 && !candidates.length; attempt++) {
+    const seed = Math.floor(Math.random() * MAX_SEED);
+    const upstream = new URL('/atlas', GLYPH_ATLAS_ORIGIN);
+    upstream.searchParams.set('category', 'kanji');
+    upstream.searchParams.set('limit', '36');
+    upstream.searchParams.set('seed', String(seed));
+    if (style) upstream.searchParams.set('style', style);
+
+    let response;
+    try {
+      response = await fetch(upstream.href, {
+        headers: { Accept: 'application/json', 'User-Agent': 'han2ids-ocr/1.0' },
+      });
+    } catch {
+      return Response.json({ error: 'Glyph Atlas unavailable' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+    }
+    if (!response.ok) {
+      return Response.json({ error: `Glyph Atlas HTTP ${response.status}` }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+    }
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      return Response.json({ error: 'Invalid Glyph Atlas response' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+    }
+    candidates = (Array.isArray(data?.items) ? data.items : []).filter(item => {
+      if (!item || item.withheld) return false;
+      if (item.category !== 'kanji') return false;
+      if (item.script && item.script !== 'han') return false;
+      if (typeof item.label !== 'string' || !SINGLE_HANZI.test(item.label)) return false;
+      return typeof item.image === 'string' && GLYPH_ATLAS_MEDIA.test(item.image);
     });
-  } catch {
-    return Response.json({ error: 'Glyph Atlas unavailable' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
   }
-  if (!response.ok) {
-    return Response.json({ error: `Glyph Atlas HTTP ${response.status}` }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
-  }
-  let data;
-  try {
-    data = await response.json();
-  } catch {
-    return Response.json({ error: 'Invalid Glyph Atlas response' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
-  }
-  const candidates = (Array.isArray(data?.items) ? data.items : []).filter(item => {
-    if (!item || item.withheld) return false;
-    if (item.category !== 'kanji') return false;
-    return typeof item.image === 'string' && GLYPH_ATLAS_MEDIA.test(item.image);
-  });
   if (!candidates.length) {
-    return Response.json({ error: 'No kanji crop found' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+    return Response.json({ error: 'No Hanzi crop found' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
   }
   const pick = candidates[Math.floor(Math.random() * candidates.length)];
   const hash = pick.image.match(GLYPH_ATLAS_MEDIA)[1];
   return Response.json({
     id: pick.id,
-    label: typeof pick.label === 'string' ? pick.label : '',
+    label: pick.label,
     source: typeof pick.source === 'string' ? pick.source : '',
     year: typeof pick.year === 'number' ? pick.year : null,
     style: typeof pick.style === 'string' ? pick.style : '',

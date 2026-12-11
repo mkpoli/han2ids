@@ -18,6 +18,7 @@ export function createQueue(deps, els = selectElements(['queueCard', 'queueTotal
       index: at + 1,
       box,
       crop: padBox(box, source),
+      rotation: 0,
       readings: [],
       phase: 'queued',
       errorKey: null,
