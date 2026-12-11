@@ -1,0 +1,68 @@
+{
+  "version": "3.0.0",
+  "policy": "Cross-corpus radical-codepoint sensitivity policy. Extends v2.0.0 with positional CJK Radical Supplement and Extension-B radical-form synonym pairs mined from 97,679-character empirical alignment across CHISE-UCS, BabelStone, and yi-bai/ids lv1. Direct substitutions only; no transitive closure, UCV regional conflation, or root-leaf aliasing.",
+  "review_status": "editorial; derived from Unicode radical-stroke tables and 97,679-character cross-corpus disagreement mining (scripts/audit_cross_corpus.py)",
+  "sources": [
+    {
+      "title": "The Unicode Standard, Version 17.0, Section 18.1: Han; Radical-Stroke Indices",
+      "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-18/",
+      "limitation": "Describes radical families and stroke blocks; does not prescribe IDS matching rules."
+    },
+    {
+      "title": "Unicode Han Database, kRSUnicode",
+      "url": "https://www.unicode.org/reports/tr38/#kRSUnicode",
+      "limitation": "Radical-stroke classification does not establish visual interchangeability."
+    },
+    {
+      "title": "IDS Workshop: 10-Corpus IDS Database Survey",
+      "url": "https://ids.mkpo.li/ids-databases",
+      "limitation": "Documents empirical cross-corpus divergence across CHISE, BabelStone, yi-bai/ids, cjkvi-ids, hfhchan/ids, cjk-decomp, MakeMeAHanzi, and KanjiVG."
+    }
+  ],
+  "rules": [
+    {"components": ["釒", "金"], "contexts": [["H", 0]]},
+    {"components": ["訁", "言"], "contexts": [["H", 0]]},
+    {"components": ["糹", "糸"], "contexts": [["H", 0]]},
+    {"components": ["礻", "示"], "contexts": [["H", 0]]},
+    {"components": ["氵", "水"], "contexts": [["H", 0]]},
+    {"components": ["𤣩", "玉"], "contexts": [["H", 0]]},
+    {"components": ["𤣩", "王"], "contexts": [["H", 0]]},
+    {"components": ["牜", "牛"], "contexts": [["H", 0]]},
+    {"components": ["𩙿", "飠"], "contexts": [["H", 0]]},
+    {"components": ["飠", "食"], "contexts": [["H", 0]]},
+    {"components": ["亻", "人"], "contexts": [["H", 0]]},
+    {"components": ["扌", "手"], "contexts": [["H", 0]]},
+    {"components": ["忄", "心"], "contexts": [["H", 0]]},
+    {"components": ["犭", "犬"], "contexts": [["H", 0]]},
+    {"components": ["衤", "衣"], "contexts": [["H", 0]]},
+    {"components": ["阝", "阜"], "contexts": [["H", 0]]},
+    {"components": ["阝", "邑"], "contexts": [["H", 1]]},
+    {"components": ["刂", "刀"], "contexts": [["H", 1]]},
+    {"components": ["攵", "攴"], "contexts": [["H", 1]]},
+    {"components": ["艹", "艸"], "contexts": [["V", 0]]},
+    {"components": ["⺮", "竹"], "contexts": [["V", 0]]},
+    {"components": ["𠆢", "人"], "contexts": [["V", 0]]},
+    {"components": ["灬", "火"], "contexts": [["V", 1], ["V", 2]]},
+    {"components": ["⺗", "㣺"], "contexts": [["V", 1], ["V", 2]]},
+    {"components": ["𠘨", "几"], "contexts": [["⿵", 0]]},
+    {"components": ["辶", "辵"], "contexts": [["⿺", 0]]},
+    {"components": ["⻌", "辶"], "contexts": [["⿺", 0]]},
+    {"components": ["㇒", "丿"], "any_position": true},
+    {"components": ["㐅", "乂"], "any_position": true},
+    {"components": ["月", "⺝"], "any_position": true},
+    {"components": ["⺄", "㇈"], "any_position": true},
+    {"components": ["𥫗", "竹"], "contexts": [["V", 0]]},
+    {"components": ["⺮", "𥫗"], "contexts": [["V", 0]]},
+    {"components": ["⻖", "阝"], "contexts": [["H", 0]]},
+    {"components": ["⻏", "阝"], "contexts": [["H", 1]]},
+    {"components": ["⺼", "月"], "contexts": [["H", 0], ["V", 1], ["V", 2]]},
+    {"components": ["⺲", "罒"], "contexts": [["V", 0]]},
+    {"components": ["⺫", "罒"], "contexts": [["V", 0]]},
+    {"components": ["⺃", "乚"], "contexts": [["H", 1], ["V", 1]]},
+    {"components": ["⺜", "冃"], "contexts": [["V", 0]]},
+    {"components": ["⻠", "饣"], "contexts": [["H", 0]]},
+    {"components": ["⺇", "几"], "contexts": [["⿵", 0]]},
+    {"components": ["⺇", "𠘨"], "contexts": [["⿵", 0]]},
+    {"components": ["⺰", "纟"], "contexts": [["H", 0]]}
+  ]
+}
