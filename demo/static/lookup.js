@@ -3,13 +3,14 @@
 const RCC_ORIGIN = 'https://rare.glyphatlas.org';
 const RCC_LOCALES = new Set(['en', 'ja', 'zh-Hant', 'zh-Hans', 'ko', 'vi']);
 const MAX_CACHE = 600;
+const RETRY_AFTER_MS = 30_000;
 
 let worker = null;
 let sequence = 0;
 const pending = new Map();
 const settled = new Map();
 const inFlight = new Map();
-const failed = new Set();
+const failed = new Map();
 
 function start() {
   if (worker) return worker;
@@ -54,7 +55,7 @@ export function lookupReading(reading, { rcc = false } = {}) {
   const cached = getCachedLookup(reading, { rcc });
   if (cached) return Promise.resolve(cached);
   const key = keyOf(reading, rcc);
-  if (failed.has(key)) return Promise.resolve(null);
+  if (Date.now() - (failed.get(key) ?? -Infinity) < RETRY_AFTER_MS) return Promise.resolve(null);
   const running = inFlight.get(key);
   if (running) return running;
   const requestId = ++sequence;
@@ -66,7 +67,7 @@ export function lookupReading(reading, { rcc = false } = {}) {
     settled.set(key, result);
     return result;
   }).catch(() => {
-    failed.add(key);
+    failed.set(key, Date.now());
     return null;
   }).finally(() => inFlight.delete(key));
   inFlight.set(key, promise);

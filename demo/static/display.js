@@ -137,6 +137,7 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
     button.className = 'ui-button';
     button.dataset.size = 'xs';
     button.textContent = deps.t(copiedCharacter === character ? 'reading.copied' : 'reading.copyCharacter');
+    button.dataset.character = character;
     button.addEventListener('click', () => copyCharacter(character));
     entry.append(glyph, code, button);
     return entry;
@@ -164,13 +165,15 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
       els.characterRow.hidden = true;
       if (reading.valid) {
         lookupReading(reading, { rcc: true }).then(result => {
-          if (result && currentReading() === reading) renderResult();
+          if (result && currentReading() === reading) syncCharacters(reading);
         });
       }
       return;
     }
     if (found.characters.length) {
+      const focused = els.characterList.contains(document.activeElement) ? document.activeElement.dataset.character : undefined;
       els.characterList.replaceChildren(...found.characters.map(characterEntry));
+      if (focused) [...els.characterList.querySelectorAll('button')].find(button => button.dataset.character === focused)?.focus();
     } else {
       const none = document.createElement('span');
       none.className = 'character-none';
@@ -195,11 +198,13 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
     }
     clearTimeout(characterTimer);
     copiedCharacter = succeeded ? character : '';
-    renderResult();
+    const reading = currentReading();
+    if (reading) syncCharacters(reading);
     els.liveStatus.textContent = succeeded ? `${deps.t('reading.copied')}: ${character}` : deps.t('reading.copyFailed');
     characterTimer = setTimeout(() => {
       copiedCharacter = '';
-      renderResult();
+      const shown = currentReading();
+      if (shown) syncCharacters(shown);
     }, 1600);
   }
 
