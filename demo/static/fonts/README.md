@@ -32,3 +32,4 @@ Four small subsets provide the `IDS Operators`, `IDS Strokes`, and `IDS Parts` f
 - `Jigmo-ids-operators.woff2` (1.6 kB, U+2FFC–U+2FFF, CC0 1.0, SHA-256 `6d0b56a57d435cfc59c1dda56cbeb123ec081f0b586898bfe5b2c0d31399ef50`).
 - `NotoSansCJKjp-ids-strokes.woff2` (3.4 kB, U+2B1A, U+31C0–U+31E3, SIL OFL 1.1, SHA-256 `e3ea312d1d245659c453e4956ee56168b9da7733819e2f346307a20997749dfa`).
 - `Plangothic-ids-parts.woff2` (434 kB, U+2E80–U+2EFF, U+31E4–U+31EF, U+20000–U+3FFFF, SIL OFL 1.1, SHA-256 `d9b29a6c0e8ab9b2df2d502619ba5716a1bdf9996d61eabfa445425fefc515a1`).
+- `Plangothic-ids-project.woff2` (4.7 kB, U+3136B, U+33473 `𳑳`, SIL OFL 1.1).
