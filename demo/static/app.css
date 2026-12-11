@@ -731,6 +731,23 @@ body {
   margin-inline-end: auto;
 }
 
+.rotate-buttons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rotate-buttons .ui-button {
+  padding-inline: 8px;
+}
+
+.rotate-angle {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-2xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
 .cut-buttons {
   display: flex;
   gap: var(--ui-space-sm);
@@ -1359,7 +1376,24 @@ body {
     gap: var(--ui-space-md);
   }
 
-  .cut-buttons {
+  .rotate-buttons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rotate-buttons .ui-button {
+  padding-inline: 8px;
+}
+
+.rotate-angle {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-2xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.cut-buttons {
     inline-size: 100%;
     padding-block-end: 0;
   }

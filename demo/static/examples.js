@@ -36,6 +36,7 @@ export const EXAMPLES = [
   { genre: 'handwriting', file: 'hist-running-1798.png', fileLabel: '海-1798-running.png', labelKey: 'sample.histRunning1798', lang: 'zh-Hani' },
 
   // Multi-glyph sheets
+  { genre: 'sheets', file: 'sheet-historical.png', fileLabel: 'sheet-historical.png', labelKey: 'sample.histSheet' },
   { genre: 'sheets', file: 'sheet-grid.png', fileLabel: 'sheet-grid.png', labelKey: 'drop.sheet' },
   { genre: 'sheets', file: 'sheet-row.png', fileLabel: 'sheet-row.png', labelKey: 'drop.rowSheet' },
 ];
