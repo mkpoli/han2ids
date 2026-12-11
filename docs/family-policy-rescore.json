@@ -1,0 +1,322 @@
+[
+  {
+    "track": "clean",
+    "run": "clean-glyphstudio",
+    "images": 8730,
+    "base": 0.7161512027491409,
+    "new": 0.7162657502863689,
+    "changed_samples": 1,
+    "changed_chars": [
+      "𦚳"
+    ]
+  },
+  {
+    "track": "clean",
+    "run": "clean-han-pilot",
+    "images": 8730,
+    "base": 0.636197021764032,
+    "new": 0.63631156930126,
+    "changed_samples": 1,
+    "changed_chars": [
+      "𦚳"
+    ]
+  },
+  {
+    "track": "clean",
+    "run": "clean-han-v01",
+    "images": 8730,
+    "base": 0.9034364261168385,
+    "new": 0.9036655211912944,
+    "changed_samples": 2,
+    "changed_chars": [
+      "𦚳",
+      "𦝿"
+    ]
+  },
+  {
+    "track": "clean",
+    "run": "clean-han-v02",
+    "images": 8730,
+    "base": 0.8324169530355098,
+    "new": 0.8326460481099657,
+    "changed_samples": 2,
+    "changed_chars": [
+      "𦚳",
+      "𦝿"
+    ]
+  },
+  {
+    "track": "clean",
+    "run": "clean-han-v03",
+    "images": 8730,
+    "base": 0.8162657502863688,
+    "new": 0.8164948453608247,
+    "changed_samples": 2,
+    "changed_chars": [
+      "𦚳",
+      "𦝿"
+    ]
+  },
+  {
+    "track": "clean",
+    "run": "clean-han-v04",
+    "images": 8730,
+    "base": 0.8348224513172967,
+    "new": 0.8350515463917526,
+    "changed_samples": 2,
+    "changed_chars": [
+      "𦚳",
+      "𦝿"
+    ]
+  },
+  {
+    "track": "clean",
+    "run": "clean-han-v05",
+    "images": 8730,
+    "base": 0.8646048109965636,
+    "new": 0.8648339060710195,
+    "changed_samples": 2,
+    "changed_chars": [
+      "𦚳",
+      "𦝿"
+    ]
+  },
+  {
+    "track": "legacy",
+    "run": "legacy-glyphstudio",
+    "images": 8730,
+    "base": 0.6945017182130584,
+    "new": 0.6946162657502863,
+    "changed_samples": 1,
+    "changed_chars": [
+      "𦚳"
+    ]
+  },
+  {
+    "track": "legacy",
+    "run": "legacy-v01",
+    "images": 8730,
+    "base": 0.8623138602520046,
+    "new": 0.8625429553264605,
+    "changed_samples": 2,
+    "changed_chars": [
+      "𦚳",
+      "𦝿"
+    ]
+  },
+  {
+    "track": "legacy",
+    "run": "legacy-v04",
+    "images": 8730,
+    "base": 0.8509736540664375,
+    "new": 0.8512027491408934,
+    "changed_samples": 2,
+    "changed_chars": [
+      "𦚳",
+      "𦝿"
+    ]
+  },
+  {
+    "track": "reviewed",
+    "run": "reviewed-glyphstudio",
+    "images": 181,
+    "base": 0.5966850828729282,
+    "new": 0.5966850828729282,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "reviewed",
+    "run": "reviewed-han-pilot",
+    "images": 181,
+    "base": 0.5911602209944752,
+    "new": 0.5911602209944752,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "reviewed",
+    "run": "reviewed-han-v01",
+    "images": 181,
+    "base": 0.9226519337016574,
+    "new": 0.9226519337016574,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "reviewed",
+    "run": "reviewed-han-v02",
+    "images": 181,
+    "base": 0.8342541436464088,
+    "new": 0.8342541436464088,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "reviewed",
+    "run": "reviewed-han-v03",
+    "images": 181,
+    "base": 0.8232044198895028,
+    "new": 0.8232044198895028,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "reviewed",
+    "run": "reviewed-han-v04",
+    "images": 181,
+    "base": 0.8397790055248618,
+    "new": 0.8397790055248618,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "reviewed",
+    "run": "reviewed-han-v05",
+    "images": 181,
+    "base": 0.850828729281768,
+    "new": 0.850828729281768,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "styles",
+    "run": "styles-glyphstudio",
+    "images": 1346,
+    "base": 0.8313521545319466,
+    "new": 0.8313521545319466,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "styles",
+    "run": "styles-han-pilot",
+    "images": 1346,
+    "base": 0.8283803863298663,
+    "new": 0.8283803863298663,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "styles",
+    "run": "styles-han-v01",
+    "images": 1346,
+    "base": 0.8514115898959881,
+    "new": 0.8514115898959881,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "styles",
+    "run": "styles-han-v02",
+    "images": 1346,
+    "base": 0.8900445765230312,
+    "new": 0.8900445765230312,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "styles",
+    "run": "styles-han-v03",
+    "images": 1346,
+    "base": 0.8521545319465081,
+    "new": 0.8521545319465081,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "styles",
+    "run": "styles-han-v04",
+    "images": 1346,
+    "base": 0.8736998514115899,
+    "new": 0.8736998514115899,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "styles",
+    "run": "styles-han-v05",
+    "images": 1346,
+    "base": 0.9063893016344725,
+    "new": 0.9063893016344725,
+    "changed_samples": 0,
+    "changed_chars": []
+  },
+  {
+    "track": "candidates",
+    "run": "candidates-glyphstudio",
+    "images": 477,
+    "base": 0.6708595387840671,
+    "new": 0.6729559748427673,
+    "changed_samples": 1,
+    "changed_chars": [
+      "𦚳"
+    ]
+  },
+  {
+    "track": "candidates",
+    "run": "candidates-han-pilot",
+    "images": 477,
+    "base": 0.6415094339622641,
+    "new": 0.6436058700209644,
+    "changed_samples": 1,
+    "changed_chars": [
+      "𦚳"
+    ]
+  },
+  {
+    "track": "candidates",
+    "run": "candidates-han-v01",
+    "images": 477,
+    "base": 0.909853249475891,
+    "new": 0.9119496855345912,
+    "changed_samples": 1,
+    "changed_chars": [
+      "𦚳"
+    ]
+  },
+  {
+    "track": "candidates",
+    "run": "candidates-han-v02",
+    "images": 477,
+    "base": 0.8259958071278826,
+    "new": 0.8280922431865828,
+    "changed_samples": 1,
+    "changed_chars": [
+      "𦚳"
+    ]
+  },
+  {
+    "track": "candidates",
+    "run": "candidates-han-v03",
+    "images": 477,
+    "base": 0.8301886792452831,
+    "new": 0.8322851153039832,
+    "changed_samples": 1,
+    "changed_chars": [
+      "𦚳"
+    ]
+  },
+  {
+    "track": "candidates",
+    "run": "candidates-han-v04",
+    "images": 477,
+    "base": 0.8364779874213837,
+    "new": 0.8385744234800838,
+    "changed_samples": 1,
+    "changed_chars": [
+      "𦚳"
+    ]
+  },
+  {
+    "track": "candidates",
+    "run": "candidates-han-v05",
+    "images": 477,
+    "base": 0.8511530398322851,
+    "new": 0.8532494758909853,
+    "changed_samples": 1,
+    "changed_chars": [
+      "𦚳"
+    ]
+  }
+]

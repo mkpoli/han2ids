@@ -31,9 +31,26 @@ Mining single-leaf top-level mismatches uncovered by `v2` surfaced four large CJ
 
 After `v3`, every remaining single-leaf positional substitution falls below 95 characters and represents genuine regional or UCV glyph differences (`叱↔𠮟` 93, `戶↔户` 79, `黃↔黄` 66/45, `小↔𡭔` 64, `吕↔呂` 49, `日↔曰` 45, `兌↔兑` 41, `夂↔夊` 38, `內↔内` 38). Keeping these out of `v3` preserves sensitivity to actual glyph-form variation while lifting cross-corpus radical-codepoint agreement to **90.8–92.9%**.
 
+## Effect on Published Benchmark Scores
+
+Rescoring the 31 published runs in `benchmark/results/` under `v3` changes two labels, both the `⺼`↔`月` rule at `(H, 0)`: `𦚳` (`⿰⺼充`) and `𦝿` (`⿰⺼点`) in Jigmo. Image-macro component-family agreement moves by at most 0.02 pp on the 8,730-image tracks and 0.21 pp on the 477-image candidates track; the reviewed and styles tracks are unchanged. Reader rankings are identical under `v2` and `v3`.
+
+```sh
+python scripts/rescore_family_policies.py --json-out docs/family-policy-rescore.json
+```
+
+| Track | Images | Runs | Largest `v3` − `v2` | Changed samples per run | Characters |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| clean | 8,730 | 7 | +0.02 pp | 1–2 | `𦚳` `𦝿` |
+| legacy | 8,730 | 3 | +0.02 pp | 1–2 | `𦚳` `𦝿` |
+| reviewed | 181 | 7 | 0 | 0 | |
+| styles | 1,346 | 7 | 0 | 0 | |
+| candidates | 477 | 7 | +0.21 pp | 1 | `𦚳` |
+
 ## References
 
 - `benchmark/PROTOCOL.md` — evaluator grammar, family-policy rules, and selective expansion bounds.
 - `benchmark/component-families-v3.json` — 44-rule positional policy file.
 - `docs/cross-corpus-eval.json` — machine-readable audit output.
+- `docs/family-policy-rescore.json` — per-run `v2` and `v3` scores for the published bundles.
 - [IDS Workshop: 10-Corpus IDS Database Survey](https://ids.mkpo.li/ids-databases) — companion 10-corpus coverage and UPGMA clustering analysis.
