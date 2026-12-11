@@ -1222,6 +1222,61 @@ body {
   overflow-wrap: anywhere;
 }
 
+.character-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-sm);
+}
+
+.character-list,
+.character-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-sm);
+}
+
+.character-glyph {
+  font-family: var(--glyph-font);
+  font-size: var(--ui-text-2xl, 1.75rem);
+  line-height: 1.2;
+}
+
+.character-code,
+.character-record code {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-sm);
+}
+
+.character-code,
+.character-none {
+  color: var(--ui-color-ink-muted);
+}
+
+.character-none {
+  font-size: var(--ui-text-sm);
+}
+
+.character-record {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ui-space-2xs);
+  color: var(--ui-color-accent);
+  text-decoration: none;
+}
+
+.character-record:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.character-record:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 1px;
+  border-radius: var(--ui-radius-xs);
+}
+
 .meta-row {
   display: flex;
   flex-wrap: wrap;
@@ -1292,6 +1347,14 @@ body {
   color: var(--ui-color-ink-muted);
   font-family: var(--ui-font-mono);
   font-size: var(--ui-text-2xs);
+}
+
+.candidate-character {
+  flex: none;
+  color: var(--ui-color-ink-muted);
+  font-family: var(--glyph-font);
+  font-size: var(--ui-text-lg);
+  line-height: 1.4;
 }
 
 .candidate-ids {
