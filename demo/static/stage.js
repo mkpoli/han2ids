@@ -1,10 +1,11 @@
 import { selectElements } from './elements.js';
 import { analyseImage } from './detect.js';
 import { MIN_CUT, clamp, clampCrop, padBox } from './geometry.js';
+import { normalizeRotation } from './model-input.js';
 
 const CROP_ANNOUNCE_DELAY = 250;
 
-export function createStage(deps, els = selectElements(['cleanUp', 'imageEditor', 'dropEmpty', 'cutControls', 'imageSize', 'boxCount', 'boxLayer', 'glyphImage', 'imageWrap', 'cropBox', 'cropState', 'cropLive', 'quickCut', 'autoCut', 'fullImage'])) {
+export function createStage(deps, els = selectElements(['cleanUp', 'imageEditor', 'dropEmpty', 'cutControls', 'imageSize', 'boxCount', 'boxLayer', 'glyphImage', 'imageWrap', 'cropBox', 'cropState', 'cropLive', 'quickCut', 'autoCut', 'fullImage', 'rotateLeft', 'rotateRight', 'rotateAngle'])) {
   let drag = null;
   let cropAnnounceTimer = 0;
 
@@ -63,7 +64,8 @@ export function createStage(deps, els = selectElements(['cleanUp', 'imageEditor'
       box.style.blockSize = `${entry.crop.h * 100}%`;
       const number = document.createElement('span');
       number.className = 'glyph-box-number';
-      number.textContent = String(entry.index);
+      const angle = normalizeRotation(entry.rotation ?? 0);
+      number.textContent = angle ? `${entry.index}·${angle}°` : String(entry.index);
       box.append(number);
       return box;
     }));
@@ -82,7 +84,29 @@ export function createStage(deps, els = selectElements(['cleanUp', 'imageEditor'
     els.imageWrap.style.setProperty('--cut-y', `${y * 100}%`);
     els.imageWrap.style.setProperty('--cut-w', `${w * 100}%`);
     els.imageWrap.style.setProperty('--cut-h', `${h * 100}%`);
+    renderRotation();
     updateCropDescription();
+  }
+
+  function renderRotation() {
+    const item = deps.selectedItem();
+    const angle = normalizeRotation(item?.rotation ?? 0);
+    if (els.rotateAngle) {
+      els.rotateAngle.hidden = angle === 0;
+      els.rotateAngle.textContent = `${angle}°`;
+    }
+  }
+
+  function setRotation(degrees) {
+    const item = deps.selectedItem();
+    if (!item) return;
+    const next = normalizeRotation(degrees);
+    if (next === normalizeRotation(item.rotation ?? 0)) return;
+    item.rotation = next;
+    renderRotation();
+    renderBoxes();
+    deps.onCropChanged(item);
+    deps.scheduleRead(0);
   }
 
   function updateCropDescription() {
@@ -244,6 +268,24 @@ export function createStage(deps, els = selectElements(['cleanUp', 'imageEditor'
   els.fullImage.addEventListener('click', () => {
     if (!deps.selectedItem()) return;
     setCrop({ x: 0, y: 0, w: 1, h: 1 }, 0);
+  });
+
+  els.rotateLeft?.addEventListener('click', event => {
+    const item = deps.selectedItem();
+    if (!item) return;
+    const step = event.shiftKey ? -15 : -90;
+    setRotation((item.rotation ?? 0) + step);
+  });
+
+  els.rotateRight?.addEventListener('click', event => {
+    const item = deps.selectedItem();
+    if (!item) return;
+    const step = event.shiftKey ? 15 : 90;
+    setRotation((item.rotation ?? 0) + step);
+  });
+
+  els.rotateAngle?.addEventListener('click', () => {
+    setRotation(0);
   });
 
   async function quickCut() {

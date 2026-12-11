@@ -22,6 +22,7 @@
 | `unseen-exth.png` | 𱠀 (CJK Ext-H, U+31800), 240 × 240 | Jigmo3 (CC0 1.0), unseen in training vocabulary. |
 | `hist-ming-1901.png` | 行 (1901 print crop), 51 × 52 | Glyph Atlas `c1g0025`, *東参名勝案内* (1901), PDM-1.0. |
 | `hist-running-1798.png` | 海 (1798 running hand), 100 × 98 | Glyph Atlas `3vg009y`, *蝦夷草紙* (1798), PDM-1.0. |
+| `sheet-historical.png` | Historical multi-glyph contact sheet, 768 × 512 | Benchmark contact sheet (`build/bench-v2/evidence-crops-1000/contact-sheet.png`). |
 
 The sheets carry the four structures the cut has to survive: a left-right pair whose halves are
 separate shapes (明), stacked tiers (曼), repeated separate strokes (川) and a short wide glyph
