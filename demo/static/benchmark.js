@@ -90,7 +90,7 @@ fetch(new URL('./benchmark.json', import.meta.url))
   .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
   .then(loaded => {
     data = loaded;
-    render();
+    renderTracks();
   })
   .catch(() => {
     els.tracks.textContent = t('bench.failed');
@@ -116,7 +116,7 @@ function renderMeasures() {
     const input = element('input', { type: 'radio', name: 'measure', value: key, checked: key === measure });
     input.addEventListener('change', () => {
       measure = key;
-      render();
+      renderTracks();
     });
     return element('label', { className: 'ui-segment' }, [
       input,
@@ -205,6 +205,10 @@ function panel(track) {
 function render() {
   renderBoard();
   renderMeasures();
+  renderTracks();
+}
+
+function renderTracks() {
   if (!data) return;
   els.tip.hidden = true;
   els.tracks.replaceChildren(...data.tracks.map(panel));
