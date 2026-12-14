@@ -20,18 +20,36 @@ SIZE = 224
 
 
 def _gray(image: Image.Image) -> Image.Image:
-    if image.mode in ("LA", "RGBA", "PA"):
-        ground = Image.new("RGBA", image.size, (255, 255, 255, 255))
-        ground.alpha_composite(image.convert("RGBA"))
-        image = ground.convert("L")
+    if not image.width or not image.height:
+        return Image.new("L", image.size)
+    bands = image.getbands()
+    if "A" in bands or "a" in bands or image.info.get("transparency") is not None:
+        # Pillow converts premultiplied grayscale through straight alpha first.
+        if image.mode == "La":
+            image = image.convert("LA")
+        rgba = image.convert("RGBA")
+        alpha = rgba.getchannel("A")
+        image = rgba.convert("L")
+        if alpha.getextrema()[0] <= 127:
+            # Only invert uniformly light artwork. A white card with dark ink
+            # inside a transparent margin already has the correct polarity.
+            visible = np.asarray(alpha) > 127
+            if visible.any() and np.asarray(image)[visible].min() > 127:
+                image = ImageOps.invert(image)
+        image = Image.composite(image, Image.new("L", image.size, 255), alpha)
     else:
         image = image.convert("L")
     array = np.asarray(image)
-    # Judge paper vs ink polarity from the border pixels rather than whole-image mean,
-    # so ultra-heavy Black/UltraBold glyphs (>50% dark ink) are not wrongly inverted.
-    border = np.concatenate([array[0, :], array[-1, :], array[:, 0], array[:, -1]])
-    if float(np.median(border)) < 127.0:
-        image = ImageOps.invert(image)
+    # Even a narrow white margin identifies the paper around heavy ink.
+    border = np.concatenate([array[0], array[-1], array[:, 0], array[:, -1]])
+    if np.median(border) < 127:
+        # A one- or two-pixel dark frame may be the outline of a tight crop.
+        height, width = array.shape
+        inset = min(2, (min(height, width) - 1) // 2)
+        inner = array[inset:height - inset, inset:width - inset]
+        ring = np.concatenate([inner[0], inner[-1], inner[:, 0], inner[:, -1]])
+        if array.mean() < 127 or np.median(ring) < 127:
+            image = ImageOps.invert(image)
     return image
 
 
