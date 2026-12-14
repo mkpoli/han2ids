@@ -43,12 +43,17 @@ async function loadBoard() {
 
 function renderBoard() {
   if (!boards) return;
-  const leaderboard = boards[trackSelector.querySelector(':checked').value];
+  const selected = trackSelector.querySelector(':checked').value;
+  const leaderboard = boards[selected];
+  const labelledBy = `board-heading label-${selected}`;
+  board.setAttribute('aria-labelledby', labelledBy);
   const { images, characters } = leaderboard;
   const locale = document.documentElement.lang;
-  document.querySelector('#board-count').textContent = t('bench.count', {
+  const count = document.querySelector('#board-count');
+  const summary = t('bench.count', {
     images: images.toLocaleString(locale), characters: characters.toLocaleString(locale),
   });
+  if (count.textContent !== summary) count.textContent = summary;
   const headings = ['rank', 'model'].map(key =>
     element('th', { scope: 'col', textContent: t(`bench.${key}`) }));
   for (const key of metrics) {
@@ -85,7 +90,7 @@ function renderBoard() {
       ...cells,
     ]);
   });
-  board.replaceChildren(element('table', { 'aria-labelledby': 'board-heading' }, [
+  board.replaceChildren(element('table', { 'aria-labelledby': labelledBy }, [
     element('thead', {}, [element('tr', {}, headings)]),
     element('tbody', {}, rows),
   ]));

@@ -20,6 +20,7 @@ SCORER_HASHES = {
 TRACKS = {
     "clean": {
         "dataset": "candidates",
+        "archive": "clean",
         "inputs": "e93587b92dd0af5870e06f7dbec4921ba11e37ce2ab0226ff462c43974455d87",
         "references": "87b2ae221fe6a1c0e607ea2a757cc383e94d7d6962e0b7ac4df23f7c63135aa6",
         "registry": "entries/models.json",
@@ -27,10 +28,11 @@ TRACKS = {
     },
     "styles": {
         "dataset": "styles",
+        "archive": "styles",
         "inputs": "92320e61b3df88bbaa8d7641db8f59753b17870b451410af04758035ce269dd7",
         "references": "7c6f6d7e1d9d243de167bc62e88f17c86b92f890aa24b458b6a3dee406a7659d",
         "registry": "entries/styles/models.json",
-        "title": "Matched styles",
+        "title": "Other styles",
     },
 }
 METRICS = {
@@ -55,7 +57,7 @@ def prepare(destination: Path, track="clean"):
         raise FileExistsError(f"Choose a new directory: {destination}")
     inputs = manifest(track, "inputs")
     expected = {row["image"]: row["image_sha256"] for row in parse_jsonl(inputs, "inputs")}
-    archive = RESULTS / track / "dataset" / "images.tar.gz"
+    archive = RESULTS / TRACKS[track]["archive"] / "dataset" / "images.tar.gz"
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as staging:
         dataset = Path(staging) / "dataset"
