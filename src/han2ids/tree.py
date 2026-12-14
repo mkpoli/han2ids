@@ -12,11 +12,20 @@ VERTICAL = {"⿱", "⿳"}
 HORIZONTAL = {"⿰", "⿲"}
 
 
+def operator_arity(token: str) -> int | None:
+    """Return operand count for a bare or parameterized IDC operator (e.g. '⿻' or '⿻[1:]')."""
+    if token in ARITY:
+        return ARITY[token]
+    if len(token) > 3 and token[0] in ARITY and token[1] == "[" and token.endswith("]"):
+        return ARITY[token[0]]
+    return None
+
+
 def parse(text: list[str], at: int = 0):
     char = text[at]
-    if char not in ARITY:
+    count = operator_arity(char)
+    if count is None:
         return char, at + 1
-    count = ARITY[char]
     children, at = [], at + 1
     for _ in range(count):
         child, at = parse(text, at)
