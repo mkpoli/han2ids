@@ -6,19 +6,21 @@ import { createDisplay } from '../static/display.js';
 const ELEMENT_NAMES = ['modelLoad', 'modelProgress', 'modelProgressText', 'resultEmpty', 'resultBody',
   'resultError', 'readingStatus', 'candidates', 'idsText', 'modelView', 'unifiedRow', 'unifiedText', 'copyUnified', 'resultCard', 'errorTitle', 'errorDetail',
   'openWorkshop', 'scoreChip', 'validityChip', 'copyIds', 'sourceChip', 'candidateList',
-  'readingStatusText', 'liveStatus'];
+  'characterRow', 'inputTile', 'composedTile', 'similarityChip', 'readingStatusText', 'liveStatus'];
 
 class Element {
   constructor(tagName = '') {
     this.tagName = tagName;
     this.listeners = {};
     this.dataset = {};
+    this.classList = new Set();
     this.style = { setProperty() {} };
     this.children = [];
     this.textContent = '';
     this.hidden = false;
   }
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  removeEventListener(type, fn) { this.listeners[type] = this.listeners[type].filter(listener => listener !== fn); }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
   setAttribute() {}
@@ -42,6 +44,7 @@ function setup({ clipboard } = {}) {
       if (tagName === 'textarea') fallbackElements++;
       return new Element(tagName);
     },
+    createElementNS: (_, tagName) => new Element(tagName),
     createDocumentFragment: () => new Element('#fragment'),
     createTextNode: text => ({ textContent: text }),
   };
@@ -59,24 +62,26 @@ function setup({ clipboard } = {}) {
 
   const timers = new Map();
   let nextTimer = 0;
-  const previous = {
-    document: Object.getOwnPropertyDescriptor(globalThis, 'document'),
-    navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator'),
-    setTimeout: globalThis.setTimeout,
-    clearTimeout: globalThis.clearTimeout,
+  const globals = {
+    document,
+    navigator: { clipboard },
+    setTimeout(fn) { timers.set(++nextTimer, fn); return nextTimer; },
+    clearTimeout(id) { timers.delete(id); },
+    ResizeObserver: class { observe() {} disconnect() {} },
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {},
   };
-  Object.defineProperty(globalThis, 'document', { value: document, configurable: true, writable: true });
-  Object.defineProperty(globalThis, 'navigator', { value: { clipboard }, configurable: true, writable: true });
-  globalThis.setTimeout = fn => { timers.set(++nextTimer, fn); return nextTimer; };
-  globalThis.clearTimeout = id => { timers.delete(id); };
+  const previous = new Map();
+  for (const [key, value] of Object.entries(globals)) {
+    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
+    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+  }
 
   const restore = () => {
-    if (previous.document) Object.defineProperty(globalThis, 'document', previous.document);
-    else delete globalThis.document;
-    if (previous.navigator) Object.defineProperty(globalThis, 'navigator', previous.navigator);
-    else delete globalThis.navigator;
-    globalThis.setTimeout = previous.setTimeout;
-    globalThis.clearTimeout = previous.clearTimeout;
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
   };
 
   createDisplay(deps, elements);

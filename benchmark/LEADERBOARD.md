@@ -108,3 +108,19 @@ python3 -m benchmark.infer --system idscribe --dataset challenge-styles --output
 | compactStruct_best.pt | `4b79065909b713b6cff0045fac83e38eab66ca99465fb8acc523bc62129c7904` |
 
 For v0.7 and v0.13 on styles, use `--dataset challenge-styles`, fresh output directories and `score --track styles`. The published files retain IDs, status, ranks and texts. The scorer reports the SHA-256 of the submitted bytes, so extra inference metadata changes the digest.
+
+## Unranked pipeline diagnostics
+
+### CHISE hybrid with OvisOCR3
+
+On the clean track, [Morioka's CHISE hybrid pipeline](https://gitlab.nijl.ac.jp/CHISE/ids-recognizer/-/tree/482d7a3e59b4404211be74a4671ca2080aa3351b) (2026-08-14) ran with [ATH-MaaS OvisOCR3](https://huggingface.co/ATH-MaaS/OvisOCR3/tree/17f255e2c8ae6d18d5d5edb0a474bd4ed39aef90) on CUDA. The [outputs](results/chise-ovisocr3/predictions.jsonl) contain 443 single characters and 34 failed predictions with no candidates. No output contained an IDS operator, so this pairing is outside the generation ranking.
+
+| Images | Exact | Top 5 | Component F1 | Tree similarity |
+| ---: | ---: | ---: | ---: | ---: |
+| 477 | 0.00% | 0.00% | 1.87% | 1.40% |
+
+The [CHISE adapter](PROTOCOL.md) used the hybrid prompts and fallback logic with local vLLM 0.22.1 in place of the HTTP transport. The image preceded the text in the chat template, with thinking disabled, temperature 0, seed 0, a 32,768-token context and up to 1,024 generated tokens per call. The upstream MLX Qwen3.6-27B configuration remains untested.
+
+```sh
+python3 -m benchmark.leaderboard score benchmark/results/chise-ovisocr3/predictions.jsonl
+```
