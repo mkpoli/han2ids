@@ -311,6 +311,138 @@ def test_parser_and_output_directory_safety(tmp_path):
                     "--output", "x", "--decode", "beam5-batched"])
     with pytest.raises(SystemExit):
         infer.main(["--dataset", str(root), "--system", "idscribe", "--output", "x"])
+    with pytest.raises(SystemExit):
+        infer.main(["--dataset", str(root), "--system", "chise-ids-recognizer", "--output", "x"])
+    with pytest.raises(SystemExit):
+        infer.main(["--dataset", str(root), "--system", "chise-ids-recognizer", "--app", str(tmp_path),
+                    "--vlm-backend", "openai", "--output", "x"])
+    with pytest.raises(SystemExit):
+        infer.main(["--dataset", str(root), "--system", "han2ids", "--checkpoint", "model.pt",
+                    "--vlm-model", "foo", "--output", "x"])
     args = args_for(tmp_path, root, output=root / "results")
     with pytest.raises(ValueError, match="outside"):
         infer.run(args, FakeAdapter)
+
+
+def test_chise_ids_recognizer_hybrid_openai_adapter(tmp_path, monkeypatch):
+    app = tmp_path / "chise_hybrid"
+    app.mkdir()
+    (app / "vlm_ocr.py").write_text(
+        "import mlx.core as mx\n"
+        "def run_VLM(images, prompt, model, processor, config):\n"
+        "    raise AssertionError('should be monkeypatched for openai backend')\n",
+        encoding="utf-8",
+    )
+    (app / "stage1.py").write_text(
+        "import vlm_ocr\n"
+        "def run_OCR_for_glyph_image(image_file, prompt, tsv_out, out, model, processor, config):\n"
+        "    return vlm_ocr.run_VLM([image_file], prompt, model, processor, config)\n",
+        encoding="utf-8",
+    )
+    (app / "stage2.py").write_text(
+        "prompt = 'stage2'\n",
+        encoding="utf-8",
+    )
+    (app / "ids-recognizer.py").write_text(
+        "import argparse\n"
+        "import subprocess\n"
+        "import mlx.core as mx\n"
+        "from mlx_vlm import load\n"
+        "from mlx_vlm.utils import load_config\n"
+        "import vlm_ocr\n"
+        "import stage1\n"
+        "import stage2\n"
+        "parser = argparse.ArgumentParser()\n"
+        "parser.add_argument('--model', default='froggeric/Qwen3.6-27B-Uncensored-Heretic-v2-MLX-8bit')\n"
+        "args = parser.parse_args()\n"
+        "model, processor = load(args.model)\n"
+        "config = load_config(args.model)\n"
+        "prompt = '<image> decompose'\n"
+        "def manage_OCR_for_glyph_image(image_file, prompt, tsv_out, out):\n"
+        "    assert image_file == image_file_name\n"
+        "    return stage1.run_OCR_for_glyph_image(image_file_name, prompt, tsv_out, out, model, processor, config)\n"
+        "proc = subprocess.run('false', shell=True, check=True)\n",
+        encoding="utf-8",
+    )
+
+    calls = []
+
+    def fake_openai(images, prompt, *, base_url, model, api_key, timeout):
+        calls.append((len(images), prompt, base_url, model, api_key, timeout))
+        return "⿰木目" if len(calls) == 1 else ""
+
+    monkeypatch.setattr(infer, "_openai_vlm_call", fake_openai)
+    monkeypatch.setenv("TEST_VLM_KEY", "secret-token")
+
+    root, row = make_dataset(tmp_path)
+    manifest(root, [row, {**row, "sample_id": "opaque-2"}])
+    args = args_for(
+        tmp_path, root,
+        system="chise-ids-recognizer", checkpoint=None, app=app,
+        vlm_backend="auto", vlm_base_url="http://127.0.0.1:8000/v1",
+        vlm_model="qwen-vl", vlm_api_key_env="TEST_VLM_KEY", vlm_timeout=30.0,
+    )
+    meta = infer.run(args)
+    assert meta["initialization_error"] is None
+    assert meta["settings"]["decode"] == "chise-vlm-pipeline"
+    assert meta["settings"]["vlm_model"] == "qwen-vl"
+    assert meta["initial_execution"]["layout"] == "hybrid"
+    assert meta["initial_execution"]["backend"] == "openai"
+    assert "secret-token" not in (args.output / "run.json").read_text(encoding="utf-8")
+    assert len(meta["files_sha256"]) == 4
+
+    r1, r2 = records(args.output)
+    assert r1["status"] == "ok" and r1["candidates"] == [{"text": "⿰木目", "rank": 1}]
+    assert r2["status"] == "error" and "no candidates" in r2["error"]
+    assert len(calls) == 2 and calls[0][3] == "qwen-vl" and calls[0][4] == "secret-token"
+
+
+def test_chise_ids_recognizer_main_mlx_adapter(tmp_path, monkeypatch):
+    app = tmp_path / "chise_main"
+    app.mkdir()
+    (app / "ids-recognizer.py").write_text(
+        "import argparse\n"
+        "import mlx.core as mx\n"
+        "from mlx_vlm import load, generate\n"
+        "from mlx_vlm.utils import load_config\n"
+        "parser = argparse.ArgumentParser()\n"
+        "parser.add_argument('--model', default='mlx-community/Qwen3.5-27B-heretic-8bit')\n"
+        "args = parser.parse_args()\n"
+        "model, processor = load(args.model)\n"
+        "config = load_config(args.model)\n"
+        "prompt = '<image> decompose'\n"
+        "def run_VLM(images, prompt):\n"
+        "    return f'{model}:{len(images)}'\n"
+        "def manage_OCR_for_glyph_image(image_file, prompt, tsv_out, out):\n"
+        "    return '⿱宀子' if run_VLM([image_file], prompt) == 'loaded-model:1' else None\n",
+        encoding="utf-8",
+    )
+
+    loaded = []
+    mlx_pkg = types.ModuleType("mlx")
+    mlx_core = types.ModuleType("mlx.core")
+    mlx_pkg.core = mlx_core
+    mlx_vlm = types.ModuleType("mlx_vlm")
+    mlx_vlm.load = lambda path: (loaded.append(path) or "loaded-model", "loaded-proc")
+    mlx_vlm.generate = lambda *a, **kw: None
+    mlx_vlm_utils = types.ModuleType("mlx_vlm.utils")
+    mlx_vlm_utils.load_config = lambda path: {"model_path": path}
+    monkeypatch.setitem(sys.modules, "mlx", mlx_pkg)
+    monkeypatch.setitem(sys.modules, "mlx.core", mlx_core)
+    monkeypatch.setitem(sys.modules, "mlx_vlm", mlx_vlm)
+    monkeypatch.setitem(sys.modules, "mlx_vlm.utils", mlx_vlm_utils)
+
+    root, row = make_dataset(tmp_path)
+    manifest(root, [row])
+    args = args_for(
+        tmp_path, root,
+        system="chise-ids-recognizer", checkpoint=None, app=app,
+        vlm_backend="mlx", vlm_base_url=None, vlm_model=None,
+        vlm_api_key_env=None, vlm_timeout=120.0,
+    )
+    meta = infer.run(args)
+    assert loaded == ["mlx-community/Qwen3.5-27B-heretic-8bit"]
+    assert meta["initial_execution"]["layout"] == "main"
+    assert meta["initial_execution"]["backend"] == "mlx"
+    assert len(meta["files_sha256"]) == 1
+    assert records(args.output)[0]["candidates"] == [{"text": "⿱宀子", "rank": 1}]
