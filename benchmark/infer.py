@@ -34,6 +34,7 @@ import sys
 import tempfile
 import types
 import urllib.request
+import warnings
 from pathlib import Path
 
 SHA256 = re.compile(r"[0-9a-fA-F]{64}\Z")
@@ -99,7 +100,7 @@ def error_text(exc: Exception) -> str:
 
 def versions() -> dict:
     result = {"python": platform.python_version(), "platform": platform.platform()}
-    for dist in ("torch", "numpy", "Pillow", "timm", "onnxruntime"):
+    for dist in ("torch", "numpy", "Pillow", "timm", "onnxruntime", "transformers", "torchvision", "tokenizers", "scipy", "safetensors"):
         try:
             result[dist] = importlib.metadata.version(dist)
         except importlib.metadata.PackageNotFoundError:
@@ -192,6 +193,69 @@ class HanAdapter:
 
     def execution(self):
         return {"device": str(self.reader.device), "warnings": []}
+
+
+OMNI_FILES = (
+    "openglyph_omni/__init__.py", "openglyph_omni/pipeline.py", "openglyph_omni/preprocess.py",
+    "openglyph_omni/protocol.py", "openglyph_omni/modules.py", "openglyph_omni/viterbi.py",
+    "base/model.safetensors", "base/config.json", "base/processor_config.json", "base/tokenizer.json",
+    "base/tokenizer_config.json", "base/chat_template.jinja", "openglyph-ocr-0.safetensors",
+    "speller_long20k.safetensors", "page_joint.safetensors", "box_head_v2.safetensors",
+    "detector_head_v3.safetensors", "opener_head.safetensors", "reading_modes.json", "tokens.json",
+    "ids-tables.json", "canon.json", "token-counts.json",
+)
+
+
+class OpenGlyphOmniAdapter:
+    """Run the trusted release's single-glyph speller on each input crop."""
+
+    def __init__(self, args):
+        import torch
+
+        app = args.app.resolve()
+        sys.path.insert(0, str(app))
+        try:
+            import openglyph_omni
+        finally:
+            sys.path.pop(0)
+        if Path(openglyph_omni.__file__).resolve() != (app / "openglyph_omni/__init__.py").resolve():
+            raise ValueError("loaded OpenGlyph code differs from --app")
+        torch.set_num_threads(args.threads)
+        device = args.device
+        if device == "cuda" or (device == "auto" and torch.cuda.is_available()):
+            device = f"cuda:{args.gpu_index}"
+        self.canonicalize = openglyph_omni.auto_canonical_image
+        with warnings.catch_warnings(record=True) as emitted:
+            warnings.simplefilter("always")
+            self.reader = openglyph_omni.load(folder=app, device=device, dtype="float32")
+        self.warnings = list(dict.fromkeys(str(item.message) for item in emitted))
+        self.backend = getattr(self.reader.processor.image_processor, "backend", None)
+
+    def predict(self, images):
+        from PIL import Image, ImageOps
+
+        results = []
+        for image in images:
+            rgba = image.convert("RGBA")
+            paper = Image.new("RGB", rgba.size, "white")
+            paper.paste(rgba, mask=rgba.getchannel("A"))
+            _, gray, _ = self.canonicalize(paper)
+            box = ImageOps.invert(gray).getbbox()
+            if box is None:
+                results.append([])
+                continue
+            output = self.reader.decode_roi(gray, box, beam_size=1)
+            raw = output["raw"]
+            text = ""
+            if output["ok"] and raw.startswith("<ids>") and raw.endswith("</ids>"):
+                text = raw[5:-6]
+            results.append([{"text": text}] if text.strip() else [])
+        return results
+
+    def execution(self):
+        return {"device": str(self.reader.device), "dtype": "float32", "beam_size": 1,
+                "crop": "nonwhite bounding box after auto_canonical_image",
+                "processor_backend": self.backend, "warnings": self.warnings}
 
 
 class GlyphAdapter:
@@ -480,6 +544,12 @@ def adapter_files(args) -> list[Path]:
         source = ROOT / "src" / "han2ids"
         return [args.checkpoint] + [source / name for name in
                                     ("infer.py", "model.py", "grammar.py", "tokenizer.py")]
+    if args.system == "openglyph-omni":
+        app = args.app.resolve()
+        for name in OMNI_FILES:
+            if not (app / name).is_file():
+                raise ValueError(f"missing OpenGlyph-Omni file: {name}")
+        return [app / name for name in OMNI_FILES]
     if args.system == "idscribe":
         app = args.app.resolve()
         paths = [
@@ -548,6 +618,7 @@ def run(args, adapter_factory=None):
                      "limit": args.limit,
                      "decode": (args.decode if args.system == "han2ids"
                                 else "shipped-grammar-beam8-top5" if args.system == "idscribe"
+                                else "long20k-greedy-raw-ids" if args.system == "openglyph-omni"
                                 else "chise-vlm-pipeline" if args.system == "chise-ids-recognizer"
                                 else "shipped-ensemble-beam"),
                      "vlm_backend": getattr(args, "vlm_backend", None) if args.system == "chise-ids-recognizer" else None,
@@ -576,6 +647,7 @@ def run(args, adapter_factory=None):
         adapters = {
             "han2ids": HanAdapter,
             "glyphstudio": GlyphAdapter,
+            "openglyph-omni": OpenGlyphOmniAdapter,
             "idscribe": IdscribeAdapter,
             "chise-ids-recognizer": ChiseIdsRecognizerAdapter,
         }
@@ -670,9 +742,9 @@ def cuda_fraction(value):
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dataset", type=Path, required=True)
-    p.add_argument("--system", choices=("han2ids", "glyphstudio", "idscribe", "chise-ids-recognizer"), required=True)
+    p.add_argument("--system", choices=("han2ids", "glyphstudio", "idscribe", "chise-ids-recognizer", "openglyph-omni"), required=True)
     p.add_argument("--checkpoint", type=Path, help="trusted han2ids checkpoint")
-    p.add_argument("--app", type=Path, help="extracted GlyphStudio, IDScribe, or CHISE ids-recognizer source root")
+    p.add_argument("--app", type=Path, help="trusted GlyphStudio, IDScribe, CHISE ids-recognizer or OpenGlyph-Omni release root")
     p.add_argument("--vlm-backend", choices=("auto", "mlx", "openai"), default="auto",
                    help="VLM backend for chise-ids-recognizer (default: auto)")
     p.add_argument("--vlm-base-url", type=str, default=None,
