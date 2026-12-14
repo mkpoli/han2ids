@@ -488,3 +488,77 @@ def test_pooled_cli_records_normalization_and_source_hashes(tmp_path):
     assert record["settings"]["tta"]
     files = {Path(path).name for path in record["files_sha256"]}
     assert {"tree.py", "dialects.py", "forms.py", "unified-forms.tsv"} <= files
+
+
+def test_omni_reads_raw_ids_and_records_release(tmp_path, monkeypatch):
+    root, row = make_dataset(tmp_path)
+    image = Image.new("L", (8, 8), "white")
+    image.paste(0, (2, 1, 7, 6))
+    image.save(root / row["image"])
+    row["image_sha256"] = infer.file_hash(root / row["image"])
+    manifest(root, [row])
+    output = tmp_path / "run"
+    app = tmp_path / "omni"
+    files = infer.OMNI_FILES
+    with pytest.raises(ValueError, match="missing OpenGlyph"):
+        infer.adapter_files(types.SimpleNamespace(app=app, system="openglyph-omni"))
+    for name in files:
+        path = app / name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_bytes(b"fixture")
+
+    def decode(gray, box, beam_size):
+        assert gray.mode == "L" and box == (2, 1, 7, 6) and beam_size == 1
+        return {"ok": True, "raw": "<ids>⿰日月</ids>", "canon": "明"}
+
+    def load(folder, device, dtype):
+        assert (folder, device, dtype) == (app, "cpu", "float32")
+        import warnings
+        warnings.warn("backend warning")
+        processor = types.SimpleNamespace(image_processor=types.SimpleNamespace(backend="pil"))
+        return types.SimpleNamespace(decode_roi=decode, device=device, processor=processor)
+
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(set_num_threads=lambda n: None))
+    monkeypatch.setitem(sys.modules, "openglyph_omni", types.SimpleNamespace(
+        __file__=app / files[0], load=load, auto_canonical_image=lambda rgb: (None, rgb.convert("L"), {}),
+    ))
+    infer.main(["--system", "openglyph-omni", "--device", "cpu", "--app", str(app),
+                "--dataset", str(root), "--output", str(output)])
+    pred = json.loads((output / "predictions.jsonl").read_text())
+    assert pred["candidates"] == [{"rank": 1, "text": "⿰日月"}]
+    run = json.loads((output / "run.json").read_text())
+    assert set(run["files_sha256"]) == {str(app / name) for name in files}
+    assert run["settings"]["decode"] == "long20k-greedy-raw-ids"
+    assert run["final_execution"]["processor_backend"] == "pil"
+    assert run["final_execution"]["warnings"] == ["backend warning"]
+
+
+def test_omni_rejects_empty_and_incomplete_reads():
+    adapter = infer.OpenGlyphOmniAdapter.__new__(infer.OpenGlyphOmniAdapter)
+    adapter.canonicalize = lambda rgb: (None, rgb.convert("L"), {})
+    outputs = iter([{"ok": False, "raw": "<ids>⿰日月</ids>"}, {"ok": True, "raw": "明"},
+                    {"ok": True, "raw": "<ids></ids>"}, {"ok": True, "raw": "<ids>⿰日"}])
+    adapter.reader = types.SimpleNamespace(decode_roi=lambda *args, **kwargs: next(outputs))
+    images = [Image.new("L", (8, 8), "white")] + [Image.new("L", (8, 8), "black")] * 4
+    assert adapter.predict(images) == [[], [], [], [], []]
+
+
+def test_omni_composites_alpha_before_canonical_crop():
+    adapter = infer.OpenGlyphOmniAdapter.__new__(infer.OpenGlyphOmniAdapter)
+    boxes = []
+
+    def canonicalize(rgb):
+        assert rgb.mode == "RGB" and rgb.getpixel((0, 0))[0] >= 254
+        return None, rgb.convert("L").point(lambda v: 255 if v >= 254 else v), {}
+
+    def decode(gray, box, beam_size):
+        boxes.append(box)
+        return {"ok": True, "raw": "<ids>⿰日月</ids>"}
+
+    adapter.canonicalize = canonicalize
+    adapter.reader = types.SimpleNamespace(decode_roi=decode)
+    images = [Image.new("RGBA", (8, 8), (0, 0, 0, 0)), Image.new("L", (8, 8), 254)]
+    for image in images:
+        image.paste("black", (2, 1, 7, 6))
+    adapter.predict(images)
+    assert boxes == [(2, 1, 7, 6)] * 2

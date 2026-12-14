@@ -15,7 +15,8 @@
 | 3 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 84.11% | 90.82% | 91.15% | 92.94% |
 | 4 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 86.91% | 85.25% | 88.16% |
 | 5 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 74.35% | 84.08% | 86.95% |
-| 6 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 63.48% | 76.11% | 80.39% |
+| 6 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 69.01% | 69.01% | 82.06% | 86.39% |
+| 7 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 63.48% | 76.11% | 80.39% |
 
 ### Other styles · 1,346 images · 673 characters
 
@@ -26,7 +27,8 @@
 | 3 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 91.83% | 96.51% | 95.23% | 96.28% |
 | 4 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 79.12% | 81.05% | 88.87% | 91.58% |
 | 5 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 91.08% | 88.59% | 91.55% |
-| 6 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 72.88% | 82.99% | 86.56% |
+| 6 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 72.07% | 72.07% | 84.58% | 88.59% |
+| 7 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 72.88% | 82.99% | 86.56% |
 
 <!-- /standings -->
 
@@ -111,6 +113,23 @@ python3 -m benchmark.infer --system idscribe --dataset challenge-styles --output
 | compactStruct_best.pt | `4b79065909b713b6cff0045fac83e38eab66ca99465fb8acc523bc62129c7904` |
 
 For v0.7 and v0.13 on styles, use `--dataset challenge-styles`, fresh output directories and `score --track styles`. The published files retain IDs, status, ranks and texts. The scorer reports the SHA-256 of the submitted bytes, so extra inference metadata changes the digest.
+
+### OpenGlyph-Omni
+
+The [OpenGlyph release](https://huggingface.co/OpenGlyph/OpenGlyph-Omni/tree/9b8e067f0e7185a5f6eeba51321f5e94b72f98bc) (2026-12-10) includes a single-glyph Long20k speller. Both [CUDA runs](entries/openglyph-omni.run.json) used its 208 px crop at float32 precision and beam width 1. The [model card](https://huggingface.co/OpenGlyph/OpenGlyph-Omni/blob/9b8e067f0e7185a5f6eeba51321f5e94b72f98bc/README.md) lists BabelStone among its sources, so training overlap is uncertain.
+
+The adapter composites transparency onto white and applies the release's automatic preprocessing. It passes the nonwhite bounding box to `decode_roi` and takes the text inside a completed `<ids>` wrapper before character conversion. Each image receives at most one answer, so exact match and top-five recall coincide.
+
+Use a trusted local copy of that release with its [dependencies](https://huggingface.co/OpenGlyph/OpenGlyph-Omni/blob/9b8e067f0e7185a5f6eeba51321f5e94b72f98bc/requirements.txt). The adapter imports Python code from `$OMNI_ROOT`. Run both preparation commands above first.
+
+```sh
+python3 -m benchmark.infer --system openglyph-omni --app "$OMNI_ROOT" --device cuda \
+  --dataset challenge --output omni-clean --cuda-memory-fraction 0.55
+python3 -m benchmark.infer --system openglyph-omni --app "$OMNI_ROOT" --device cuda \
+  --dataset challenge-styles --output omni-styles --cuda-memory-fraction 0.55
+python3 -m benchmark.leaderboard score omni-clean/predictions.jsonl
+python3 -m benchmark.leaderboard score --track styles omni-styles/predictions.jsonl
+```
 
 ## Unranked pipeline diagnostics
 

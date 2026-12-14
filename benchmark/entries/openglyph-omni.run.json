@@ -1,0 +1,71 @@
+{
+  "system": "openglyph-omni",
+  "runner_sha256": "aacdfeb9e4d4f8d01cc47333cdf675680a0e2b0d4cfb9f45e7cbb03720b9c43c",
+  "software": {
+    "python": "3.12.7",
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "Pillow": "13.0.0",
+    "transformers": "5.18.0",
+    "torchvision": "0.29.2",
+    "tokenizers": "0.23.3",
+    "scipy": "1.18.1",
+    "safetensors": "0.8.0"
+  },
+  "settings": {
+    "device_requested": "cuda",
+    "gpu_index": 0,
+    "cuda_memory_fraction": 0.55,
+    "cuda_memory_cap_scope": "PyTorch CUDA allocator only",
+    "batch_size": 1,
+    "threads": 4,
+    "decode": "long20k-greedy-raw-ids",
+    "concurrency": "single-process, serial batches",
+    "timing": "not measured; this is not a speed benchmark"
+  },
+  "initial_execution": {
+    "device": "cuda:0",
+    "dtype": "float32",
+    "beam_size": 1,
+    "crop": "nonwhite bounding box after auto_canonical_image",
+    "processor_backend": "torchvision",
+    "warnings": []
+  },
+  "files_sha256": {
+    "openglyph_omni/__init__.py": "6cace15d0b4959f3cb12fece2fd2bd7e245ed0a2bc73ef6fc4f99ab105fa0da0",
+    "openglyph_omni/pipeline.py": "023b3d3b957c70795e7d8390866cfd010d7cd4e55f02211ef6d55818f612dd2f",
+    "openglyph_omni/preprocess.py": "6e0bd2e965c3d58cd8ce7e1af313fcf40aba916c6fc0e572f44806688ddd6a5c",
+    "openglyph_omni/protocol.py": "c6032e712ceb653557dc337027d8ba309c5c76d7e498ce92986c635275f79142",
+    "openglyph_omni/modules.py": "73df5166a59358dedf6f4f0f47a72dae0ba341add2996aa3c94f2922ffacfa7f",
+    "openglyph_omni/viterbi.py": "0889e48521681769ed886e5678d96206684bd21dd123365ac3f4779ce8600f69",
+    "base/model.safetensors": "d4551e9f6127ac9e35cff7b4f7a72a90410e03e6c8676a36f0e2b7eaeb5d5348",
+    "base/config.json": "2eb95982069a24336fe66b3a0869ea5a711aba7566787d4a599654907ecc070c",
+    "base/processor_config.json": "d89ef49ce9cd37fbf510158e13c1ef063d9286411c1ec9049932dbe0487143b1",
+    "base/tokenizer.json": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+    "base/tokenizer_config.json": "792fa3f0cb88b111e54ef3134c873531008c4df471d108da17903426e308aa7b",
+    "base/chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+    "openglyph-ocr-0.safetensors": "69c7e631cb6bc85b4cd2451d1a28eedb4a0dd285ad836d31e88deefd82309f35",
+    "speller_long20k.safetensors": "ae688f1391628726930cdf01cf5e2d4436472de6fcec97b15b645c64f03416da",
+    "page_joint.safetensors": "0435cb4feb2c80e93f0c12b961688d1a352574ae4717d58fa7ce43f4d84fb5fa",
+    "box_head_v2.safetensors": "f22e834125aedc49f4490aa267aae321b44c9def8a8e03728d16b19af67559b8",
+    "detector_head_v3.safetensors": "96489fc465837b8cf4ac3f690b5befa9cc88e037908359a99896bf8160e5eb31",
+    "opener_head.safetensors": "0e63877e0347cd9fc10230998a11ebcafbbc8e9b25deeb5fcc2d920a0edb2b15",
+    "reading_modes.json": "1309299991ea5ca67ad206630ca42c7c73ebde38ae3df5311dedeb444c109cea",
+    "tokens.json": "50165ec65b8a5a358b684cd84519ff6487eea3b8902cffac01843aebe3248368",
+    "ids-tables.json": "a47bf42b33412f35945d008493cba336a9f580eb316b97a3d9a0a01d3ac8b0c0",
+    "canon.json": "507eb9c7dfba056fdc30ca7a3eb8478ff3b39ab21de385cb1c1f32d2a09c115b",
+    "token-counts.json": "e656436878862b2dc200636aba0506c6ddcc76ce586e0e1304babf7e0133d03f"
+  },
+  "tracks": {
+    "clean": {
+      "samples": 477,
+      "manifest_sha256": "e93587b92dd0af5870e06f7dbec4921ba11e37ce2ab0226ff462c43974455d87",
+      "predictions_sha256": "1e2af8aed0b641d194d65ac7ce6172bb0b374dda8f5ca43f13462d27fc6a2a1a"
+    },
+    "styles": {
+      "samples": 1346,
+      "manifest_sha256": "92320e61b3df88bbaa8d7641db8f59753b17870b451410af04758035ce269dd7",
+      "predictions_sha256": "ff8c21477ad78f9201c6e53985bd89d380fca170a7792d011b34fa3cdfe23767"
+    }
+  }
+}

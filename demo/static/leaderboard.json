@@ -65,6 +65,18 @@
         "rank": 5
       },
       {
+        "model": "OpenGlyph-Omni (Long20k)",
+        "path": "entries/openglyph-omni.jsonl",
+        "sha256": "1e2af8aed0b641d194d65ac7ce6172bb0b374dda8f5ca43f13462d27fc6a2a1a",
+        "scores": {
+          "exact": 69.01,
+          "top5": 69.01,
+          "f1": 82.06,
+          "tree": 86.39
+        },
+        "rank": 6
+      },
+      {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
         "path": "results/candidates/runs/candidates-glyphstudio/predictions.jsonl",
         "sha256": "6e9e4f2090c98f6b188d7b7a8fdd605c669e8c81e3dbd4631f49badaf3ef48b4",
@@ -74,7 +86,7 @@
           "f1": 76.11,
           "tree": 80.39
         },
-        "rank": 6
+        "rank": 7
       }
     ]
   },
@@ -144,6 +156,18 @@
         "rank": 5
       },
       {
+        "model": "OpenGlyph-Omni (Long20k)",
+        "path": "entries/styles/openglyph-omni.jsonl",
+        "sha256": "ff8c21477ad78f9201c6e53985bd89d380fca170a7792d011b34fa3cdfe23767",
+        "scores": {
+          "exact": 72.07,
+          "top5": 72.07,
+          "f1": 84.58,
+          "tree": 88.59
+        },
+        "rank": 6
+      },
+      {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
         "path": "results/styles/runs/styles-glyphstudio/predictions.jsonl.gz",
         "sha256": "6ad21ece9bebdb41bff465048cfea6356721fd60d9a53d41b220617e01fc6192",
@@ -153,7 +177,7 @@
           "f1": 82.99,
           "tree": 86.56
         },
-        "rank": 6
+        "rank": 7
       }
     ]
   }
