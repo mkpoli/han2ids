@@ -19,13 +19,21 @@ or allocations by other libraries or processes. Use trusted checkpoints only.
 from __future__ import annotations
 
 import argparse
+import ast
+import base64
+import contextlib
 import hashlib
+import importlib
 import importlib.metadata
 import io
 import json
+import os
 import platform
 import re
 import sys
+import tempfile
+import types
+import urllib.request
 from pathlib import Path
 
 SHA256 = re.compile(r"[0-9a-fA-F]{64}\Z")
@@ -218,8 +226,10 @@ class IdscribeAdapter:
         else:
             os.environ.pop("IDSCRIBE_DEVICE", None)
         app_root = args.app.resolve()
-        if str(app_root) not in sys.path:
-            sys.path.insert(0, str(app_root))
+        app_str = str(app_root)
+        if app_str in sys.path:
+            sys.path.remove(app_str)
+        sys.path.insert(0, app_str)
         from idscribe import infer as idscribe_infer
         from tools.grammar_decode import constrained_beam
 
@@ -270,6 +280,201 @@ class IdscribeAdapter:
         return {"device": str(self.state["device"]), "warnings": []}
 
 
+def _chise_default_model(source: str) -> str | None:
+    match = re.search(r"add_argument\([^)]*['\"]--model['\"][^)]*default\s*=\s*['\"]([^'\"]+)['\"]", source)
+    return match.group(1) if match else None
+
+
+def _strip_chise_cli(source: str, filename: str):
+    """Compile ids-recognizer.py keeping prompts and functions, dropping CLI/IPFS side effects."""
+    skip_targets = {
+        "parser", "args", "model_path", "model_separator_pos", "model_name",
+        "model", "processor", "config", "proc", "stage1_CID", "stage2_CID",
+        "IPFS_CID", "OUTPUT_PATH", "TSV_OUTPUT_PATH",
+    }
+    tree = ast.parse(source, filename=filename)
+    kept = []
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            kept.append(node)
+        elif isinstance(node, ast.Assign):
+            names = set()
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    names.add(target.id)
+                elif isinstance(target, (ast.Tuple, ast.List)):
+                    for elt in target.elts:
+                        if isinstance(elt, ast.Name):
+                            names.add(elt.id)
+            if not (names & skip_targets):
+                kept.append(node)
+    module_ast = ast.Module(body=kept, type_ignores=[])
+    ast.fix_missing_locations(module_ast)
+    return compile(module_ast, filename, "exec")
+
+
+def _install_mlx_stubs():
+    """Install minimal mlx/mlx_vlm stubs when running CHISE ids-recognizer with an HTTP VLM backend."""
+    if "mlx" not in sys.modules:
+        mlx_pkg = types.ModuleType("mlx")
+        mlx_core = types.ModuleType("mlx.core")
+        mlx_pkg.core = mlx_core
+        sys.modules["mlx"] = mlx_pkg
+        sys.modules["mlx.core"] = mlx_core
+    if "mlx_vlm" not in sys.modules:
+        mlx_vlm = types.ModuleType("mlx_vlm")
+        mlx_vlm.load = lambda *a, **kw: (None, None)
+        mlx_vlm.generate = lambda *a, **kw: None
+        prompt_utils = types.ModuleType("mlx_vlm.prompt_utils")
+        prompt_utils.apply_chat_template = lambda *a, **kw: ""
+        utils = types.ModuleType("mlx_vlm.utils")
+        utils.load_config = lambda *a, **kw: {}
+        mlx_vlm.prompt_utils = prompt_utils
+        mlx_vlm.utils = utils
+        sys.modules["mlx_vlm"] = mlx_vlm
+        sys.modules["mlx_vlm.prompt_utils"] = prompt_utils
+        sys.modules["mlx_vlm.utils"] = utils
+
+
+def _openai_vlm_call(images, prompt: str, *, base_url: str, model: str, api_key: str | None, timeout: float) -> str:
+    content = []
+    for img_path in images:
+        raw = Path(img_path).read_bytes()
+        ext = Path(img_path).suffix.lower().lstrip(".") or "png"
+        mime = {"jpg": "jpeg", "jpeg": "jpeg", "png": "png", "webp": "webp", "gif": "gif"}.get(ext, "png")
+        b64 = base64.b64encode(raw).decode("ascii")
+        content.append({"type": "image_url", "image_url": {"url": f"data:image/{mime};base64,{b64}"}})
+    clean_prompt = prompt.replace("<image>", "").strip()
+    content.append({"type": "text", "text": clean_prompt})
+    payload = json.dumps({
+        "model": model,
+        "messages": [{"role": "user", "content": content}],
+        "temperature": 0.0,
+        "max_tokens": 1024,
+    }).encode("utf-8")
+    url = base_url.rstrip("/") + "/chat/completions"
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    text = data["choices"][0]["message"]["content"]
+    if isinstance(text, list):
+        text = "".join(part.get("text", "") for part in text if isinstance(part, dict))
+    return str(text)
+
+
+class ChiseIdsRecognizerAdapter:
+    """Adapter for CHISE/ids-recognizer (main or hybrid branch) via MLX or OpenAI-compatible VLM."""
+
+    def __init__(self, args):
+        app_root = args.app.resolve()
+        script_path = app_root / "ids-recognizer.py"
+        if not script_path.is_file():
+            raise ValueError(f"missing chise-ids-recognizer file: {script_path.name}")
+        source = script_path.read_text(encoding="utf-8")
+        self.layout = "hybrid" if (app_root / "vlm_ocr.py").is_file() else "main"
+
+        backend = getattr(args, "vlm_backend", "auto")
+        base_url = getattr(args, "vlm_base_url", None)
+        if backend == "auto":
+            backend = "openai" if base_url else "mlx"
+        self.backend = backend
+        self.base_url = base_url
+        self.timeout = float(getattr(args, "vlm_timeout", 120.0))
+
+        model_name = getattr(args, "vlm_model", None)
+        if not model_name:
+            if backend == "mlx":
+                model_name = _chise_default_model(source)
+            if not model_name:
+                raise ValueError("chise-ids-recognizer requires --vlm-model")
+        self.model_name = model_name
+
+        api_key = None
+        api_key_env = getattr(args, "vlm_api_key_env", None)
+        if api_key_env:
+            api_key = os.environ.get(api_key_env)
+            if not api_key:
+                raise ValueError(f"environment variable {api_key_env!r} is not set")
+        self._api_key = api_key
+
+        if backend == "openai":
+            if not base_url:
+                raise ValueError("chise-ids-recognizer with openai backend requires --vlm-base-url")
+            _install_mlx_stubs()
+            model, processor, config = None, None, {}
+        elif backend == "mlx":
+            from mlx_vlm import load as mlx_load
+            from mlx_vlm.utils import load_config as mlx_load_config
+            model, processor = mlx_load(model_name)
+            config = mlx_load_config(model_name)
+        else:
+            raise ValueError(f"unsupported vlm backend: {backend}")
+
+        app_str = str(app_root)
+        if app_str in sys.path:
+            sys.path.remove(app_str)
+        sys.path.insert(0, app_str)
+
+        vlm_ocr_mod = None
+        if self.layout == "hybrid":
+            for mod_name in ("vlm_ocr", "stage1", "stage2"):
+                sys.modules.pop(mod_name, None)
+            vlm_ocr_mod = importlib.import_module("vlm_ocr")
+            if backend == "openai":
+                def _run_vlm(images, prompt, _model=None, _processor=None, _config=None):
+                    return _openai_vlm_call(
+                        images, prompt, base_url=self.base_url, model=self.model_name,
+                        api_key=self._api_key, timeout=self.timeout,
+                    )
+                vlm_ocr_mod.run_VLM = _run_vlm
+
+        mod = types.ModuleType("chise_ids_recognizer_loaded")
+        mod.__file__ = str(script_path)
+        code = _strip_chise_cli(source, str(script_path))
+        exec(code, mod.__dict__)
+        mod.model = model
+        mod.processor = processor
+        mod.config = config
+        if self.layout == "main" and backend == "openai":
+            def _run_vlm_main(images, prompt):
+                return _openai_vlm_call(
+                    images, prompt, base_url=self.base_url, model=self.model_name,
+                    api_key=self._api_key, timeout=self.timeout,
+                )
+            mod.run_VLM = _run_vlm_main
+        self._mod = mod
+        self._vlm_ocr = vlm_ocr_mod
+
+    def predict(self, images):
+        results = []
+        for idx, image in enumerate(images):
+            with tempfile.TemporaryDirectory(prefix="chise_ids_") as tmpdir:
+                img_path = Path(tmpdir) / f"glyph_{idx}.png"
+                image.save(img_path, format="PNG")
+                # Upstream hybrid/ids-recognizer.py references module global `image_file_name`.
+                self._mod.image_file_name = str(img_path)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    ids = self._mod.manage_OCR_for_glyph_image(
+                        str(img_path), self._mod.prompt, tmpdir, tmpdir
+                    )
+            text = (ids or "").strip() if isinstance(ids, str) else ""
+            results.append([{"text": text}] if text else [])
+        return results
+
+    def execution(self):
+        device = f"openai:{self.base_url}" if self.backend == "openai" else "mlx"
+        return {
+            "device": device,
+            "backend": self.backend,
+            "model": self.model_name,
+            "layout": self.layout,
+            "warnings": [],
+        }
+
+
 def adapter_files(args) -> list[Path]:
     if args.system == "han2ids":
         source = ROOT / "src" / "han2ids"
@@ -289,6 +494,17 @@ def adapter_files(args) -> list[Path]:
         for path in paths:
             if not path.is_file():
                 raise ValueError(f"missing idscribe file: {path.name}")
+        return paths
+    if args.system == "chise-ids-recognizer":
+        app = args.app.resolve()
+        script = app / "ids-recognizer.py"
+        if not script.is_file():
+            raise ValueError(f"missing chise-ids-recognizer file: {script.name}")
+        paths = [script]
+        for optional in ("vlm_ocr.py", "stage1.py", "stage2.py"):
+            cand = app / optional
+            if cand.is_file():
+                paths.append(cand)
         return paths
     model = args.app / "models" / "ids"
     config = json.loads((model / "inference_config.json").read_text(encoding="utf-8"))
@@ -332,7 +548,11 @@ def run(args, adapter_factory=None):
                      "limit": args.limit,
                      "decode": (args.decode if args.system == "han2ids"
                                 else "shipped-grammar-beam8-top5" if args.system == "idscribe"
+                                else "chise-vlm-pipeline" if args.system == "chise-ids-recognizer"
                                 else "shipped-ensemble-beam"),
+                     "vlm_backend": getattr(args, "vlm_backend", None) if args.system == "chise-ids-recognizer" else None,
+                     "vlm_model": getattr(args, "vlm_model", None) if args.system == "chise-ids-recognizer" else None,
+                     "vlm_base_url": getattr(args, "vlm_base_url", None) if args.system == "chise-ids-recognizer" else None,
                      "tta": not args.no_tta if args.system == "han2ids" else None,
                      "dialect": getattr(args, "dialect", "raw") if args.system == "han2ids" else None,
                      "reading": "unified" if args.system == "han2ids" else None,
@@ -353,7 +573,12 @@ def run(args, adapter_factory=None):
             if not torch.cuda.is_available() or args.gpu_index >= torch.cuda.device_count():
                 raise RuntimeError("CUDA memory limit requested but CUDA device is unavailable")
             torch.cuda.set_per_process_memory_fraction(args.cuda_memory_fraction, args.gpu_index)
-        adapters = {"han2ids": HanAdapter, "glyphstudio": GlyphAdapter, "idscribe": IdscribeAdapter}
+        adapters = {
+            "han2ids": HanAdapter,
+            "glyphstudio": GlyphAdapter,
+            "idscribe": IdscribeAdapter,
+            "chise-ids-recognizer": ChiseIdsRecognizerAdapter,
+        }
         adapter = (adapter_factory or adapters[args.system])(args)
         metadata["initial_execution"] = adapter.execution()
     except Exception as exc:
@@ -445,9 +670,19 @@ def cuda_fraction(value):
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dataset", type=Path, required=True)
-    p.add_argument("--system", choices=("han2ids", "glyphstudio", "idscribe"), required=True)
+    p.add_argument("--system", choices=("han2ids", "glyphstudio", "idscribe", "chise-ids-recognizer"), required=True)
     p.add_argument("--checkpoint", type=Path, help="trusted han2ids checkpoint")
-    p.add_argument("--app", type=Path, help="extracted GlyphStudio or IDScribe source root")
+    p.add_argument("--app", type=Path, help="extracted GlyphStudio, IDScribe, or CHISE ids-recognizer source root")
+    p.add_argument("--vlm-backend", choices=("auto", "mlx", "openai"), default="auto",
+                   help="VLM backend for chise-ids-recognizer (default: auto)")
+    p.add_argument("--vlm-base-url", type=str, default=None,
+                   help="OpenAI-compatible VLM base URL for chise-ids-recognizer (e.g. http://127.0.0.1:8000/v1)")
+    p.add_argument("--vlm-model", type=str, default=None,
+                   help="VLM model path/name for chise-ids-recognizer")
+    p.add_argument("--vlm-api-key-env", type=str, default=None,
+                   help="environment variable holding bearer token for OpenAI-compatible VLM endpoint")
+    p.add_argument("--vlm-timeout", type=float, default=120.0,
+                   help="HTTP timeout in seconds for OpenAI-compatible VLM calls")
     p.add_argument("--output", type=Path, required=True, help="new output directory")
     p.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
     p.add_argument("--gpu-index", type=int, default=0)
@@ -470,6 +705,23 @@ def main(argv=None):
     args = p.parse_args(argv)
     if args.gpu_index < 0:
         p.error("--gpu-index must be nonnegative")
+    vlm_flags_used = (
+        args.vlm_backend != "auto"
+        or args.vlm_base_url is not None
+        or args.vlm_model is not None
+        or args.vlm_api_key_env is not None
+        or args.vlm_timeout != 120.0
+    )
+    if args.system != "chise-ids-recognizer" and vlm_flags_used:
+        p.error("--vlm-* flags apply only to chise-ids-recognizer")
+    if args.system == "chise-ids-recognizer":
+        resolved_backend = "openai" if (args.vlm_backend == "auto" and args.vlm_base_url) else (
+            "mlx" if args.vlm_backend == "auto" else args.vlm_backend
+        )
+        if resolved_backend == "openai" and (not args.vlm_base_url or not args.vlm_model):
+            p.error("chise-ids-recognizer with openai backend requires --vlm-base-url and --vlm-model")
+        if args.vlm_timeout <= 0:
+            p.error("--vlm-timeout must be positive")
     if args.system == "han2ids":
         if args.checkpoint is None or args.app is not None:
             p.error("han2ids requires --checkpoint and disallows --app")

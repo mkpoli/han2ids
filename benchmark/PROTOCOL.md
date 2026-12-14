@@ -95,6 +95,18 @@ python -m benchmark.infer --dataset "$DATASET" --system han2ids --checkpoint "$T
   --output "$RUN_HAN" --device auto --decode greedy-batched --no-tta --batch-size 4
 python -m benchmark.infer --dataset "$DATASET" --system glyphstudio --app "$GLYPHSTUDIO_ROOT" \
   --output "$RUN_GLYPH" --device auto --batch-size 2
+# CHISE/ids-recognizer (https://gitlab.nijl.ac.jp/CHISE/ids-recognizer, main or hybrid branch).
+# Native MLX on Apple Silicon (uses the script's default --model unless --vlm-model is passed):
+python -m benchmark.infer --dataset "$DATASET" --system chise-ids-recognizer --app "$CHISE_RECOGNIZER_ROOT" \
+  --vlm-backend mlx --output "$RUN_CHISE"
+# Or against any OpenAI-compatible VLM endpoint (e.g. mlx_vlm.server, vLLM, llama-server) on the
+# core zitools tracks (ws2024, yibai-lv1-test, extj, evidence-crops-1000):
+for track in ws2024 yibai-lv1-test extj evidence-crops-1000; do
+  python -m benchmark.infer --dataset "build/bench-v2/$track" --system chise-ids-recognizer \
+    --app "$CHISE_RECOGNIZER_ROOT" --vlm-backend openai \
+    --vlm-base-url "http://127.0.0.1:8000/v1" --vlm-model "$VLM_MODEL" \
+    --output "build/bench-v2/runs/chise-ids-recognizer-$track"
+done
 # For the ranked-candidate sample, generate a separate han2ids run with --decode beam5 --no-tta.
 
 # Prepare a model-identity-blind, source-label-assisted review packet.
