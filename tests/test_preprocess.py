@@ -23,20 +23,23 @@ def test_fit_variants_frame_the_ink():
         assert abs(box[0] - SIZE * margin) <= 2 and abs(box[2] - SIZE * (1 - margin)) <= 2
 
 
-def test_gray_keeps_dense_dark_on_light_glyph():
-    # A dense dark-on-light glyph can have overall mean < 127 while its border is white.
-    image = Image.new("L", (100, 100), 255)
-    ImageDraw.Draw(image).rectangle((8, 8, 91, 91), fill=0)
-    assert np.asarray(image).mean() < 127
-    result = np.asarray(_gray(image))
-    assert result[0, 0] == 255 and result[50, 50] == 0
+def test_gray_keeps_heavy_ink_with_a_single_white_margin():
+    image = Image.new("L", (64, 64), 255)
+    ImageDraw.Draw(image).rectangle((1, 1, 62, 62), fill=0)
+    assert np.array_equal(_gray(image), image)
 
 
-def test_gray_inverts_light_on_dark_glyph():
-    image = Image.new("L", (100, 100), 0)
-    ImageDraw.Draw(image).rectangle((25, 25, 74, 74), fill=255)
-    result = np.asarray(_gray(image))
-    assert result[0, 0] == 255 and result[50, 50] == 0
+def test_gray_inverts_heavy_white_ink_on_black_paper():
+    image = Image.new("L", (64, 64), 0)
+    ImageDraw.Draw(image).rectangle((4, 4, 59, 59), fill=255)
+    assert np.array_equal(_gray(image), 255 - np.asarray(image))
+
+
+def test_gray_handles_premultiplied_white_ink():
+    image = Image.new("LA", (40, 40), (0, 0))
+    ImageDraw.Draw(image).rectangle((10, 10, 29, 29), fill=(255, 255))
+    result = np.asarray(_gray(image.convert("La")))
+    assert result[0, 0] == 255 and result[20, 20] == 0
 
 
 def test_gray_composites_palette_transparency_over_white():

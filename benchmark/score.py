@@ -129,11 +129,14 @@ def load_policy(path):
             raise ValueError("invalid family rule")
         components = rule.get("components")
         positions, contexts = rule.get("positions", []), rule.get("contexts", [])
+        any_position = rule.get("any_position", False)
         if (not isinstance(components, list) or any(not isinstance(c, str) or not isinstance(parse_ids(c).tree, Leaf) for c in components)
                 or len(components) != 2 or len(set(components)) != 2):
             raise ValueError("family rule requires exactly two distinct component strings")
-        if not isinstance(positions, list) or not isinstance(contexts, list) or not (positions or contexts):
-            raise ValueError("family rule requires positions or contexts")
+        if type(any_position) is not bool:
+            raise ValueError("family rule any_position must be boolean")
+        if not isinstance(positions, list) or not isinstance(contexts, list) or not (positions or contexts or any_position):
+            raise ValueError("family rule requires positions, contexts, or any_position")
         def step_tuple(step):
             if (not isinstance(step, list) or len(step) != 2 or not isinstance(step[0], str)
                     or not step[0] or type(step[1]) is not int or step[1] < 0):
@@ -149,7 +152,8 @@ def load_policy(path):
                 raise ValueError("family paths must contain at least one step; root aliases are forbidden")
             paths.append(tuple(step_tuple(step) for step in path))
         rules.append(FamilyRule(frozenset(components), frozenset(paths),
-                                frozenset(step_tuple(step) for step in contexts)))
+                                frozenset(step_tuple(step) for step in contexts),
+                                any_position=any_position))
     return rules, {"sha256": hashlib.sha256(data).hexdigest(), "document": payload}
 
 

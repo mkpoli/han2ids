@@ -1,0 +1,233 @@
+{
+  "pairs": [
+    {
+      "pair": "BabelStone vs CHISE-UCS",
+      "shared": 97679,
+      "parseable": 92925,
+      "raw_exact": 81.24,
+      "structural_match": 81.7,
+      "family_v1": 86.17,
+      "family_v2": 86.59,
+      "family_v3": 90.76,
+      "ref_set_structural": 81.72,
+      "ref_set_family_v2": 86.61,
+      "ref_set_family_v3": 90.78
+    },
+    {
+      "pair": "BabelStone vs yibai-lv1",
+      "shared": 97680,
+      "parseable": 95102,
+      "raw_exact": 84.82,
+      "structural_match": 85.11,
+      "family_v1": 89.73,
+      "family_v2": 91.91,
+      "family_v3": 91.93,
+      "ref_set_structural": 86.04,
+      "ref_set_family_v2": 92.89,
+      "ref_set_family_v3": 92.89
+    },
+    {
+      "pair": "CHISE-UCS vs yibai-lv1",
+      "shared": 101996,
+      "parseable": 97656,
+      "raw_exact": 83.15,
+      "structural_match": 83.61,
+      "family_v1": 83.83,
+      "family_v2": 85.65,
+      "family_v3": 89.68,
+      "ref_set_structural": 85.45,
+      "ref_set_family_v2": 87.49,
+      "ref_set_family_v3": 90.93
+    },
+    {
+      "pair": "yibai-lv1 vs yibai-lv2",
+      "shared": 102033,
+      "parseable": 100951,
+      "raw_exact": 97.53,
+      "structural_match": 97.53,
+      "family_v1": 97.53,
+      "family_v2": 97.53,
+      "family_v3": 97.53,
+      "ref_set_structural": 97.6,
+      "ref_set_family_v2": 97.6,
+      "ref_set_family_v3": 97.6
+    }
+  ],
+  "top_remaining": [
+    {
+      "a": "叱",
+      "b": "𠮟",
+      "op": "V",
+      "index": 1,
+      "count": 93
+    },
+    {
+      "a": "戶",
+      "b": "户",
+      "op": "⿸",
+      "index": 0,
+      "count": 79
+    },
+    {
+      "a": "黃",
+      "b": "黄",
+      "op": "H",
+      "index": 0,
+      "count": 66
+    },
+    {
+      "a": "小",
+      "b": "𡭔",
+      "op": "V",
+      "index": 0,
+      "count": 64
+    },
+    {
+      "a": "吕",
+      "b": "呂",
+      "op": "H",
+      "index": 1,
+      "count": 49
+    },
+    {
+      "a": "黃",
+      "b": "黄",
+      "op": "H",
+      "index": 1,
+      "count": 45
+    },
+    {
+      "a": "日",
+      "b": "曰",
+      "op": "V",
+      "index": 0,
+      "count": 45
+    },
+    {
+      "a": "兌",
+      "b": "兑",
+      "op": "H",
+      "index": 1,
+      "count": 41
+    },
+    {
+      "a": "夂",
+      "b": "夊",
+      "op": "V",
+      "index": 1,
+      "count": 38
+    },
+    {
+      "a": "內",
+      "b": "内",
+      "op": "H",
+      "index": 1,
+      "count": 38
+    },
+    {
+      "a": "⻩",
+      "b": "黄",
+      "op": "H",
+      "index": 0,
+      "count": 38
+    },
+    {
+      "a": "奥",
+      "b": "奧",
+      "op": "H",
+      "index": 1,
+      "count": 33
+    },
+    {
+      "a": "勻",
+      "b": "匀",
+      "op": "H",
+      "index": 1,
+      "count": 33
+    },
+    {
+      "a": "耴",
+      "b": "𦔮",
+      "op": "H",
+      "index": 1,
+      "count": 33
+    },
+    {
+      "a": "卝",
+      "b": "艹",
+      "op": "V",
+      "index": 0,
+      "count": 31
+    },
+    {
+      "a": "亦",
+      "b": "𰁜",
+      "op": "V",
+      "index": 0,
+      "count": 30
+    },
+    {
+      "a": "產",
+      "b": "産",
+      "op": "H",
+      "index": 1,
+      "count": 30
+    },
+    {
+      "a": "日",
+      "b": "曰",
+      "op": "V",
+      "index": 1,
+      "count": 29
+    },
+    {
+      "a": "昷",
+      "b": "𥁕",
+      "op": "H",
+      "index": 1,
+      "count": 28
+    },
+    {
+      "a": "夂",
+      "b": "夊",
+      "op": "V",
+      "index": 2,
+      "count": 27
+    },
+    {
+      "a": "人",
+      "b": "𠆢",
+      "op": "V",
+      "index": 1,
+      "count": 26
+    },
+    {
+      "a": "彥",
+      "b": "彦",
+      "op": "H",
+      "index": 1,
+      "count": 26
+    },
+    {
+      "a": "衮",
+      "b": "袞",
+      "op": "H",
+      "index": 1,
+      "count": 24
+    },
+    {
+      "a": "虚",
+      "b": "虛",
+      "op": "H",
+      "index": 1,
+      "count": 22
+    },
+    {
+      "a": "冈",
+      "b": "罓",
+      "op": "V",
+      "index": 0,
+      "count": 22
+    }
+  ]
+}

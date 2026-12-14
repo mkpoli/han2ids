@@ -306,6 +306,11 @@ def test_parser_and_output_directory_safety(tmp_path):
     with pytest.raises(SystemExit):
         infer.main(["--dataset", str(root), "--system", "han2ids", "--checkpoint", "model.pt",
                     "--output", "x", "--decode", "greedy-batched"])
+    with pytest.raises(SystemExit):
+        infer.main(["--dataset", str(root), "--system", "han2ids", "--checkpoint", "model.pt",
+                    "--output", "x", "--decode", "beam5-batched"])
+    with pytest.raises(SystemExit):
+        infer.main(["--dataset", str(root), "--system", "idscribe", "--output", "x"])
     args = args_for(tmp_path, root, output=root / "results")
     with pytest.raises(ValueError, match="outside"):
         infer.run(args, FakeAdapter)

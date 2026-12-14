@@ -8,6 +8,8 @@ SPECIALS = ["<pad>", "<bos>", "<eos>", "<unk>"]
 # A component no code point names, written between marks: BabelStone's number {53}, CHISE's entity
 # &CDP-8964; and zi.tools' stroke chain #(-𠃌㇉). Each is one part of a sequence, as a character is.
 UNENCODED = re.compile(r"\{\d+\}|&[A-Za-z0-9+_-]+;|#\([^()]+\)")
+# Parameterized IDC operator bracket (e.g. ⿻[1:], ⿴[1], ⿻[,,_b]) used in yi-bai/ids / zi.tools.
+IDC_PARAM = re.compile(r"[\u2FF0-\u2FFF\u31EF\u303E]\[[^\[\]]+\]")
 
 
 def selector(char: str) -> bool:
@@ -16,10 +18,15 @@ def selector(char: str) -> bool:
 
 
 def split(text: str) -> list[str]:
-    """Tokens of an IDS: one per character or unencoded component, with variation selectors kept on their base."""
+    """Tokens of an IDS: operators (with optional [...] params), characters (+ IVS), or unencoded components."""
     tokens: list[str] = []
     at = 0
     while at < len(text):
+        param_op = IDC_PARAM.match(text, at)
+        if param_op:
+            tokens.append(param_op.group())
+            at = param_op.end()
+            continue
         component = UNENCODED.match(text, at)
         if component:
             tokens.append(component.group())

@@ -105,8 +105,8 @@ def hash_files(paths: list[Path]) -> dict:
 
 class HanAdapter:
     def __init__(self, args):
-        if args.decode == "greedy-batched" and not args.no_tta:
-            raise ValueError("greedy-batched requires no_tta")
+        if args.decode in ("greedy-batched", "beam5-batched") and not args.no_tta:
+            raise ValueError(f"{args.decode} requires no_tta")
         sys.path.insert(0, str(ROOT / "src"))
         import torch
         from han2ids.infer import Han2IDS, tensor, variants
@@ -116,26 +116,69 @@ class HanAdapter:
         torch.set_num_threads(args.threads)
         self.torch, self.tensor, self.variants = torch, tensor, variants
         self.generate, self.valid_ids = generate, valid_ids
+        self.generate_beam_batch = getattr(sys.modules["han2ids.grammar"], "generate_beam_batch", None)
         # The shipped reader loads the checkpoint's own itos and args.
         # Checkpoints must be trusted: the shipped loader uses weights_only=False.
-        self.reader = Han2IDS(args.checkpoint, device=None if args.device == "auto" else args.device)
+        adapter_dir = getattr(args, "adapter_dir", None)
+        router_path = getattr(args, "router", None)
+        adapters_map = None
+        if adapter_dir is not None:
+            ad = Path(adapter_dir)
+            if router_path is None and (ad / "router.pt").exists():
+                router_path = ad / "router.pt"
+            adapters_map = {}
+            for name in ("print-style", "historical"):
+                cand = ad / f"adapter-{name}.pt"
+                if cand.exists():
+                    adapters_map[name] = cand
+        reader_kwargs = {}
+        if router_path is not None or adapters_map:
+            reader_kwargs = {
+                "router": router_path,
+                "adapters": adapters_map,
+                "router_threshold": getattr(args, "router_threshold", 0.65),
+            }
+        self.reader = Han2IDS(
+            args.checkpoint,
+            device=None if args.device == "auto" else args.device,
+            **reader_kwargs,
+        )
         self.decode = args.decode
         self.tta = not args.no_tta
+        self.dialect = getattr(args, "dialect", "raw")
+        self.prefix_token = self.reader._prefix_for(self.dialect) if hasattr(self.reader, "_prefix_for") else None
 
     def predict(self, images):
+        prefix_kw = {"prefix_token": self.prefix_token} if self.prefix_token is not None else {}
+        dialect_kw = {"dialect": self.dialect} if self.prefix_token is not None else {}
         if self.decode == "greedy-batched":
             # Exactly the shipped em-box variant and tensor conversion, then
             # one call to the same grammar-constrained greedy decoder.
             batch = self.torch.stack([self.tensor(self.variants(image)[0][1]) for image in images])
-            tokens, confidence = self.generate(self.reader.model, batch.to(self.reader.device), self.reader.itos)
-            return [[{"text": self.unify(text), "score": float(confidence[i]), "variant": "em",
+            tokens, confidence = self.generate(
+                self.reader.model, batch.to(self.reader.device), self.reader.itos, **prefix_kw
+            )
+            return [[{"text": self.unify(text), "raw_text": text, "score": float(confidence[i]), "variant": "em",
                       "valid": bool(self.valid_ids(text))}]
                     for i, text in enumerate(self.reader.vocab.decode(row.tolist()) for row in tokens)]
+        if self.decode == "beam5-batched":
+            if getattr(self.reader, "router", None) is not None and getattr(self.reader, "loaded_adapters", None):
+                batch_readings, _ = self.reader.read_batch_topk(images, k=5, **dialect_kw)
+                return [[{"text": self.unify(x.ids), "raw_text": x.ids, "score": float(x.confidence),
+                          "variant": x.variant, "valid": bool(x.valid)} for x in readings]
+                        for readings in batch_readings]
+            batch = self.torch.stack([self.tensor(self.variants(image)[0][1]) for image in images])
+            beam_lists = self.generate_beam_batch(
+                self.reader.model, batch.to(self.reader.device), self.reader.itos, k=5, **prefix_kw
+            )
+            return [[{"text": self.unify(text), "raw_text": text, "score": float(score), "variant": "em",
+                      "valid": bool(self.valid_ids(text))} for text, score in readings]
+                    for readings in beam_lists]
         results = []
         for image in images:
-            readings = ([self.reader.read(image, tta=self.tta)] if self.decode == "greedy"
-                        else self.reader.read_topk(image, k=5, tta=self.tta))
-            results.append([{"text": self.unify(x.ids), "score": float(x.confidence),
+            readings = ([self.reader.read(image, tta=self.tta, **dialect_kw)] if self.decode == "greedy"
+                        else self.reader.read_topk(image, k=5, tta=self.tta, **dialect_kw))
+            results.append([{"text": self.unify(x.ids), "raw_text": x.ids, "score": float(x.confidence),
                              "variant": x.variant, "valid": bool(x.valid)} for x in readings])
         return results
 
@@ -158,11 +201,95 @@ class GlyphAdapter:
         return {"device": str(self.reader.device), "warnings": list(self.reader.warnings)}
 
 
+class IdscribeAdapter:
+    def __init__(self, args):
+        import os
+        import numpy as np
+        import torch
+        from PIL import Image
+
+        torch.set_num_threads(args.threads)
+        if args.device == "cuda":
+            os.environ["IDSCRIBE_DEVICE"] = f"cuda:{args.gpu_index}"
+        elif args.device == "cpu":
+            os.environ["IDSCRIBE_DEVICE"] = "cpu"
+        elif args.device == "mps":
+            os.environ["IDSCRIBE_DEVICE"] = "mps"
+        else:
+            os.environ.pop("IDSCRIBE_DEVICE", None)
+        app_root = args.app.resolve()
+        if str(app_root) not in sys.path:
+            sys.path.insert(0, str(app_root))
+        from idscribe import infer as idscribe_infer
+        from tools.grammar_decode import constrained_beam
+
+        self.np, self.torch, self.Image = np, torch, Image
+        self.idscribe_infer = idscribe_infer
+        self.constrained_beam = constrained_beam
+        self.state = idscribe_infer.load(force=True)
+        self.top_k = 5
+        self.beam = max(8, self.top_k + 3)
+
+    def predict(self, images):
+        st = self.state
+        model, tok, grammar = st["model"], st["tok"], st["grammar"]
+        size = st["image_size"]
+        arrs = []
+        for image in images:
+            gray = self.idscribe_infer._to_gray(image)
+            arr = self.np.asarray(
+                gray.resize((size, size), self.Image.Resampling.BILINEAR), dtype=self.np.float32
+            ) / 127.5 - 1.0
+            arrs.append(arr)
+        x = self.torch.from_numpy(self.np.stack(arrs))[:, None].to(st["device"])
+        with self.torch.no_grad():
+            memory = self.idscribe_infer._pool_memory(model.encoder(x), st["mem_pool"])
+            seqs = self.constrained_beam(
+                model, None, tok._id_to_token, tok.bos_id, tok.eos_id,
+                beam=self.beam, max_len=st["max_seq_len"], grammar=grammar, return_n=self.beam,
+                memory=memory, use_bbox=st["use_bbox"],
+            )
+        results = []
+        for entry in seqs:
+            if entry and isinstance(entry[0], int):
+                entry = [entry]
+            out = []
+            seen = set()
+            for tokens in entry or []:
+                ids = list(tokens[1:]) if tokens and tokens[0] == tok.bos_id else list(tokens)
+                text = (tok.decode(ids, strip_special=True) or "").strip()
+                if text and text not in seen:
+                    seen.add(text)
+                    out.append({"text": text})
+                if len(out) >= self.top_k:
+                    break
+            results.append(out)
+        return results
+
+    def execution(self):
+        return {"device": str(self.state["device"]), "warnings": []}
+
+
 def adapter_files(args) -> list[Path]:
     if args.system == "han2ids":
         source = ROOT / "src" / "han2ids"
         return [args.checkpoint] + [source / name for name in
                                     ("infer.py", "model.py", "grammar.py", "tokenizer.py")]
+    if args.system == "idscribe":
+        app = args.app.resolve()
+        paths = [
+            app / "assets" / "compactStruct_best.pt",
+            app / "assets" / "compactStruct_vocab.txt",
+            app / "idscribe" / "__init__.py",
+            app / "idscribe" / "infer.py",
+            app / "vendor" / "tools" / "grammar_decode.py",
+        ]
+        paths += sorted((app / "vendor" / "model").glob("*.py"))
+        paths += sorted((app / "vendor" / "idsparser").glob("*.py"))
+        for path in paths:
+            if not path.is_file():
+                raise ValueError(f"missing idscribe file: {path.name}")
+        return paths
     model = args.app / "models" / "ids"
     config = json.loads((model / "inference_config.json").read_text(encoding="utf-8"))
     names = config["checkpoints"] + ["inference_config.json", config["output_policy"],
@@ -202,8 +329,12 @@ def run(args, adapter_factory=None):
                      "cuda_memory_fraction": args.cuda_memory_fraction,
                      "cuda_memory_cap_scope": "PyTorch CUDA allocator only" if args.cuda_memory_fraction is not None else None,
                      "batch_size": args.batch_size, "threads": args.threads,
-                     "limit": args.limit, "decode": args.decode if args.system == "han2ids" else "shipped-ensemble-beam",
+                     "limit": args.limit,
+                     "decode": (args.decode if args.system == "han2ids"
+                                else "shipped-grammar-beam8-top5" if args.system == "idscribe"
+                                else "shipped-ensemble-beam"),
                      "tta": not args.no_tta if args.system == "han2ids" else None,
+                     "dialect": getattr(args, "dialect", "raw") if args.system == "han2ids" else None,
                      "reading": "unified" if args.system == "han2ids" else None,
                      "score_note": ("Shipped batched decoder can accumulate extra EOS scores for finished rows; "
                                     "scores are not comparable to single-image CLI confidence"
@@ -222,7 +353,8 @@ def run(args, adapter_factory=None):
             if not torch.cuda.is_available() or args.gpu_index >= torch.cuda.device_count():
                 raise RuntimeError("CUDA memory limit requested but CUDA device is unavailable")
             torch.cuda.set_per_process_memory_fraction(args.cuda_memory_fraction, args.gpu_index)
-        adapter = (adapter_factory or (HanAdapter if args.system == "han2ids" else GlyphAdapter))(args)
+        adapters = {"han2ids": HanAdapter, "glyphstudio": GlyphAdapter, "idscribe": IdscribeAdapter}
+        adapter = (adapter_factory or adapters[args.system])(args)
         metadata["initial_execution"] = adapter.execution()
     except Exception as exc:
         metadata["initialization_error"] = error_text(exc)
@@ -313,9 +445,9 @@ def cuda_fraction(value):
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dataset", type=Path, required=True)
-    p.add_argument("--system", choices=("han2ids", "glyphstudio"), required=True)
+    p.add_argument("--system", choices=("han2ids", "glyphstudio", "idscribe"), required=True)
     p.add_argument("--checkpoint", type=Path, help="trusted han2ids checkpoint")
-    p.add_argument("--app", type=Path, help="extracted GlyphStudio source root")
+    p.add_argument("--app", type=Path, help="extracted GlyphStudio or IDScribe source root")
     p.add_argument("--output", type=Path, required=True, help="new output directory")
     p.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
     p.add_argument("--gpu-index", type=int, default=0)
@@ -324,8 +456,12 @@ def parser():
     p.add_argument("--threads", type=positive, default=4)
     p.add_argument("--batch-size", type=positive, default=1)
     p.add_argument("--limit", type=positive)
-    p.add_argument("--decode", choices=("greedy", "greedy-batched", "beam5"), default="greedy")
+    p.add_argument("--decode", choices=("greedy", "greedy-batched", "beam5", "beam5-batched"), default="greedy")
+    p.add_argument("--dialect", choices=("raw", "zitools"), default="raw", help="han2ids dual-dialect prefix mode")
     p.add_argument("--no-tta", action="store_true", help="han2ids em-box only")
+    p.add_argument("--adapter-dir", type=Path, default=None, help="directory with router.pt and adapter-*.pt")
+    p.add_argument("--router", type=Path, default=None, help="override router.pt path")
+    p.add_argument("--router-threshold", type=float, default=0.65, help="min router confidence to activate an adapter")
     return p
 
 
@@ -339,10 +475,10 @@ def main(argv=None):
             p.error("han2ids requires --checkpoint and disallows --app")
         if args.gpu_index != 0:
             p.error("han2ids accepts only --gpu-index 0")
-        if args.decode == "greedy-batched" and not args.no_tta:
-            p.error("--decode greedy-batched requires --no-tta")
+        if args.decode in ("greedy-batched", "beam5-batched") and not args.no_tta:
+            p.error(f"--decode {args.decode} requires --no-tta")
     elif args.app is None or args.checkpoint is not None:
-        p.error("glyphstudio requires --app and disallows --checkpoint")
+        p.error(f"{args.system} requires --app and disallows --checkpoint")
     elif args.decode != "greedy" or args.no_tta:
         p.error("--decode and --no-tta apply only to han2ids")
     try:
