@@ -161,15 +161,12 @@ class Han2IDS:
         return text if dialect == "raw" else convert_dialect(text, dialect)
 
     @classmethod
-    def _dedup_readings(cls, readings: list[Reading], k: int, *, merge: bool = False) -> list[Reading]:
+    def _dedup_readings(cls, readings: list[Reading], k: int) -> list[Reading]:
         best_by_ids: dict[str, Reading] = {}
         for item in readings:
             prev = best_by_ids.get(item.ids)
             if prev is None or (item.valid, item.confidence) > (prev.valid, prev.confidence):
                 best_by_ids[item.ids] = item
-        if merge:
-            # The decoder ranks merged trees by total probability mass.
-            return sorted(best_by_ids.values(), key=lambda r: r.valid, reverse=True)[:k]
         return sorted(best_by_ids.values(), key=lambda r: (r.valid, r.confidence), reverse=True)[:k]
 
     @torch.no_grad()
@@ -239,7 +236,10 @@ class Han2IDS:
                 views = [batch[indices]]
                 if has_fit:
                     views.append(torch.stack([fitted[i] for i in indices]).to(self.device))
-                beam_lists = generate_beam_batch(self.model, views, self.itos, k=k, prefix_token=prefix, merge=merge)
+                beam_lists = generate_beam_batch(
+                    self.model, views, self.itos, k=k, prefix_token=prefix, merge=merge,
+                    merge_normalize=lambda text: self._normalize_output(text, dialect),
+                )
                 tag = "tta-ens" if has_fit else "em"
                 if adapter:
                     tag += f":{adapter}"
@@ -247,9 +247,9 @@ class Han2IDS:
                     normed = [
                         Reading(nt, float(score), tag, valid_ids(nt))
                         for text, score in readings
-                        for nt in (self._normalize_output(text, dialect),)
+                        for nt in (text if merge else self._normalize_output(text, dialect),)
                     ]
-                    out[i] = self._dedup_readings(normed, k, merge=merge)
+                    out[i] = self._dedup_readings(normed, k)
         finally:
             if self.loaded_adapters:
                 set_adapter(self.model, None)

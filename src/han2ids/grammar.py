@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 import torch
 
@@ -78,20 +79,17 @@ def _tree_key(text: str):
     return text
 
 
-def _merge_equivalent(candidates: list[tuple[str, float, int]]) -> list[tuple[str, float]]:
-    """Merge beam candidates that share the same flattened IDS tree by summing probability mass."""
-    groups: dict[object, tuple[str, float, int]] = {}
-    for text, score, length in candidates:
+def _merge_equivalent(candidates: list[tuple[str, float, int]],
+                      normalize: Callable[[str], str] | None = None) -> list[tuple[str, float]]:
+    """Pool sequence probabilities by tree in the requested output dialect."""
+    groups: dict[object, tuple[str, float]] = {}
+    for text, score, _ in candidates:
+        if normalize is not None:
+            text = normalize(text)
         key = _tree_key(text)
-        if key not in groups:
-            groups[key] = (text, score, length)
-        else:
-            rep_text, old_score, rep_len = groups[key]
-            hi = max(old_score, score)
-            merged = hi + math.log(math.exp(old_score - hi) + math.exp(score - hi))
-            groups[key] = (rep_text, merged, rep_len)
-    ordered = sorted(groups.values(), key=lambda item: item[1], reverse=True)
-    return [(text, math.exp(score / max(1, length))) for text, score, length in ordered]
+        rep, mass = groups.get(key, (text, 0.0))
+        groups[key] = (rep, mass + math.exp(score))
+    return sorted(groups.values(), key=lambda item: item[1], reverse=True)
 
 
 @torch.no_grad()
@@ -138,11 +136,12 @@ def generate_beam(model, image: torch.Tensor, itos: list[str], k: int = 3, max_l
 @torch.no_grad()
 def generate_beam_batch(model, images: torch.Tensor | list[torch.Tensor] | tuple[torch.Tensor, ...],
                         itos: list[str], k: int = 5, max_len: int = 48, prefix_token: int | None = None,
-                        *, merge: bool = False) -> list[list[tuple[str, float]]]:
+                        *, merge: bool = False,
+                        merge_normalize: Callable[[str], str] | None = None) -> list[list[tuple[str, float]]]:
     """Decode a batch, optionally averaging predictions over aligned views."""
     views = list(images) if isinstance(images, (list, tuple)) else [images]
     return generate_beam_ensemble([(model, view) for view in views], itos, k=k, max_len=max_len,
-                                  prefix_token=prefix_token, merge=merge)
+                                  prefix_token=prefix_token, merge=merge, merge_normalize=merge_normalize)
 
 
 @torch.no_grad()
@@ -154,8 +153,13 @@ def generate_beam_ensemble(
     prefix_token: int | None = None,
     *,
     merge: bool = False,
+    merge_normalize: Callable[[str], str] | None = None,
 ):
-    """Probability-averaged beam search across views and/or checkpoints."""
+    """Average probabilities across views or checkpoints.
+
+    With merge enabled, scores are summed sequence probabilities for completed
+    beams. Otherwise each score is the geometric mean of token probabilities.
+    """
     if not model_image_pairs:
         raise ValueError("model_image_pairs must be nonempty")
     if k < 1:
@@ -230,7 +234,7 @@ def generate_beam_ensemble(
                 seen.add(text)
                 raw.append((text, score, max(1, len(seq_ids) - len(initial))))
         if merge:
-            results.append(_merge_equivalent(raw)[:k])
+            results.append(_merge_equivalent(raw, merge_normalize)[:k])
         else:
             results.append([(text, math.exp(score / length)) for text, score, length in raw[:k]])
     return results

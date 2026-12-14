@@ -34,9 +34,9 @@ def test_batch_topk_uses_optional_views_and_preserves_merged_order(monkeypatch):
     reader.route_tensors = lambda batch: ["regular"] * len(batch)
     calls = []
 
-    def beam(_model, views, _itos, k, prefix_token, merge):
+    def beam(_model, views, _itos, k, prefix_token, merge, merge_normalize):
         calls.append((len(views), len(views[0]), prefix_token, merge))
-        return [[("⿰日月", 0.5), ("⿰木日", 0.6)] for _ in views[0]]
+        return [[("⿰日月", 0.55 if merge else 0.3), ("⿰木日", 0.4)] for _ in views[0]]
 
     monkeypatch.setattr(infer, "generate_beam_batch", beam)
     blank = Image.new("L", (32, 32), 255)

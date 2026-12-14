@@ -145,6 +145,19 @@ def test_beam_batch_caches_encoder_merges_equivalent_trees():
     assert merged[0][1] <= 1.0
 
 
+def test_merge_ranks_by_total_mass_after_dialect_conversion():
+    from han2ids.dialects import convert_dialect
+    from han2ids.grammar import _merge_equivalent
+
+    merged = _merge_equivalent([
+        ("⿰木日", math.log(0.4), 4),
+        ("⿻[1:]⿲木日月火", math.log(0.3), 7),
+        ("⿻⿰木⿰日月火", math.log(0.2), 8),
+    ], lambda text: convert_dialect(text, "unicode"))
+    assert [text for text, _ in merged] == ["⿻⿲木日月火", "⿰木日"]
+    assert [mass for _, mass in merged] == pytest.approx([0.5, 0.4])
+
+
 def test_merge_preserves_operator_parameters_around_equivalent_subtrees():
     from han2ids.grammar import _merge_equivalent
 
