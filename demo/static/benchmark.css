@@ -402,6 +402,14 @@
   border-radius: var(--ui-radius-lg);
 }
 
+.board-scroll:empty {
+  display: none;
+}
+
+.board-scroll p {
+  margin: var(--ui-space-lg);
+}
+
 .board-scroll table {
   inline-size: 100%;
   border-spacing: 0;
@@ -502,6 +510,7 @@
   .board-scroll tr > :nth-child(2) {
     position: sticky;
     inset-inline-start: 0;
+    z-index: 1;
     background: var(--ui-color-surface);
     white-space: normal;
     min-inline-size: 9rem;
@@ -509,12 +518,16 @@
     box-shadow: 1px 0 var(--ui-color-border);
   }
 
+  .board-scroll thead th:nth-child(2),
+  .board-scroll tbody tr:hover th {
+    background: var(--ui-color-surface-sunken);
+  }
+
   .topbar,
   .topbar-actions {
     flex-wrap: wrap;
   }
 }
-
 
 @media (max-width: 620px) {
   .topbar .nav-link[aria-current='page'] {

@@ -27,14 +27,17 @@ async function loadBoard() {
     leaderboard = await response.json();
     renderBoard();
   } catch {
-    board.textContent = t('bench.failed');
+    board.replaceChildren(element('p', { textContent: t('bench.failed'), dataset: { i18n: 'bench.failed' } }));
   }
 }
 
 function renderBoard() {
   if (!leaderboard) return;
   const { images, characters } = leaderboard;
-  document.querySelector('#board-count').textContent = t('bench.count', { images, characters });
+  const locale = document.documentElement.lang;
+  document.querySelector('#board-count').textContent = t('bench.count', {
+    images: images.toLocaleString(locale), characters: characters.toLocaleString(locale),
+  });
   const headings = ['rank', 'model'].map(key =>
     element('th', { scope: 'col', textContent: t(`bench.${key}`) }));
   for (const key of metrics) {

@@ -41,14 +41,14 @@ python3 -m benchmark.leaderboard score predictions.jsonl
 
 ## Submit a model
 
-Open a pull request with the prediction file in [entries](entries/), a model name and relative path in [models.json](entries/models.json), and a run note below. Include the model version, weights or release link, inference command, preprocessing, decoding, IDS conversion, external resources and any known training or tuning overlap. For a pipeline, identify each stage and the underlying weights.
+Open a pull request with the prediction file in [entries](entries/), a model name and path relative to `benchmark/` (such as `entries/reader-v1.jsonl`) in [models.json](entries/models.json), and a run note below. Include the model version, weights or release link, inference command, preprocessing, decoding, IDS conversion, external resources and any known training or tuning overlap. For a pipeline, identify each stage and the underlying weights.
 
-Run `python3 -m benchmark.leaderboard build` and include both generated tables in the pull request. Maintainers reproduce scores from the submitted predictions with the frozen v1 scorer and review the run note before listing the entry. Submit data only, with permission to redistribute it.
+Run `python3 -m benchmark.leaderboard build` and commit the regenerated `benchmark/LEADERBOARD.md` and `demo/static/leaderboard.json`. Maintainers reproduce scores from the submitted predictions with the frozen v1 scorer and review the run note before listing the entry. Submit data only, with permission to redistribute it.
 
 ## Ranking rules
 
 - Generate predictions from the image alone. Sample IDs, hashes, reference labels and other entries' outputs may never supply answers. Runs trained or tuned on these evaluation images or their answer pairs belong outside the ranking.
-- Every sample must appear once. Missing, extra or repeated IDs invalidate the submission. Ranks start at 1 and are consecutive. Failed reads score zero.
+- Every sample must appear once. Missing, extra or repeated IDs invalidate the submission. Ranks start at 1 and are consecutive. Repeated strings consume a slot. Failed reads score zero.
 - Exact match compares the first prediction directly with the preferred reference string. Top 5 counts a hit anywhere in the submitted list. The scorer applies no dialect conversion. Report any conversion used by the reader.
 - Each character contributes equally after averaging its available font images. Rank uses exact match rounded to two decimal percentage points. Ties share a rank. Component F1 and tree similarity use the first prediction and the [protocol's eligibility rules](PROTOCOL.md).
 - This open benchmark measures agreement with a specific IDS convention on clean type. Label ambiguity, different decomposition depths and unknown training exposure limit comparisons. See the [font and label credits](../NOTICE.md), [sampling record](results/candidates/dataset/subset.json), [source and review notes](RESULTS.md#ranked-candidates) and [training overlap audit](../docs/leak.md).
@@ -66,6 +66,8 @@ python3 -m benchmark.infer --system han2ids --dataset challenge --output run-v07
   --checkpoint models/han2ids-v0.7.pt --device cuda --no-tta --decode beam5-batched --batch-size 16
 python3 -m benchmark.infer --system han2ids --dataset challenge --output run-v013 \
   --checkpoint models/han2ids-v0.13-zitools.pt --device cuda --no-tta --dialect zitools --decode beam5-batched --batch-size 16
+python3 -m benchmark.leaderboard score run-v07/predictions.jsonl
+python3 -m benchmark.leaderboard score run-v013/predictions.jsonl
 ```
 
 The published files retain IDs, status, ranks and texts. The scorer reports the SHA-256 of the submitted bytes, so extra inference metadata changes the digest.

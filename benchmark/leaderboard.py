@@ -39,7 +39,7 @@ def manifest(name):
 
 def prepare(destination: Path):
     """Copy only verified competition pixels and the input manifest."""
-    if destination.exists():
+    if destination.exists() or destination.is_symlink():
         raise FileExistsError(f"Choose a new directory: {destination}")
     inputs = manifest("inputs")
     expected = {row["image"]: row["image_sha256"] for row in parse_jsonl(inputs, "inputs")}
@@ -92,10 +92,12 @@ def score(path: Path):
 
 def standings():
     models = json.loads((ROOT / "entries/models.json").read_text(encoding="utf-8"))
-    if not models:
-        raise ValueError("The model registry is empty")
+    if not isinstance(models, dict) or not models:
+        raise ValueError("Expected a nonempty model registry")
     entries = []
     for model, filename in models.items():
+        if not model.strip() or not isinstance(filename, str):
+            raise ValueError("Each registry entry needs a model name and a prediction path")
         path = (ROOT / filename).resolve()
         if not path.is_relative_to(ROOT) or path.suffix != ".jsonl" or path.relative_to(ROOT).as_posix() != filename:
             raise ValueError(f"Expected a relative JSONL path inside benchmark: {filename}")
@@ -125,7 +127,10 @@ def build():
         lines.append(f"| {entry['rank']} | [{entry['model']}]({entry['path']}) | {cells} |")
     guide = ROOT / "LEADERBOARD.md"
     start, end = "<!-- standings -->", "<!-- /standings -->"
-    before, rest = guide.read_text(encoding="utf-8").split(start)
+    text = guide.read_text(encoding="utf-8")
+    if text.count(start) != 1 or text.count(end) != 1 or text.index(end) < text.index(start):
+        raise ValueError("Expected one pair of standings markers in LEADERBOARD.md")
+    before, rest = text.split(start)
     _, after = rest.split(end)
     target.write_text(json.dumps(board, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     guide.write_text(before + start + "\n\n" + "\n".join(lines) + "\n\n" + end + after, encoding="utf-8")
