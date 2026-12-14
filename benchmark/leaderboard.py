@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -16,10 +17,21 @@ SCORER_HASHES = {
     "score.py": "6d40a0ce7b1808359149ca2ea0dce077a4ce2e8b6710b1c87409987aa8062dbe",
     "ids_evaluator.py": "2f203a97ae1ce4435e2fd57cbedfd8194390e0b949adcb689046c7b4fff6618f",
 }
-DATASET = RESULTS / "candidates" / "dataset"
-HASHES = {
-    "inputs": "e93587b92dd0af5870e06f7dbec4921ba11e37ce2ab0226ff462c43974455d87",
-    "references": "87b2ae221fe6a1c0e607ea2a757cc383e94d7d6962e0b7ac4df23f7c63135aa6",
+TRACKS = {
+    "clean": {
+        "dataset": "candidates",
+        "inputs": "e93587b92dd0af5870e06f7dbec4921ba11e37ce2ab0226ff462c43974455d87",
+        "references": "87b2ae221fe6a1c0e607ea2a757cc383e94d7d6962e0b7ac4df23f7c63135aa6",
+        "registry": "entries/models.json",
+        "title": "Clean renders",
+    },
+    "styles": {
+        "dataset": "styles",
+        "inputs": "92320e61b3df88bbaa8d7641db8f59753b17870b451410af04758035ce269dd7",
+        "references": "7c6f6d7e1d9d243de167bc62e88f17c86b92f890aa24b458b6a3dee406a7659d",
+        "registry": "entries/styles/models.json",
+        "title": "Matched styles",
+    },
 }
 METRICS = {
     "exact": "raw_exact",
@@ -29,21 +41,21 @@ METRICS = {
 }
 
 
-def manifest(name):
-    path = DATASET / f"{name}.jsonl"
+def manifest(track, name):
+    path = RESULTS / TRACKS[track]["dataset"] / "dataset" / f"{name}.jsonl"
     data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != HASHES[name]:
+    if hashlib.sha256(data).hexdigest() != TRACKS[track][name]:
         raise ValueError(f"{path.name} differs from the v1 manifest")
     return data
 
 
-def prepare(destination: Path):
+def prepare(destination: Path, track="clean"):
     """Copy only verified competition pixels and the input manifest."""
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f"Choose a new directory: {destination}")
-    inputs = manifest("inputs")
+    inputs = manifest(track, "inputs")
     expected = {row["image"]: row["image_sha256"] for row in parse_jsonl(inputs, "inputs")}
-    archive = RESULTS / "clean" / "dataset" / "images.tar.gz"
+    archive = RESULTS / track / "dataset" / "images.tar.gz"
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as staging:
         dataset = Path(staging) / "dataset"
@@ -62,13 +74,13 @@ def prepare(destination: Path):
         dataset.rename(destination)
 
 
-def score(path: Path):
+def score(path: Path, track="clean"):
     for name, digest in SCORER_HASHES.items():
         source = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
         if hashlib.sha256(source).hexdigest() != digest:
             raise ValueError(f"{name} differs from the IDS OCR v1 scorer")
     data = path.read_bytes()
-    predictions = parse_jsonl(data, path)
+    predictions = parse_jsonl(gzip.decompress(data) if path.suffix == ".gz" else data, path)
     for row in predictions:
         candidates = row.get("candidates")
         if not isinstance(candidates, list) or len(candidates) > 5:
@@ -77,11 +89,12 @@ def score(path: Path):
             text = candidate.get("text") if isinstance(candidate, dict) else None
             if not isinstance(text, str) or not text.strip():
                 raise ValueError("Each candidate needs a nonempty text string")
-    inputs = parse_jsonl(manifest("inputs"), "inputs")
-    refs = parse_jsonl(manifest("references"), "references")
+    inputs = parse_jsonl(manifest(track, "inputs"), "inputs")
+    refs = parse_jsonl(manifest(track, "references"), "references")
     result = score_runs(inputs, refs, {"entry": predictions})["runs"]["entry"]["aggregate"]
     return {
         "benchmark": "ids-ocr-v1",
+        "track": track,
         "images": result["sample_count"],
         "characters": result["character_count"],
         "predictions_sha256": hashlib.sha256(data).hexdigest(),
@@ -90,8 +103,8 @@ def score(path: Path):
     }
 
 
-def standings():
-    models = json.loads((ROOT / "entries/models.json").read_text(encoding="utf-8"))
+def standings(track="clean"):
+    models = json.loads((ROOT / TRACKS[track]["registry"]).read_text(encoding="utf-8"))
     if not isinstance(models, dict) or not models:
         raise ValueError("Expected a nonempty model registry")
     entries = []
@@ -99,9 +112,9 @@ def standings():
         if not model.strip() or not isinstance(filename, str):
             raise ValueError("Each registry entry needs a model name and a prediction path")
         path = (ROOT / filename).resolve()
-        if not path.is_relative_to(ROOT) or path.suffix != ".jsonl" or path.relative_to(ROOT).as_posix() != filename:
+        if not path.is_relative_to(ROOT) or not filename.endswith((".jsonl", ".jsonl.gz")) or path.relative_to(ROOT).as_posix() != filename:
             raise ValueError(f"Expected a relative JSONL path inside benchmark: {filename}")
-        result = score(path)
+        result = score(path, track)
         entries.append({"model": model, "path": filename, "sha256": result["predictions_sha256"],
                         "scores": result["scores"]})
     entries.sort(key=lambda entry: -entry["scores"]["exact"])
@@ -116,15 +129,24 @@ def standings():
             "characters": result["characters"], "entries": entries}
 
 
-def build():
-    board = standings()
-    target = ROOT.parent / "demo/static/leaderboard.json"
+def table(board):
     lines = ["| Rank | Model · predictions | Exact | Top 5 | Component F1 | Tree similarity |",
              "| ---: | :--- | ---: | ---: | ---: | ---: |"]
     for entry in board["entries"]:
         scores = entry["scores"]
         cells = " | ".join(f"{scores[key]:.2f}%" for key in METRICS)
         lines.append(f"| {entry['rank']} | [{entry['model']}]({entry['path']}) | {cells} |")
+    return "\n".join(lines)
+
+
+def build():
+    boards = {track: standings(track) for track in TRACKS}
+    tables = []
+    for track, board in boards.items():
+        title = TRACKS[track]["title"]
+        tables.append(f"### {title} · {board['images']:,} images · {board['characters']} characters")
+        tables.append(table(board))
+    target = ROOT.parent / "demo/static/leaderboard.json"
     guide = ROOT / "LEADERBOARD.md"
     start, end = "<!-- standings -->", "<!-- /standings -->"
     text = guide.read_text(encoding="utf-8")
@@ -132,24 +154,26 @@ def build():
         raise ValueError("Expected one pair of standings markers in LEADERBOARD.md")
     before, rest = text.split(start)
     _, after = rest.split(end)
-    target.write_text(json.dumps(board, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    guide.write_text(before + start + "\n\n" + "\n".join(lines) + "\n\n" + end + after, encoding="utf-8")
+    target.write_text(json.dumps(boards, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    guide.write_text(before + start + "\n\n" + "\n\n".join(tables) + "\n\n" + end + after, encoding="utf-8")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("prepare").add_argument("destination", type=Path)
-    commands.add_parser("score").add_argument("predictions", type=Path)
+    for command, argument in (("prepare", "destination"), ("score", "predictions")):
+        sub = commands.add_parser(command)
+        sub.add_argument(argument, type=Path)
+        sub.add_argument("--track", choices=TRACKS, default="clean")
     commands.add_parser("build")
     args = parser.parse_args()
     try:
         if args.command == "prepare":
-            prepare(args.destination)
+            prepare(args.destination, args.track)
         elif args.command == "build":
             build()
         else:
-            print(json.dumps(score(args.predictions), indent=2))
+            print(json.dumps(score(args.predictions, args.track), indent=2))
     except (OSError, ValueError, tarfile.TarError) as exc:
         parser.error(str(exc))
 
