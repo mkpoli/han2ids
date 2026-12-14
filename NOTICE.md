@@ -17,6 +17,9 @@ The benchmark bundles contain rendered images, not font programs.
 The labels are BabelStone IDS by Andrew West, public domain. `data/babelstone-ids.tsv.gz` is a
 compiled copy of that file.
 
+The demo's character lookup also reads Yi Bai's IDS dataset, MIT, Copyright (c) 2021 Yi Bai; see
+`LICENSES/yi-bai-ids-MIT.txt`. `demo/static/data/README.md` lists the tables and their hashes.
+
 The benchmark evaluator's assigned-character ranges are derived from Unicode 17.0.0
 `UnicodeData.txt`, © 1991–2026 Unicode, Inc., under the Unicode License v3; see
 `LICENSES/Unicode-License-v3.txt`.

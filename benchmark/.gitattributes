@@ -1,0 +1,2 @@
+results/candidates/**/*.jsonl text eol=lf
+entries/*.jsonl text eol=lf

@@ -8,24 +8,48 @@ import numpy as np
 import torch
 from PIL import Image, ImageOps
 
+from .dialects import convert_dialect
 from .forms import unify
 from .grammar import generate, generate_beam_batch, valid_ids
+from .lora import load_adapter, set_adapter
 from .model import GlyphIDS
+from .router import DomainRouter
 from .tokenizer import Vocabulary
 
 SIZE = 224
 
 
 def _gray(image: Image.Image) -> Image.Image:
-    if image.mode in ("LA", "RGBA", "PA"):
-        ground = Image.new("RGBA", image.size, (255, 255, 255, 255))
-        ground.alpha_composite(image.convert("RGBA"))
-        image = ground.convert("L")
+    if not image.width or not image.height:
+        return Image.new("L", image.size)
+    bands = image.getbands()
+    if "A" in bands or "a" in bands or image.info.get("transparency") is not None:
+        # Pillow converts premultiplied grayscale through straight alpha first.
+        if image.mode == "La":
+            image = image.convert("LA")
+        rgba = image.convert("RGBA")
+        alpha = rgba.getchannel("A")
+        image = rgba.convert("L")
+        if alpha.getextrema()[0] <= 127:
+            # Only invert uniformly light artwork. A white card with dark ink
+            # inside a transparent margin already has the correct polarity.
+            visible = np.asarray(alpha) > 127
+            if visible.any() and np.asarray(image)[visible].min() > 127:
+                image = ImageOps.invert(image)
+        image = Image.composite(image, Image.new("L", image.size, 255), alpha)
     else:
         image = image.convert("L")
     array = np.asarray(image)
-    if array.mean() < 127:
-        image = ImageOps.invert(image)
+    # Even a narrow white margin identifies the paper around heavy ink.
+    border = np.concatenate([array[0], array[-1], array[:, 0], array[:, -1]])
+    if np.median(border) < 127:
+        # A one- or two-pixel dark frame may be the outline of a tight crop.
+        height, width = array.shape
+        inset = min(2, (min(height, width) - 1) // 2)
+        inner = array[inset:height - inset, inset:width - inset]
+        ring = np.concatenate([inner[0], inner[-1], inner[:, 0], inner[:, -1]])
+        if array.mean() < 127 or np.median(ring) < 127:
+            image = ImageOps.invert(image)
     return image
 
 
@@ -70,89 +94,167 @@ class Reading:
     def unified(self) -> str:
         return unify(self.ids)
 
+    def as_dialect(self, dialect: str, *, strict: bool = False) -> str:
+        return convert_dialect(self.ids, dialect, strict=strict)
+
 
 class Han2IDS:
-    def __init__(self, checkpoint: str | Path = "models/han2ids-v0.5.pt", device: str | None = None):
+    def __init__(
+        self,
+        checkpoint: str | Path = "models/han2ids-v0.7.pt",
+        device: str | None = None,
+        *,
+        router: str | Path | None = None,
+        adapters: dict[str, str | Path] | None = None,
+        router_threshold: float = 0.65,
+    ):
         path = Path(checkpoint)
         if not path.exists():
             raise FileNotFoundError(f"Checkpoint not found: {path}")
         payload = torch.load(path, map_location="cpu", weights_only=False)
         self.itos = payload["itos"]
         self.vocab = Vocabulary(self.itos)
+        self.prefix_tokens: dict[str, int] = {
+            tok: self.vocab.stoi[tok]
+            for tok in ("<babel>", "<zitools>")
+            if tok in self.vocab.stoi
+        }
         self.model = GlyphIDS(len(self.itos), payload["args"]["encoder"],
                               max_len=payload["args"].get("max_len", 48))
         self.model.load_state_dict(payload["model"])
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.model.to(self.device).eval()
+        self.router: DomainRouter | None = None
+        self.loaded_adapters: set[str] = set()
+        self.router_threshold = float(router_threshold)
+        if router is not None:
+            self.router = DomainRouter.load(router, device=self.device)
+        if adapters:
+            for name, adapter_path in adapters.items():
+                loaded = load_adapter(self.model, adapter_path, adapter_name=name)
+                self.loaded_adapters.add(loaded)
+            set_adapter(self.model, None)
 
     @torch.no_grad()
-    def read(self, image: Image.Image, tta: bool = True, beam_size: int = 5) -> Reading:
-        readings = self.read_topk(image, k=beam_size, tta=tta)
-        if not readings:
-            choices = variants(image)
-            label = "em+fit 0.08" if tta and any(name == "fit 0.08" for name, _ in choices[1:]) else "em"
-            return Reading("", 0.0, label, False)
-        return readings[0]
+    def route_tensors(self, batch: torch.Tensor) -> list[str | None]:
+        """Select adapter name (or None for frozen base) for each tensor in a batch."""
+        if self.router is None or not self.loaded_adapters:
+            return [None] * batch.size(0)
+        set_adapter(self.model, None)
+        memory = self.model.encode(batch)
+        labels, confs = self.router.predict(memory)
+        chosen: list[str | None] = []
+        for label, conf in zip(labels, confs.tolist()):
+            if label != "print-mincho" and label in self.loaded_adapters and conf >= self.router_threshold:
+                chosen.append(label)
+            else:
+                chosen.append(None)
+        return chosen
+
+    def _prefix_for(self, dialect: str) -> int | None:
+        if dialect == "zitools" and "<zitools>" in self.prefix_tokens:
+            return self.prefix_tokens["<zitools>"]
+        return self.prefix_tokens.get("<babel>")
+
+    @staticmethod
+    def _normalize_output(text: str, dialect: str) -> str:
+        return text if dialect == "raw" else convert_dialect(text, dialect)
+
+    @classmethod
+    def _dedup_readings(cls, readings: list[Reading], k: int, *, merge: bool = False) -> list[Reading]:
+        best_by_ids: dict[str, Reading] = {}
+        for item in readings:
+            prev = best_by_ids.get(item.ids)
+            if prev is None or (item.valid, item.confidence) > (prev.valid, prev.confidence):
+                best_by_ids[item.ids] = item
+        if merge:
+            # The decoder ranks merged trees by total probability mass.
+            return sorted(best_by_ids.values(), key=lambda r: r.valid, reverse=True)[:k]
+        return sorted(best_by_ids.values(), key=lambda r: (r.valid, r.confidence), reverse=True)[:k]
 
     @torch.no_grad()
-    def read_greedy(self, image: Image.Image, tta: bool = True) -> Reading:
+    def read(self, image: Image.Image, tta: bool = True, dialect: str = "raw") -> Reading:
         choices = variants(image) if tta else variants(image)[:1]
-        batch = torch.stack([tensor(picture) for _, picture in choices]).to(self.device)
-        tokens, confidence = generate(self.model, batch, self.itos)
-        readings = [
-            Reading(text, float(confidence[i]), name, valid_ids(text))
-            for i, ((name, _), row) in enumerate(zip(choices, tokens))
-            for text in (self.vocab.decode(row.tolist()),)
-        ]
+        adapter = self.route_tensors(tensor(choices[0][1]).unsqueeze(0).to(self.device))[0]
+        prefix = self._prefix_for(dialect)
+        set_adapter(self.model, adapter)
+        try:
+            readings = []
+            for name, picture in choices:
+                tokens, confidence = generate(
+                    self.model, tensor(picture).unsqueeze(0).to(self.device), self.itos, prefix_token=prefix
+                )
+                text = self._normalize_output(self.vocab.decode(tokens[0].tolist()), dialect)
+                readings.append(Reading(text, float(confidence[0]), name, valid_ids(text)))
+        finally:
+            if self.loaded_adapters:
+                set_adapter(self.model, None)
         best = 0
         if not readings[0].valid:
             valid = [i for i, item in enumerate(readings) if item.valid]
             best = max(valid, key=lambda i: readings[i].confidence) if valid else 0
         else:
-            for i in range(1, len(readings)):
-                if readings[i].valid and readings[i].confidence > readings[0].confidence + 0.08:
-                    best = i
+            valid_alts = [i for i in range(1, len(readings)) if readings[i].valid]
+            if valid_alts:
+                best_alt = max(valid_alts, key=lambda i: readings[i].confidence)
+                if readings[best_alt].confidence > readings[0].confidence + 0.08:
+                    best = best_alt
         return readings[best]
 
     @torch.no_grad()
-    def read_topk(self, image: Image.Image, k: int = 3, tta: bool = True) -> list[Reading]:
-        choices = variants(image)
-        if tta:
-            selected = [choices[0]] + [item for item in choices[1:] if item[0] == "fit 0.08"]
-            if len(selected) == 1 and len(choices) > 1:
-                selected.append(choices[1])
-        else:
-            selected = choices[:1]
-        label = "+".join(name for name, _ in selected)
-        views = [tensor(picture).unsqueeze(0).to(self.device) for _, picture in selected]
-        readings = generate_beam_batch(self.model, views, self.itos, k=k, merge=True)[0]
-        return [Reading(text, float(score), label, valid_ids(text)) for text, score in readings]
+    def read_topk(
+        self, image: Image.Image, k: int = 3, tta: bool = True, dialect: str = "raw", *, merge: bool = False
+    ) -> list[Reading]:
+        """Read one image, optionally summing probabilities of equivalent same-axis trees."""
+        readings, _ = self.read_batch_topk([image], k=k, dialect=dialect, tta=tta, merge=merge)
+        # Single-image variant names describe preprocessing only.
+        for item in readings[0]:
+            item.variant = item.variant.partition(":")[0]
+        return readings[0]
 
     @torch.no_grad()
-    def read_batch(self, images: list[Image.Image], k: int = 5, tta: bool = True) -> list[list[Reading]]:
+    def read_batch_topk(
+        self, images: list[Image.Image], k: int = 5, dialect: str = "raw", *,
+        tta: bool = False, merge: bool = False,
+    ) -> tuple[list[list[Reading]], list[str | None]]:
+        """Route each image and optionally average the em-box and 8% margin views."""
         if not images:
-            return []
-        if not tta:
-            batch = torch.stack([tensor(variants(image)[0][1]) for image in images]).to(self.device)
-            grouped = generate_beam_batch(self.model, batch, self.itos, k=k, merge=True)
-            return [[Reading(text, float(score), "em", valid_ids(text)) for text, score in items]
-                    for items in grouped]
-        em_tensors, fit_tensors, labels = [], [], []
-        for image in images:
+            return [], []
+        em, fitted = [], {}
+        for i, image in enumerate(images):
             choices = variants(image)
-            em_tensors.append(tensor(choices[0][1]))
-            fit = next((picture for name, picture in choices[1:] if name == "fit 0.08"), None)
-            if fit is None:
-                fit_tensors.append(tensor(choices[0][1]))
-                labels.append("em")
-            else:
-                fit_tensors.append(tensor(fit))
-                labels.append("em+fit 0.08")
-        views = [torch.stack(em_tensors).to(self.device), torch.stack(fit_tensors).to(self.device)]
-        grouped = generate_beam_batch(self.model, views, self.itos, k=k, merge=True)
-        return [[Reading(text, float(score), label, valid_ids(text)) for text, score in items]
-                for label, items in zip(labels, grouped)]
+            em.append(tensor(choices[0][1]))
+            if tta and len(choices) > 1:
+                fitted[i] = tensor(choices[2 if len(choices) > 2 else 1][1])
+        batch = torch.stack(em).to(self.device)
+        chosen = self.route_tensors(batch)
+        prefix = self._prefix_for(dialect)
+        grouped: dict[tuple[str | None, bool], list[int]] = {}
+        for idx, adapter in enumerate(chosen):
+            grouped.setdefault((adapter, idx in fitted), []).append(idx)
+        out: list[list[Reading]] = [[] for _ in range(len(images))]
+        try:
+            for (adapter, has_fit), indices in grouped.items():
+                set_adapter(self.model, adapter)
+                views = [batch[indices]]
+                if has_fit:
+                    views.append(torch.stack([fitted[i] for i in indices]).to(self.device))
+                beam_lists = generate_beam_batch(self.model, views, self.itos, k=k, prefix_token=prefix, merge=merge)
+                tag = "tta-ens" if has_fit else "em"
+                if adapter:
+                    tag += f":{adapter}"
+                for i, readings in zip(indices, beam_lists):
+                    normed = [
+                        Reading(nt, float(score), tag, valid_ids(nt))
+                        for text, score in readings
+                        for nt in (self._normalize_output(text, dialect),)
+                    ]
+                    out[i] = self._dedup_readings(normed, k, merge=merge)
+        finally:
+            if self.loaded_adapters:
+                set_adapter(self.model, None)
+        return out, chosen
 
-    def read_path(self, path: str | Path, tta: bool = True) -> Reading:
+    def read_path(self, path: str | Path, tta: bool = True, dialect: str = "raw") -> Reading:
         with Image.open(path) as image:
-            return self.read(image, tta=tta)
+            return self.read(image, tta=tta, dialect=dialect)

@@ -146,10 +146,11 @@ Position = tuple[tuple[str, int], ...]
 
 @dataclass(frozen=True)
 class FamilyRule:
-    """Allow direct substitutions at exact paths or terminal parent/child contexts."""
+    """Allow direct substitutions at exact paths, terminal contexts, or any non-root position."""
     components: frozenset[str]
     positions: frozenset[Position] = frozenset()
     contexts: frozenset[tuple[str, int]] = frozenset()
+    any_position: bool = False
 
 
 @dataclass(frozen=True)
@@ -260,7 +261,7 @@ def _components(tree: Tree) -> Counter[str]:
 def _family_match(a: Tree, b: Tree, rules: Sequence[FamilyRule], path: Position = ()) -> bool:
     if isinstance(a, Leaf) and isinstance(b, Leaf):
         return a == b or bool(path) and any(
-            (path in rule.positions or path[-1] in rule.contexts)
+            (rule.any_position or path in rule.positions or path[-1] in rule.contexts)
             and a.component in rule.components and b.component in rule.components
             for rule in rules)
     if not isinstance(a, Node) or not isinstance(b, Node):

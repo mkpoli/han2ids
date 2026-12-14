@@ -1,0 +1,158 @@
+"""Prepare the public IDS OCR challenge and score one ranked prediction file."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import tarfile
+from tempfile import TemporaryDirectory
+
+from .score import parse_jsonl, score_runs
+
+ROOT = Path(__file__).resolve().parent
+RESULTS = ROOT / "results"
+SCORER_HASHES = {
+    "score.py": "6d40a0ce7b1808359149ca2ea0dce077a4ce2e8b6710b1c87409987aa8062dbe",
+    "ids_evaluator.py": "2f203a97ae1ce4435e2fd57cbedfd8194390e0b949adcb689046c7b4fff6618f",
+}
+DATASET = RESULTS / "candidates" / "dataset"
+HASHES = {
+    "inputs": "e93587b92dd0af5870e06f7dbec4921ba11e37ce2ab0226ff462c43974455d87",
+    "references": "87b2ae221fe6a1c0e607ea2a757cc383e94d7d6962e0b7ac4df23f7c63135aa6",
+}
+METRICS = {
+    "exact": "raw_exact",
+    "top5": "recall_at_5",
+    "f1": "component_f1",
+    "tree": "tree_edit_similarity",
+}
+
+
+def manifest(name):
+    path = DATASET / f"{name}.jsonl"
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != HASHES[name]:
+        raise ValueError(f"{path.name} differs from the v1 manifest")
+    return data
+
+
+def prepare(destination: Path):
+    """Copy only verified competition pixels and the input manifest."""
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(f"Choose a new directory: {destination}")
+    inputs = manifest("inputs")
+    expected = {row["image"]: row["image_sha256"] for row in parse_jsonl(inputs, "inputs")}
+    archive = RESULTS / "clean" / "dataset" / "images.tar.gz"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=destination.parent) as staging:
+        dataset = Path(staging) / "dataset"
+        (dataset / "images").mkdir(parents=True)
+        (dataset / "inputs.jsonl").write_bytes(inputs)
+        with tarfile.open(archive, "r|gz") as images:
+            for member in images:
+                if member.name not in expected or not member.isfile():
+                    continue
+                pixels = images.extractfile(member).read()
+                if hashlib.sha256(pixels).hexdigest() != expected.pop(member.name):
+                    raise ValueError(f"Corrupt image: {member.name}")
+                (dataset / member.name).write_bytes(pixels)
+        if expected:
+            raise ValueError(f"Missing {len(expected)} images")
+        dataset.rename(destination)
+
+
+def score(path: Path):
+    for name, digest in SCORER_HASHES.items():
+        source = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
+        if hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"{name} differs from the IDS OCR v1 scorer")
+    data = path.read_bytes()
+    predictions = parse_jsonl(data, path)
+    for row in predictions:
+        candidates = row.get("candidates")
+        if not isinstance(candidates, list) or len(candidates) > 5:
+            raise ValueError("Expected a list of at most five candidates per image")
+        for candidate in candidates:
+            text = candidate.get("text") if isinstance(candidate, dict) else None
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError("Each candidate needs a nonempty text string")
+    inputs = parse_jsonl(manifest("inputs"), "inputs")
+    refs = parse_jsonl(manifest("references"), "references")
+    result = score_runs(inputs, refs, {"entry": predictions})["runs"]["entry"]["aggregate"]
+    return {
+        "benchmark": "ids-ocr-v1",
+        "images": result["sample_count"],
+        "characters": result["character_count"],
+        "predictions_sha256": hashlib.sha256(data).hexdigest(),
+        "scores": {key: round(100 * result["scores"][metric]["character_macro"], 2)
+                   for key, metric in METRICS.items()},
+    }
+
+
+def standings():
+    models = json.loads((ROOT / "entries/models.json").read_text(encoding="utf-8"))
+    if not isinstance(models, dict) or not models:
+        raise ValueError("Expected a nonempty model registry")
+    entries = []
+    for model, filename in models.items():
+        if not model.strip() or not isinstance(filename, str):
+            raise ValueError("Each registry entry needs a model name and a prediction path")
+        path = (ROOT / filename).resolve()
+        if not path.is_relative_to(ROOT) or path.suffix != ".jsonl" or path.relative_to(ROOT).as_posix() != filename:
+            raise ValueError(f"Expected a relative JSONL path inside benchmark: {filename}")
+        result = score(path)
+        entries.append({"model": model, "path": filename, "sha256": result["predictions_sha256"],
+                        "scores": result["scores"]})
+    entries.sort(key=lambda entry: -entry["scores"]["exact"])
+    previous = None
+    for index, entry in enumerate(entries, 1):
+        exact = entry["scores"]["exact"]
+        if exact != previous:
+            rank = index
+            previous = exact
+        entry["rank"] = rank
+    return {"benchmark": result["benchmark"], "images": result["images"],
+            "characters": result["characters"], "entries": entries}
+
+
+def build():
+    board = standings()
+    target = ROOT.parent / "demo/static/leaderboard.json"
+    lines = ["| Rank | Model · predictions | Exact | Top 5 | Component F1 | Tree similarity |",
+             "| ---: | :--- | ---: | ---: | ---: | ---: |"]
+    for entry in board["entries"]:
+        scores = entry["scores"]
+        cells = " | ".join(f"{scores[key]:.2f}%" for key in METRICS)
+        lines.append(f"| {entry['rank']} | [{entry['model']}]({entry['path']}) | {cells} |")
+    guide = ROOT / "LEADERBOARD.md"
+    start, end = "<!-- standings -->", "<!-- /standings -->"
+    text = guide.read_text(encoding="utf-8")
+    if text.count(start) != 1 or text.count(end) != 1 or text.index(end) < text.index(start):
+        raise ValueError("Expected one pair of standings markers in LEADERBOARD.md")
+    before, rest = text.split(start)
+    _, after = rest.split(end)
+    target.write_text(json.dumps(board, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    guide.write_text(before + start + "\n\n" + "\n".join(lines) + "\n\n" + end + after, encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("prepare").add_argument("destination", type=Path)
+    commands.add_parser("score").add_argument("predictions", type=Path)
+    commands.add_parser("build")
+    args = parser.parse_args()
+    try:
+        if args.command == "prepare":
+            prepare(args.destination)
+        elif args.command == "build":
+            build()
+        else:
+            print(json.dumps(score(args.predictions), indent=2))
+    except (OSError, ValueError, tarfile.TarError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
