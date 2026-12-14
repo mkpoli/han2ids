@@ -3,5 +3,6 @@
   "han2ids v0.5": "results/candidates/runs/candidates-han-v05/predictions.jsonl",
   "han2ids v0.13-zitools": "entries/han2ids-v013-zitools.jsonl",
   "IDScribe v1.0.0 (Kushim-Jiang)": "entries/idscribe-v1.jsonl",
-  "PP-OCRv6 Hanzi IDS (fang718)": "results/candidates/runs/candidates-glyphstudio/predictions.jsonl"
+  "PP-OCRv6 Hanzi IDS (fang718)": "results/candidates/runs/candidates-glyphstudio/predictions.jsonl",
+  "han2ids v0.7 (two views)": "entries/han2ids-v07-pooled.jsonl"
 }

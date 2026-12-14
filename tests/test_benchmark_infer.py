@@ -446,3 +446,26 @@ def test_chise_ids_recognizer_main_mlx_adapter(tmp_path, monkeypatch):
     assert meta["initial_execution"]["backend"] == "mlx"
     assert len(meta["files_sha256"]) == 1
     assert records(args.output)[0]["candidates"] == [{"text": "⿱宀子", "rank": 1}]
+
+
+def test_pooled_beams_use_unified_trees_and_requested_views():
+    calls = []
+
+    def read(images, **settings):
+        calls.append(settings)
+        item = types.SimpleNamespace(ids="⿰日月", confidence=0.4, variant="em", valid=True)
+        return [[item] for _ in images], [None] * len(images)
+
+    adapter = infer.HanAdapter.__new__(infer.HanAdapter)
+    adapter.decode, adapter.dialect, adapter.tta = "beam5-pooled", "raw", True
+    adapter.prefix_token = None
+    adapter.reader = types.SimpleNamespace(read_batch_topk=read)
+    adapter.unify = lambda text: text
+    output = adapter.predict([None, None])
+    assert len(output) == 2 and output[0][0]["score"] == 0.4
+    adapter.dialect, adapter.tta = "zitools", False
+    adapter.predict([None])
+    assert calls == [
+        {"k": 5, "dialect": "unified", "tta": True, "merge": True},
+        {"k": 5, "dialect": "zitools", "tta": False, "merge": True},
+    ]

@@ -169,6 +169,13 @@ class HanAdapter:
             return [[{"text": self.unify(text), "raw_text": text, "score": float(confidence[i]), "variant": "em",
                       "valid": bool(self.valid_ids(text))}]
                     for i, text in enumerate(self.reader.vocab.decode(row.tolist()) for row in tokens)]
+        if self.decode == "beam5-pooled":
+            readings, _ = self.reader.read_batch_topk(
+                images, k=5, tta=self.tta, merge=True,
+                dialect="unified" if self.dialect == "raw" else self.dialect,
+            )
+            return [[{"text": self.unify(x.ids), "score": float(x.confidence),
+                      "variant": x.variant, "valid": x.valid} for x in group] for group in readings]
         if self.decode == "beam5-batched":
             if getattr(self.reader, "router", None) is not None and getattr(self.reader, "loaded_adapters", None):
                 batch_readings, _ = self.reader.read_batch_topk(images, k=5, **dialect_kw)
@@ -691,7 +698,8 @@ def parser():
     p.add_argument("--threads", type=positive, default=4)
     p.add_argument("--batch-size", type=positive, default=1)
     p.add_argument("--limit", type=positive)
-    p.add_argument("--decode", choices=("greedy", "greedy-batched", "beam5", "beam5-batched"), default="greedy")
+    p.add_argument("--decode", choices=("greedy", "greedy-batched", "beam5", "beam5-batched", "beam5-pooled"),
+                   default="greedy", help="beam5-pooled sums equivalent tree probabilities across completed beams")
     p.add_argument("--dialect", choices=("raw", "zitools"), default="raw", help="han2ids dual-dialect prefix mode")
     p.add_argument("--no-tta", action="store_true", help="han2ids em-box only")
     p.add_argument("--adapter-dir", type=Path, default=None, help="directory with router.pt and adapter-*.pt")
