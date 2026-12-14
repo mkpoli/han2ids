@@ -11,20 +11,22 @@
 | Rank | Model · predictions | Exact | Top 5 | Component F1 | Tree similarity |
 | ---: | :--- | ---: | ---: | ---: | ---: |
 | 1 | [han2ids v0.7](entries/han2ids-v07.jsonl) | 86.33% | 92.38% | 92.40% | 93.82% |
-| 2 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 84.11% | 90.82% | 91.15% | 92.94% |
-| 3 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 86.91% | 85.25% | 88.16% |
-| 4 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 74.35% | 84.08% | 86.95% |
-| 5 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 63.48% | 76.11% | 80.39% |
+| 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | 86.33% | 92.19% | 92.28% | 93.69% |
+| 3 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 84.11% | 90.82% | 91.15% | 92.94% |
+| 4 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 86.91% | 85.25% | 88.16% |
+| 5 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 74.35% | 84.08% | 86.95% |
+| 6 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 63.48% | 76.11% | 80.39% |
 
 ### Other styles · 1,346 images · 673 characters
 
 | Rank | Model · predictions | Exact | Top 5 | Component F1 | Tree similarity |
 | ---: | :--- | ---: | ---: | ---: | ---: |
-| 1 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 92.05% | 95.99% | 95.28% | 96.31% |
-| 2 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 91.83% | 96.51% | 95.23% | 96.28% |
-| 3 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 79.12% | 81.05% | 88.87% | 91.58% |
-| 4 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 91.08% | 88.59% | 91.55% |
-| 5 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 72.88% | 82.99% | 86.56% |
+| 1 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | 92.35% | 96.66% | 95.42% | 96.38% |
+| 2 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 92.05% | 95.99% | 95.28% | 96.31% |
+| 3 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 91.83% | 96.51% | 95.23% | 96.28% |
+| 4 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 79.12% | 81.05% | 88.87% | 91.58% |
+| 5 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 91.08% | 88.59% | 91.55% |
+| 6 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 72.88% | 82.99% | 86.56% |
 
 <!-- /standings -->
 
@@ -79,6 +81,7 @@ Run `python3 -m benchmark.leaderboard build` and commit the regenerated `benchma
 ## Run notes
 
 - **han2ids v0.7 and v0.13-zitools** · [v0.7 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.7.0) and [v0.13 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.13.0-zitools). Single padded view, unified readings, no adapters. The models share training font families with this set. Character overlap across all training stages is uncertain. The zi.tools prefix targets a different convention from the BabelStone references.
+- **han2ids v0.7 (two views)** · The [recorded runs](entries/han2ids-v07-pooled.run.json) with [v0.7 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.7.0) average token probabilities across the original view and an ink crop with an 8% margin when available. The search keeps up to five active beams and sums the probabilities of completed beams with equivalent same-axis trees after unification. Each group retains one spelling, so fewer than five candidates can remain and an exact spelling can disappear. Use the v0.7 command below with `--decode beam5-pooled` in place of `--no-tta --decode beam5-batched` and a new output directory.
 - **han2ids v0.5 and PP-OCRv6** · Original [candidate runs](results/candidates/runs/) with [settings and exposure notes](RESULTS.md#ranked-candidates). The [v0.5 checkpoint](https://github.com/mkpoli/han2ids/releases/tag/v0.5.0) uses five beams on one view for the style competition. The [archived greedy run](results/styles/runs/styles-han-v05/run.json) has a separate score. [PP-OCRv6](results/styles/runs/styles-glyphstudio/) uses the GlyphStudio 0.1.0 ensemble. Its training overlap is unknown.
 - **IDScribe v1.0.0** · Kushim-Jiang's [archived distribution and evaluation details](RESULTS.md), checkpoint `compactStruct_best.pt`, shipped grammar beam 8, first five outputs. The clean submission uses the matching rows of the larger clean run. The styles submission uses the paired style run. Training overlap is unknown.
 
