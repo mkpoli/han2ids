@@ -42,7 +42,7 @@ class GlyphIDS(nn.Module):
         length = tokens.size(1)
         target = self.tok(tokens) * math.sqrt(self.d_model)
         target = target + self.pos(torch.arange(length, device=tokens.device))[None]
-        causal = torch.triu(torch.full((length, length), float("-inf"), device=tokens.device), 1)
+        causal = torch.triu(torch.ones((length, length), dtype=torch.bool, device=tokens.device), 1)
         out = self.decoder(target, memory, tgt_mask=causal, tgt_key_padding_mask=tokens.eq(0))
         return self.head(out)
 

@@ -10,7 +10,7 @@ from PIL import Image, ImageOps
 
 from .dialects import convert_dialect
 from .forms import unify
-from .grammar import generate, generate_beam, generate_beam_batch, generate_beam_ensemble, valid_ids
+from .grammar import generate, generate_beam_batch, valid_ids
 from .lora import load_adapter, set_adapter
 from .model import GlyphIDS
 from .router import DomainRouter
@@ -199,63 +199,55 @@ class Han2IDS:
         return readings[best]
 
     @torch.no_grad()
-    def read_topk(self, image: Image.Image, k: int = 3, tta: bool = True, dialect: str = "raw") -> list[Reading]:
-        choices = variants(image)
-        adapter = self.route_tensors(tensor(choices[0][1]).unsqueeze(0).to(self.device))[0]
-        prefix = self._prefix_for(dialect)
-        set_adapter(self.model, adapter)
-        try:
-            if not tta or len(choices) < 2:
-                readings = generate_beam(
-                    self.model, tensor(choices[0][1]).unsqueeze(0).to(self.device), self.itos, k=k, prefix_token=prefix
-                )
-                normed = [
-                    Reading(nt, float(score), choices[0][0], valid_ids(nt))
-                    for text, score in readings
-                    for nt in (self._normalize_output(text, dialect),)
-                ]
-                return self._dedup_readings(normed, k)
-            # Probability-level ensemble over em-box and ink-fitted 0.08 margin view.
-            em_pic = choices[0][1]
-            fit_pic = choices[2][1] if len(choices) > 2 else choices[1][1]
-            pairs = [
-                (self.model, tensor(em_pic).unsqueeze(0).to(self.device)),
-                (self.model, tensor(fit_pic).unsqueeze(0).to(self.device)),
-            ]
-            readings = generate_beam_ensemble(pairs, self.itos, k=k, prefix_token=prefix)[0]
-            normed = [
-                Reading(nt, float(score), "tta-ens", valid_ids(nt))
-                for text, score in readings
-                for nt in (self._normalize_output(text, dialect),)
-            ]
-            return self._dedup_readings(normed, k)
-        finally:
-            if self.loaded_adapters:
-                set_adapter(self.model, None)
+    def read_topk(
+        self, image: Image.Image, k: int = 3, tta: bool = True, dialect: str = "raw", *, merge: bool = False
+    ) -> list[Reading]:
+        """Read one image, optionally summing probabilities of equivalent same-axis trees."""
+        readings, _ = self.read_batch_topk([image], k=k, dialect=dialect, tta=tta, merge=merge)
+        # Single-image variant names describe preprocessing only.
+        for item in readings[0]:
+            item.variant = item.variant.partition(":")[0]
+        return readings[0]
 
     @torch.no_grad()
     def read_batch_topk(
-        self, images: list[Image.Image], k: int = 5, dialect: str = "raw"
+        self, images: list[Image.Image], k: int = 5, dialect: str = "raw", *,
+        tta: bool = False, merge: bool = False,
     ) -> tuple[list[list[Reading]], list[str | None]]:
-        """Batched em-box beam search with per-image domain routing."""
-        batch = torch.stack([tensor(variants(image)[0][1]) for image in images]).to(self.device)
+        """Route each image and optionally average the em-box and 8% margin views."""
+        if not images:
+            return [], []
+        em, fitted = [], {}
+        for i, image in enumerate(images):
+            choices = variants(image)
+            em.append(tensor(choices[0][1]))
+            if tta and len(choices) > 1:
+                fitted[i] = tensor(choices[2 if len(choices) > 2 else 1][1])
+        batch = torch.stack(em).to(self.device)
         chosen = self.route_tensors(batch)
         prefix = self._prefix_for(dialect)
-        grouped: dict[str | None, list[int]] = {}
+        grouped: dict[tuple[str | None, bool], list[int]] = {}
         for idx, adapter in enumerate(chosen):
-            grouped.setdefault(adapter, []).append(idx)
+            grouped.setdefault((adapter, idx in fitted), []).append(idx)
         out: list[list[Reading]] = [[] for _ in range(len(images))]
         try:
-            for adapter, indices in grouped.items():
+            for (adapter, has_fit), indices in grouped.items():
                 set_adapter(self.model, adapter)
-                sub = batch[indices]
-                beam_lists = generate_beam_batch(self.model, sub, self.itos, k=k, prefix_token=prefix)
-                tag = f"em:{adapter}" if adapter else "em"
+                views = [batch[indices]]
+                if has_fit:
+                    views.append(torch.stack([fitted[i] for i in indices]).to(self.device))
+                beam_lists = generate_beam_batch(
+                    self.model, views, self.itos, k=k, prefix_token=prefix, merge=merge,
+                    merge_normalize=lambda text: self._normalize_output(text, dialect),
+                )
+                tag = "tta-ens" if has_fit else "em"
+                if adapter:
+                    tag += f":{adapter}"
                 for i, readings in zip(indices, beam_lists):
                     normed = [
                         Reading(nt, float(score), tag, valid_ids(nt))
                         for text, score in readings
-                        for nt in (self._normalize_output(text, dialect),)
+                        for nt in (text if merge else self._normalize_output(text, dialect),)
                     ]
                     out[i] = self._dedup_readings(normed, k)
         finally:
