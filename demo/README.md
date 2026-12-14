@@ -29,6 +29,8 @@ four-cut beam search, and is the int8 ONNX export, not the canonical PyTorch che
 - `static/detect.js` — the glyph cut: Otsu ink, connected components, widest-gap splitting.
 - `static/ids.js` — the operand-stack grammar, shared by the page and the worker.
 - `static/inference.js`, `static/inference-worker.js` — the Web Worker client and the ONNX decoder.
+- `static/lookup.js`, `static/lookup-worker.js`, `static/lookup-core.js` — the character a reading names; see [Character lookup](#character-lookup).
+- `static/data/`, `static/vendor/ids-lookup.js` — the lookup's description tables and code, with provenance in their READMEs.
 - `static/i18n.js` — the six UI locales.
 - `static/design/` — copies of the IDS Workshop's design system, with provenance in its README.
 - `static/fonts/han2ids-glyphs.woff2`, `static/fonts/han2ids-forms.woff2` — Jigmo subsets for sequence text, with provenance in their README.
@@ -58,6 +60,15 @@ Margins of 8 and 12 px tie; 16 px reads 83.1%, 20 px 81.9% and 32 px 66.9%. Read
 keeping the more confident one changes nothing. The degradations are synthetic (grey paper with
 noise, blur to 130 px, 3–10° tilt, 2–5 px specks, a shading ramp, light on dark), so the table shows
 which steps matter and not how real scans will score.
+
+## Character lookup
+
+A valid reading is looked up in a Web Worker with the IDS Workshop's `encoded()` over the
+BabelStone, Yi Bai and project tables, so zi.tools spellings (`⿴行韋` for 衛) and regrouped
+descriptions (`⿸尼日` for 㞓) resolve to their character. The unified spelling is tried second.
+A selected reading that names no character is sent to the
+[Rare Character Compendium](https://rare.glyphatlas.org/)'s `/api/match`, and its records are
+linked by their R+ codes.
 
 ## The cut
 

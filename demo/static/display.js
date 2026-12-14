@@ -2,8 +2,10 @@ import { selectElements } from './elements.js';
 import { clamp } from './geometry.js';
 import { renderIds } from './render-ids.js';
 import { getCachedComparison, recomposeAndCompare } from './recompose.js';
+import { codePointLabel } from './lookup-core.js';
+import { getCachedLookup, lookupReading, rccUrl } from './lookup.js';
 
-export function createDisplay(deps, els = selectElements(['modelLoad', 'modelProgress', 'modelProgressText', 'resultEmpty', 'resultBody', 'resultError', 'readingStatus', 'candidates', 'idsText', 'inputTile', 'modelView', 'composedTile', 'composedView', 'similarityChip', 'unifiedRow', 'unifiedText', 'copyUnified', 'resultCard', 'errorTitle', 'errorDetail', 'openWorkshop', 'scoreChip', 'validityChip', 'copyIds', 'sourceChip', 'candidateList', 'readingStatusText', 'liveStatus'])) {
+export function createDisplay(deps, els = selectElements(['modelLoad', 'modelProgress', 'modelProgressText', 'resultEmpty', 'resultBody', 'resultError', 'readingStatus', 'candidates', 'idsText', 'inputTile', 'modelView', 'composedTile', 'composedView', 'similarityChip', 'unifiedRow', 'unifiedText', 'copyUnified', 'characterRow', 'characterList', 'resultCard', 'errorTitle', 'errorDetail', 'openWorkshop', 'scoreChip', 'validityChip', 'copyIds', 'sourceChip', 'candidateList', 'readingStatusText', 'liveStatus'])) {
   let copied = false;
   let copyFailed = false;
   let copyField = 'ids';
@@ -12,6 +14,8 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
   let compareSeq = 0;
   let lastCompareKey = '';
   let lastCompareResult = null;
+  let copiedCharacter = '';
+  let characterTimer;
 
   function showModelProgress(fraction) {
     els.modelLoad.hidden = false;
@@ -44,6 +48,7 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
       els.idsText.replaceChildren();
       els.composedTile.hidden = true;
       els.similarityChip.hidden = true;
+      els.characterRow.hidden = true;
       lastCompareKey = '';
       lastCompareResult = null;
       return;
@@ -78,6 +83,7 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
       els.unifiedRow.hidden = !unified;
       renderIds(els.unifiedText, unified);
       els.copyUnified.textContent = copyLabel('unified');
+      syncCharacters(reading);
 
       const source = deps.getSource(item.sourceId);
       els.sourceChip.hidden = false;
@@ -105,6 +111,7 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
       els.candidates.hidden = true;
       els.composedTile.hidden = true;
       els.similarityChip.hidden = true;
+      els.characterRow.hidden = true;
       lastCompareKey = '';
       lastCompareResult = null;
     }
@@ -113,6 +120,92 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
     else if (item.phase === 'error') setStatus('status.error', 'error');
     else if (item.phase === 'queued') setStatus('status.queued', 'idle');
     else setStatus('status.ready', 'idle');
+  }
+
+  function characterEntry(character) {
+    const entry = document.createElement('span');
+    entry.className = 'character-entry';
+    const glyph = document.createElement('span');
+    glyph.className = 'character-glyph';
+    glyph.lang = 'zh-Hani';
+    glyph.textContent = character;
+    const code = document.createElement('code');
+    code.className = 'character-code';
+    code.textContent = codePointLabel(character);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ui-button';
+    button.dataset.size = 'xs';
+    button.textContent = deps.t(copiedCharacter === character ? 'reading.copied' : 'reading.copyCharacter');
+    button.dataset.character = character;
+    button.addEventListener('click', () => copyCharacter(character));
+    entry.append(glyph, code, button);
+    return entry;
+  }
+
+  function recordLink({ id, code }) {
+    const link = document.createElement('a');
+    link.className = 'character-record';
+    link.href = rccUrl(id, document.documentElement.lang);
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    link.title = deps.t('reading.rccOpen', { code });
+    const text = document.createElement('code');
+    text.textContent = code;
+    const mark = document.createElement('span');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = '↗';
+    link.append(text, mark);
+    return link;
+  }
+
+  function syncCharacters(reading) {
+    const found = getCachedLookup(reading, { rcc: true });
+    if (!found) {
+      els.characterRow.hidden = true;
+      if (reading.valid) {
+        lookupReading(reading, { rcc: true }).then(result => {
+          if (result && currentReading() === reading) syncCharacters(reading);
+        });
+      }
+      return;
+    }
+    if (found.characters.length) {
+      const focused = els.characterList.contains(document.activeElement) ? document.activeElement.dataset.character : undefined;
+      els.characterList.replaceChildren(...found.characters.map(characterEntry));
+      if (focused) [...els.characterList.querySelectorAll('button')].find(button => button.dataset.character === focused)?.focus();
+    } else {
+      const none = document.createElement('span');
+      none.className = 'character-none';
+      none.textContent = deps.t('reading.unencoded');
+      els.characterList.replaceChildren(none, ...found.records.map(recordLink));
+    }
+    els.characterRow.hidden = false;
+  }
+
+  function currentReading() {
+    const item = deps.selectedItem();
+    if (!item) return null;
+    return item.readings[Math.min(item.activeReading ?? 0, Math.max(0, item.readings.length - 1))] ?? null;
+  }
+
+  async function copyCharacter(character) {
+    let succeeded = true;
+    try {
+      await navigator.clipboard.writeText(character);
+    } catch {
+      succeeded = false;
+    }
+    clearTimeout(characterTimer);
+    copiedCharacter = succeeded ? character : '';
+    const reading = currentReading();
+    if (reading) syncCharacters(reading);
+    els.liveStatus.textContent = succeeded ? `${deps.t('reading.copied')}: ${character}` : deps.t('reading.copyFailed');
+    characterTimer = setTimeout(() => {
+      copiedCharacter = '';
+      const shown = currentReading();
+      if (shown) syncCharacters(shown);
+    }, 1600);
   }
 
   function applyCompareResult(result) {
@@ -197,7 +290,12 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
     meta.className = 'ui-list-row-note candidate-meta';
     meta.textContent = `${(reading.score * 100).toFixed(1)}%`;
 
-    button.append(rank, preview, ids, meta);
+    const character = document.createElement('span');
+    character.className = 'candidate-character';
+    character.lang = 'zh-Hani';
+    character.hidden = true;
+
+    button.append(rank, preview, ids, character, meta);
     button.addEventListener('click', () => {
       if ((item.activeReading ?? 0) === index) return;
       item.activeReading = index;
@@ -206,6 +304,19 @@ export function createDisplay(deps, els = selectElements(['modelLoad', 'modelPro
       deps.onPickCandidate?.(item, reading, index);
       renderResult();
     });
+
+    if (reading.valid) {
+      const applyCharacter = found => {
+        const [first] = found?.characters ?? [];
+        if (!first) return;
+        character.textContent = first;
+        character.title = codePointLabel(first);
+        character.hidden = false;
+      };
+      const known = getCachedLookup(reading);
+      if (known) applyCharacter(known);
+      else lookupReading(reading).then(found => { if (button.isConnected) applyCharacter(found); });
+    }
 
     if (item.thumbUrl && reading.ids) {
       const applyCandidate = res => {
