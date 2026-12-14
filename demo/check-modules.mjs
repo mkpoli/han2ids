@@ -93,8 +93,8 @@ try {
   await visible('No reading yet.');
   console.log('PASS theme and language selection, URL and reload');
 
-  await page.locator('#sample-strip [data-genre="printed"]').click();
-  await page.locator('#sample-strip [data-sample="sample-yi.png"]').click();
+  await page.locator('#sample-strip').getByRole('tab', { name: 'Printed', exact: true }).click();
+  await page.locator('#sample-strip').getByRole('button', { name: '疑', exact: true }).click();
   const initial = await waitCall();
   await visible('256 × 256');
   await answer(initial, '⿰亻木');
@@ -115,6 +115,8 @@ try {
   await page.keyboard.press('Shift+ArrowLeft');
   const after = await crop.boundingBox();
   assert.ok(after.width < before.width, 'Shift+Left should shrink the crop');
+  await page.keyboard.press('ArrowRight');
+  assert.ok((await crop.boundingBox()).x > after.x, 'ArrowRight should move the crop');
   assert.equal(await page.getByRole('button', { name: 'Copy IDS' }).isVisible(), false, 'crop edit clears the old reading');
   await answer(stale, '⿱日月');
   const fresh = await waitCall();
@@ -148,8 +150,8 @@ try {
   console.log('PASS uploaded image appends another queue item');
 
   await page.reload();
-  await page.locator('#sample-strip [data-genre="sheets"]').click();
-  await page.locator('#sample-strip [data-sample="sheet-grid.png"]').click();
+  await page.locator('#sample-strip').getByRole('tab', { name: 'Sheets', exact: true }).click();
+  await page.locator('#sample-strip').getByRole('button', { name: '2×2 sheet', exact: true }).click();
   const rows = page.locator('#item-list [role="option"]');
   const firstSheet = await waitCall();
   assert.equal(await rows.count(), 4, 'sheet creates four queue items');
@@ -187,8 +189,8 @@ try {
 
   await page.goto(`${origin}/ocr/?lang=en`);
   await visible('No reading yet.');
-  await page.locator('#sample-strip [data-genre="printed"]').click();
-  await page.locator('#sample-strip [data-sample="sample-yi.png"]').click();
+  await page.locator('#sample-strip').getByRole('tab', { name: 'Printed', exact: true }).click();
+  await page.locator('#sample-strip').getByRole('button', { name: '疑', exact: true }).click();
   await answer(await waitCall(), '⿰亻木');
   await visible('⿰亻木');
   assert.deepEqual(pageErrors, [], 'page errors');
