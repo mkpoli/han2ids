@@ -145,6 +145,17 @@ def test_beam_batch_caches_encoder_merges_equivalent_trees():
     assert merged[0][1] <= 1.0
 
 
+def test_merge_preserves_operator_parameters_around_equivalent_subtrees():
+    from han2ids.grammar import _merge_equivalent
+
+    merged = _merge_equivalent([
+        ("⿻[2:]⿲木日月火", -1.0, 7),
+        ("⿻[1:]⿲木日月火", -1.2, 7),
+        ("⿻[1:]⿰木⿰日月火", -1.6, 8),
+    ])
+    assert [text for text, _ in merged] == ["⿻[1:]⿲木日月火", "⿻[2:]⿲木日月火"]
+
+
 def test_merge_keeps_distinct_four_child_trees_separate():
     from han2ids.grammar import _merge_equivalent
 

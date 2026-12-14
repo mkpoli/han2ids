@@ -6,22 +6,7 @@ import math
 import torch
 
 from .tokenizer import BOS, EOS, PAD, split
-from .tree import flatten, parse
-
-ARITY = {
-    "⿰": 2, "⿱": 2, "⿲": 3, "⿳": 3, "⿴": 2, "⿵": 2, "⿶": 2, "⿷": 2,
-    "⿸": 2, "⿹": 2, "⿺": 2, "⿻": 2, "⿼": 2, "⿽": 2, "㇯": 2,
-    "⿾": 1, "⿿": 1, "〾": 1,
-}
-
-
-def operator_arity(token: str) -> int | None:
-    """Return operand count for a bare or parameterized IDC operator (e.g. '⿻' or '⿻[1:]')."""
-    if token in ARITY:
-        return ARITY[token]
-    if len(token) > 3 and token[0] in ARITY and token[1] == "[" and token.endswith("]"):
-        return ARITY[token[0]]
-    return None
+from .tree import ARITY, flatten, operator_arity, parse
 
 
 def advance(stack: list[int], char: str) -> bool:
