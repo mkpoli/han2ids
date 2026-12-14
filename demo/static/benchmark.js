@@ -17,14 +17,24 @@ let measure = MEASURES[0];
 
 const board = document.querySelector('#board');
 const metrics = ['exact', 'top5', 'f1', 'tree'];
-let leaderboard;
+const trackSelector = document.querySelector('#board-track');
+const track = new URLSearchParams(location.search).get('track') === 'styles' ? 'styles' : 'clean';
+trackSelector.querySelector(`[value="${track}"]`).checked = true;
+trackSelector.addEventListener('change', event => {
+  const url = new URL(location.href);
+  url.searchParams.set('track', event.target.value);
+  history.replaceState(history.state, '', url);
+  renderBoard();
+});
+
+let boards;
 let sortKey = 'exact';
 
 async function loadBoard() {
   try {
     const response = await fetch(new URL('./leaderboard.json', import.meta.url));
     if (!response.ok) throw new Error(response.statusText);
-    leaderboard = await response.json();
+    boards = await response.json();
     renderBoard();
   } catch {
     board.replaceChildren(element('p', { textContent: t('bench.failed'), dataset: { i18n: 'bench.failed' } }));
@@ -32,12 +42,18 @@ async function loadBoard() {
 }
 
 function renderBoard() {
-  if (!leaderboard) return;
+  if (!boards) return;
+  const selected = trackSelector.querySelector(':checked').value;
+  const leaderboard = boards[selected];
+  const labelledBy = `board-heading label-${selected}`;
+  board.setAttribute('aria-labelledby', labelledBy);
   const { images, characters } = leaderboard;
   const locale = document.documentElement.lang;
-  document.querySelector('#board-count').textContent = t('bench.count', {
+  const count = document.querySelector('#board-count');
+  const summary = t('bench.count', {
     images: images.toLocaleString(locale), characters: characters.toLocaleString(locale),
   });
+  if (count.textContent !== summary) count.textContent = summary;
   const headings = ['rank', 'model'].map(key =>
     element('th', { scope: 'col', textContent: t(`bench.${key}`) }));
   for (const key of metrics) {
@@ -74,7 +90,7 @@ function renderBoard() {
       ...cells,
     ]);
   });
-  board.replaceChildren(element('table', { 'aria-labelledby': 'board-heading' }, [
+  board.replaceChildren(element('table', { 'aria-labelledby': labelledBy }, [
     element('thead', {}, [element('tr', {}, headings)]),
     element('tbody', {}, rows),
   ]));

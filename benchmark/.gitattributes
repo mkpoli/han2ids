@@ -1,2 +1,3 @@
 results/candidates/**/*.jsonl text eol=lf
-entries/*.jsonl text eol=lf
+entries/**/*.jsonl text eol=lf
+results/styles/dataset/*.jsonl text eol=lf

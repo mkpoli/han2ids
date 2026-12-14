@@ -1,0 +1,7 @@
+{
+  "han2ids v0.7": "entries/styles/han2ids-v07.jsonl",
+  "han2ids v0.5": "entries/styles/han2ids-v05.jsonl",
+  "han2ids v0.13-zitools": "entries/styles/han2ids-v013-zitools.jsonl",
+  "IDScribe v1.0.0 (Kushim-Jiang)": "entries/styles/idscribe-v1.jsonl",
+  "PP-OCRv6 Hanzi IDS (fang718)": "results/styles/runs/styles-glyphstudio/predictions.jsonl.gz"
+}

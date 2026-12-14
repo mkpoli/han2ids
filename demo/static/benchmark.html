@@ -100,8 +100,19 @@
         </div>
       </div>
       <div class="board-meta">
+        <fieldset class="ui-segmented bench-measures" id="board-track">
+          <legend class="ui-visually-hidden" data-i18n="bench.title">Benchmark</legend>
+          <label class="ui-segment">
+            <input type="radio" name="track" value="clean" checked>
+            <span id="label-clean" class="ui-segment-face" data-i18n="bench.track.clean">Clean renders</span>
+          </label>
+          <label class="ui-segment">
+            <input type="radio" name="track" value="styles">
+            <span id="label-styles" class="ui-segment-face" data-i18n="bench.track.styles">Other styles</span>
+          </label>
+        </fieldset>
         <strong>v1 · BabelStone</strong>
-        <span id="board-count"></span>
+        <span id="board-count" aria-live="polite"></span>
         <span data-i18n="bench.mean">Mean per character</span>
         <span data-i18n="bench.unreviewed">Unreviewed labels</span>
       </div>

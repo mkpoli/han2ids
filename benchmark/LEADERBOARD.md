@@ -1,8 +1,12 @@
 # IDS OCR leaderboard
 
-**IDS OCR v1** · 477 printed glyphs · 256 characters · BabelStone · public, unreviewed labels
+**IDS OCR v1** · 1,823 glyph images · two tracks · BabelStone · public, unreviewed labels
+
+[Clean renders](https://ids.mkpo.li/ocr/benchmark?track=clean) use the [ranked candidate sample](results/candidates/dataset/subset.json). [Other styles](https://ids.mkpo.li/ocr/benchmark?track=styles) pairs each character in [Shippori Mincho B1 ExtraBold and Noto Sans CJK JP](results/styles/dataset/fonts.json). The character sets differ, so each track has its own ranking.
 
 <!-- standings -->
+
+### Clean renders · 477 images · 256 characters
 
 | Rank | Model · predictions | Exact | Top 5 | Component F1 | Tree similarity |
 | ---: | :--- | ---: | ---: | ---: | ---: |
@@ -11,6 +15,16 @@
 | 3 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 86.91% | 85.25% | 88.16% |
 | 4 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 74.35% | 84.08% | 86.95% |
 | 5 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 63.48% | 76.11% | 80.39% |
+
+### Other styles · 1,346 images · 673 characters
+
+| Rank | Model · predictions | Exact | Top 5 | Component F1 | Tree similarity |
+| ---: | :--- | ---: | ---: | ---: | ---: |
+| 1 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 92.05% | 95.99% | 95.28% | 96.31% |
+| 2 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 91.83% | 96.51% | 95.23% | 96.28% |
+| 3 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 79.12% | 81.05% | 88.87% | 91.58% |
+| 4 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 91.08% | 88.59% | 91.55% |
+| 5 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 72.88% | 82.99% | 86.56% |
 
 <!-- /standings -->
 
@@ -25,7 +39,14 @@ python3 -m benchmark.leaderboard score benchmark/entries/idscribe-v1.jsonl
 
 The first command verifies the input manifest and each PNG against SHA-256 hashes, then writes the images and `challenge/inputs.jsonl` to a new directory. The second reproduces the IDScribe row.
 
-Give your recognizer only the pixels listed in `challenge/inputs.jsonl`. Copy the opaque sample ID to your output. Write one UTF-8 JSON object per line in `predictions.jsonl`, with one to five ranked IDS strings or an explicit failure. These are two possible outputs for the first image.
+For matched styles, select the same track during preparation and scoring.
+
+```sh
+python3 -m benchmark.leaderboard prepare --track styles challenge-styles
+python3 -m benchmark.leaderboard score --track styles benchmark/entries/styles/idscribe-v1.jsonl
+```
+
+Give your recognizer only the pixels listed in the chosen input manifest. Copy the opaque sample ID to your output. Write one UTF-8 JSON object per line in `predictions.jsonl`, with one to five ranked IDS strings or an explicit failure. These are two possible outputs for the first image.
 
 ```json
 {"sample_id":"01fd01ea1dce0a4d6ca8ededb120b58877c839deaa998ad8acaff40464960195","status":"ok","candidates":[{"rank":1,"text":"⿻山一"},{"rank":2,"text":"⿻凵一"}]}
@@ -37,11 +58,13 @@ Give your recognizer only the pixels listed in `challenge/inputs.jsonl`. Copy th
 
 ```sh
 python3 -m benchmark.leaderboard score predictions.jsonl
+# For a submission to the other styles track
+python3 -m benchmark.leaderboard score --track styles predictions-styles.jsonl
 ```
 
 ## Submit a model
 
-Open a pull request with the prediction file in [entries](entries/), a model name and path relative to `benchmark/` (such as `entries/reader-v1.jsonl`) in [models.json](entries/models.json), and a run note below. Include the model version, weights or release link, inference command, preprocessing, decoding, IDS conversion, external resources and any known training or tuning overlap. For a pipeline, identify each stage and the underlying weights.
+Open a pull request with the prediction file in [entries](entries/) for clean renders or [entries/styles](entries/styles/) for other styles, a model name and path relative to `benchmark/` (such as `entries/reader-v1.jsonl`) in the [clean](entries/models.json) or [styles](entries/styles/models.json) registry, and a run note below. Include the model version, weights or release link, inference command, preprocessing, decoding, IDS conversion, external resources and any known training or tuning overlap. For a pipeline, identify each stage and the underlying weights.
 
 Run `python3 -m benchmark.leaderboard build` and commit the regenerated `benchmark/LEADERBOARD.md` and `demo/static/leaderboard.json`. Maintainers reproduce scores from the submitted predictions with the frozen v1 scorer and review the run note before listing the entry. Submit data only, with permission to redistribute it.
 
@@ -56,8 +79,8 @@ Run `python3 -m benchmark.leaderboard build` and commit the regenerated `benchma
 ## Run notes
 
 - **han2ids v0.7 and v0.13-zitools** · [v0.7 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.7.0) and [v0.13 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.13.0-zitools). Single padded view, unified readings, no adapters. The models share training font families with this set. Character overlap across all training stages is uncertain. The zi.tools prefix targets a different convention from the BabelStone references.
-- **han2ids v0.5 and PP-OCRv6** · Original [candidate runs](results/candidates/runs/) with [settings and exposure notes](RESULTS.md#ranked-candidates). PP-OCRv6 uses the GlyphStudio 0.1.0 ensemble. Its training overlap is unknown.
-- **IDScribe v1.0.0** · Kushim-Jiang's [archived distribution and evaluation details](RESULTS.md), checkpoint `compactStruct_best.pt`, shipped grammar beam 8, first five outputs. These predictions are the matching rows of the clean run. Training overlap is unknown.
+- **han2ids v0.5 and PP-OCRv6** · Original [candidate runs](results/candidates/runs/) with [settings and exposure notes](RESULTS.md#ranked-candidates). The [v0.5 checkpoint](https://github.com/mkpoli/han2ids/releases/tag/v0.5.0) uses five beams on one view for the style competition. The [archived greedy run](results/styles/runs/styles-han-v05/run.json) has a separate score. [PP-OCRv6](results/styles/runs/styles-glyphstudio/) uses the GlyphStudio 0.1.0 ensemble. Its training overlap is unknown.
+- **IDScribe v1.0.0** · Kushim-Jiang's [archived distribution and evaluation details](RESULTS.md), checkpoint `compactStruct_best.pt`, shipped grammar beam 8, first five outputs. The clean submission uses the matching rows of the larger clean run. The styles submission uses the paired style run. Training overlap is unknown.
 
 To reproduce the v0.7 and v0.13 runs with the [project dependencies](../README.md), place both checkpoints in `models/` and run
 
@@ -70,4 +93,18 @@ python3 -m benchmark.leaderboard score run-v07/predictions.jsonl
 python3 -m benchmark.leaderboard score run-v013/predictions.jsonl
 ```
 
-The published files retain IDs, status, ranks and texts. The scorer reports the SHA-256 of the submitted bytes, so extra inference metadata changes the digest.
+To reproduce the other two style submissions, use the extracted IDScribe v1.0.0 distribution and v0.5 checkpoint.
+
+```sh
+python3 -m benchmark.infer --system han2ids --dataset challenge-styles --output styles-v05 \
+  --checkpoint models/han2ids-v0.5.pt --device cuda --no-tta --decode beam5-batched --batch-size 16
+python3 -m benchmark.infer --system idscribe --dataset challenge-styles --output styles-idscribe \
+  --app "$IDSCRIBE_ROOT" --device cuda --batch-size 16
+```
+
+| Styles checkpoint | SHA-256 |
+| --- | --- |
+| han2ids-v0.5.pt | `d5eba57784977a8e09384da6bba79dec1328bd44ea7a271af25dada39a90688d` |
+| compactStruct_best.pt | `4b79065909b713b6cff0045fac83e38eab66ca99465fb8acc523bc62129c7904` |
+
+For v0.7 and v0.13 on styles, use `--dataset challenge-styles`, fresh output directories and `score --track styles`. The published files retain IDs, status, ranks and texts. The scorer reports the SHA-256 of the submitted bytes, so extra inference metadata changes the digest.
