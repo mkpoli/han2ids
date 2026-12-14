@@ -448,6 +448,48 @@ def test_chise_ids_recognizer_main_mlx_adapter(tmp_path, monkeypatch):
     assert records(args.output)[0]["candidates"] == [{"text": "⿱宀子", "rank": 1}]
 
 
+def test_pooled_beams_use_unified_trees_and_requested_views():
+    calls = []
+
+    def read(images, **settings):
+        calls.append(settings)
+        item = types.SimpleNamespace(ids="⿰日月", confidence=0.4, variant="em", valid=True)
+        return [[item] for _ in images], [None] * len(images)
+
+    adapter = infer.HanAdapter.__new__(infer.HanAdapter)
+    adapter.decode, adapter.dialect, adapter.tta = "beam5-pooled", "raw", True
+    adapter.prefix_token = None
+    adapter.reader = types.SimpleNamespace(read_batch_topk=read)
+    adapter.unify = lambda text: text
+    output = adapter.predict([None, None])
+    assert len(output) == 2 and output[0][0]["score"] == 0.4
+    adapter.dialect, adapter.tta = "zitools", False
+    adapter.predict([None])
+    assert calls == [
+        {"k": 5, "dialect": "unified", "tta": True, "merge": True},
+        {"k": 5, "dialect": "zitools", "tta": False, "merge": True},
+    ]
+
+
+def test_pooled_cli_records_normalization_and_source_hashes(tmp_path):
+    root, row = make_dataset(tmp_path)
+    manifest(root, [row])
+    checkpoint = tmp_path / "test.pt"
+    checkpoint.write_bytes(b"fixture")
+    args = infer.parser().parse_args([
+        "--dataset", str(root), "--output", str(tmp_path / "pooled"), "--system", "han2ids",
+        "--checkpoint", str(checkpoint), "--decode", "beam5-pooled",
+    ])
+    adapter = types.SimpleNamespace(execution=lambda: {"device": "cpu"},
+                                    predict=lambda images: [[{"text": "⿰日月"}] for _ in images])
+    infer.run(args, adapter_factory=lambda _: adapter)
+    record = json.loads((args.output / "run.json").read_text())
+    assert record["settings"]["pooling_dialect"] == "unified"
+    assert record["settings"]["tta"]
+    files = {Path(path).name for path in record["files_sha256"]}
+    assert {"tree.py", "dialects.py", "forms.py", "unified-forms.tsv"} <= files
+
+
 def test_omni_reads_raw_ids_and_records_release(tmp_path, monkeypatch):
     root, row = make_dataset(tmp_path)
     image = Image.new("L", (8, 8), "white")

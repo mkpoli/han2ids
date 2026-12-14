@@ -170,6 +170,13 @@ class HanAdapter:
             return [[{"text": self.unify(text), "raw_text": text, "score": float(confidence[i]), "variant": "em",
                       "valid": bool(self.valid_ids(text))}]
                     for i, text in enumerate(self.reader.vocab.decode(row.tolist()) for row in tokens)]
+        if self.decode == "beam5-pooled":
+            readings, _ = self.reader.read_batch_topk(
+                images, k=5, tta=self.tta, merge=True,
+                dialect="unified" if self.dialect == "raw" else self.dialect,
+            )
+            return [[{"text": self.unify(x.ids), "score": float(x.confidence),
+                      "variant": x.variant, "valid": x.valid} for x in group] for group in readings]
         if self.decode == "beam5-batched":
             if getattr(self.reader, "router", None) is not None and getattr(self.reader, "loaded_adapters", None):
                 batch_readings, _ = self.reader.read_batch_topk(images, k=5, **dialect_kw)
@@ -543,7 +550,8 @@ def adapter_files(args) -> list[Path]:
     if args.system == "han2ids":
         source = ROOT / "src" / "han2ids"
         return [args.checkpoint] + [source / name for name in
-                                    ("infer.py", "model.py", "grammar.py", "tokenizer.py")]
+                                    ("infer.py", "model.py", "grammar.py", "tokenizer.py",
+                                     "tree.py", "dialects.py", "forms.py", "unified-forms.tsv")]
     if args.system == "openglyph-omni":
         app = args.app.resolve()
         for name in OMNI_FILES:
@@ -627,7 +635,11 @@ def run(args, adapter_factory=None):
                      "tta": not args.no_tta if args.system == "han2ids" else None,
                      "dialect": getattr(args, "dialect", "raw") if args.system == "han2ids" else None,
                      "reading": "unified" if args.system == "han2ids" else None,
-                     "score_note": ("Shipped batched decoder can accumulate extra EOS scores for finished rows; "
+                     "pooling_dialect": ("unified" if args.dialect == "raw" else args.dialect)
+                     if args.system == "han2ids" and args.decode == "beam5-pooled" else None,
+                     "score_note": ("Summed completed sequence probabilities after dialect normalization"
+                                    if args.system == "han2ids" and args.decode == "beam5-pooled"
+                                    else "Shipped batched decoder can accumulate extra EOS scores for finished rows; "
                                     "scores are not comparable to single-image CLI confidence"
                                     if args.system == "han2ids" and args.decode == "greedy-batched" else None),
                      "concurrency": "single-process, serial batches",
@@ -763,7 +775,8 @@ def parser():
     p.add_argument("--threads", type=positive, default=4)
     p.add_argument("--batch-size", type=positive, default=1)
     p.add_argument("--limit", type=positive)
-    p.add_argument("--decode", choices=("greedy", "greedy-batched", "beam5", "beam5-batched"), default="greedy")
+    p.add_argument("--decode", choices=("greedy", "greedy-batched", "beam5", "beam5-batched", "beam5-pooled"),
+                   default="greedy", help="beam5-pooled sums equivalent tree probabilities across completed beams")
     p.add_argument("--dialect", choices=("raw", "zitools"), default="raw", help="han2ids dual-dialect prefix mode")
     p.add_argument("--no-tta", action="store_true", help="han2ids em-box only")
     p.add_argument("--adapter-dir", type=Path, default=None, help="directory with router.pt and adapter-*.pt")

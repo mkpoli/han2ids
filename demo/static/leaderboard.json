@@ -17,6 +17,18 @@
         "rank": 1
       },
       {
+        "model": "han2ids v0.7 (two views)",
+        "path": "entries/han2ids-v07-pooled.jsonl",
+        "sha256": "dee0e7bddf4c1b857f5a2655c976057558f7c748d76894336588a2cb3d979915",
+        "scores": {
+          "exact": 86.33,
+          "top5": 92.19,
+          "f1": 92.28,
+          "tree": 93.69
+        },
+        "rank": 1
+      },
+      {
         "model": "han2ids v0.5",
         "path": "results/candidates/runs/candidates-han-v05/predictions.jsonl",
         "sha256": "145f2f3cb0f49518770b439c269d7e6c192e25fba6d0bcab0e76d103cfe3b418",
@@ -26,7 +38,7 @@
           "f1": 91.15,
           "tree": 92.94
         },
-        "rank": 2
+        "rank": 3
       },
       {
         "model": "han2ids v0.13-zitools",
@@ -38,7 +50,7 @@
           "f1": 85.25,
           "tree": 88.16
         },
-        "rank": 3
+        "rank": 4
       },
       {
         "model": "IDScribe v1.0.0 (Kushim-Jiang)",
@@ -50,7 +62,7 @@
           "f1": 84.08,
           "tree": 86.95
         },
-        "rank": 4
+        "rank": 5
       },
       {
         "model": "OpenGlyph-Omni (Long20k)",
@@ -62,7 +74,7 @@
           "f1": 82.06,
           "tree": 86.39
         },
-        "rank": 5
+        "rank": 6
       },
       {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
@@ -74,7 +86,7 @@
           "f1": 76.11,
           "tree": 80.39
         },
-        "rank": 6
+        "rank": 7
       }
     ]
   },
@@ -83,6 +95,18 @@
     "images": 1346,
     "characters": 673,
     "entries": [
+      {
+        "model": "han2ids v0.7 (two views)",
+        "path": "entries/styles/han2ids-v07-pooled.jsonl",
+        "sha256": "56b37ae80c9f841d21fbbcabdd74871dcdfbb1cfdbd3ce4c8779ab8c4f81b129",
+        "scores": {
+          "exact": 92.35,
+          "top5": 96.66,
+          "f1": 95.42,
+          "tree": 96.38
+        },
+        "rank": 1
+      },
       {
         "model": "han2ids v0.5",
         "path": "entries/styles/han2ids-v05.jsonl",
@@ -93,7 +117,7 @@
           "f1": 95.28,
           "tree": 96.31
         },
-        "rank": 1
+        "rank": 2
       },
       {
         "model": "han2ids v0.7",
@@ -105,7 +129,7 @@
           "f1": 95.23,
           "tree": 96.28
         },
-        "rank": 2
+        "rank": 3
       },
       {
         "model": "IDScribe v1.0.0 (Kushim-Jiang)",
@@ -117,7 +141,7 @@
           "f1": 88.87,
           "tree": 91.58
         },
-        "rank": 3
+        "rank": 4
       },
       {
         "model": "han2ids v0.13-zitools",
@@ -129,7 +153,7 @@
           "f1": 88.59,
           "tree": 91.55
         },
-        "rank": 4
+        "rank": 5
       },
       {
         "model": "OpenGlyph-Omni (Long20k)",
@@ -141,7 +165,7 @@
           "f1": 84.58,
           "tree": 88.59
         },
-        "rank": 5
+        "rank": 6
       },
       {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
@@ -153,7 +177,7 @@
           "f1": 82.99,
           "tree": 86.56
         },
-        "rank": 6
+        "rank": 7
       }
     ]
   }
