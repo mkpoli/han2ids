@@ -1,6 +1,11 @@
 import { initTheme } from './theme.js';
 import { createLanguage } from './language.js';
 
+function scoring(reader, key) {
+  if (reader.id === 'vitnest2') return key === 'exact' ? 'vs_ids' : 'vs_ids @5';
+  return t(`bench.measure.${key}`);
+}
+
 const MEASURES = ['exact', 'top5'];
 const els = {
   measures: document.querySelector('#measures'),
@@ -10,10 +15,73 @@ const els = {
 let data = null;
 let measure = MEASURES[0];
 
+const board = document.querySelector('#board');
+const metrics = ['exact', 'top5', 'f1', 'tree'];
+let leaderboard;
+let sortKey = 'exact';
+
+async function loadBoard() {
+  try {
+    const response = await fetch(new URL('./leaderboard.json', import.meta.url));
+    if (!response.ok) throw new Error(response.statusText);
+    leaderboard = await response.json();
+    renderBoard();
+  } catch {
+    board.textContent = t('bench.failed');
+  }
+}
+
+function renderBoard() {
+  if (!leaderboard) return;
+  const { images, characters } = leaderboard;
+  document.querySelector('#board-count').textContent = t('bench.count', { images, characters });
+  const headings = ['rank', 'model'].map(key =>
+    element('th', { scope: 'col', textContent: t(`bench.${key}`) }));
+  for (const key of metrics) {
+    const button = element('button', {
+      type: 'button', textContent: t(`bench.measure.${key}`), dataset: { metric: key },
+    });
+    button.addEventListener('click', () => {
+      sortKey = key;
+      renderBoard();
+      board.querySelector(`[data-metric="${key}"]`).focus({ preventScroll: true });
+    });
+    headings.push(element('th', {
+      scope: 'col', 'aria-sort': key === sortKey ? 'descending' : 'none',
+    }, [button]));
+  }
+
+  const entries = [...leaderboard.entries].sort((a, b) => b.scores[sortKey] - a.scores[sortKey]);
+  const rows = entries.map(({ model, path, scores, rank }) => {
+    const link = element('a', {
+      href: `https://github.com/mkpoli/han2ids/blob/main/benchmark/${path}`,
+      textContent: model, title: t('bench.predictions'),
+    });
+    const cells = metrics.map(key => {
+      const cell = element('td', { textContent: scores[key].toFixed(2) + '%' });
+      if (key === sortKey) {
+        cell.className = 'board-active';
+        cell.style.setProperty('--score', scores[key] + '%');
+      }
+      return cell;
+    });
+    return element('tr', {}, [
+      element('td', { textContent: rank }),
+      element('th', { scope: 'row' }, [link]),
+      ...cells,
+    ]);
+  });
+  board.replaceChildren(element('table', { 'aria-labelledby': 'board-heading' }, [
+    element('thead', {}, [element('tr', {}, headings)]),
+    element('tbody', {}, rows),
+  ]));
+}
+
 initTheme();
 const language = createLanguage({ onTranslationsChanged: render });
 const t = (...args) => language.t(...args);
 language.start();
+loadBoard();
 
 fetch(new URL('./benchmark.json', import.meta.url))
   .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
@@ -56,7 +124,7 @@ function renderMeasures() {
 
 function showTip(row, reader, scores) {
   const pairs = MEASURES.filter(key => key in scores).flatMap(key => [
-    element('span', { textContent: t(`bench.measure.${key}`) }),
+    element('span', { textContent: scoring(reader, key) }),
     element('span', { textContent: percent(scores[key]) }),
   ]);
   els.tip.replaceChildren(element('strong', { textContent: reader.name }), ...pairs);
@@ -80,13 +148,13 @@ function panel(track) {
       className: 'bench-row', tabIndex: 0,
       dataset: { group: reader.group, overlap: String(Boolean(reader.overlap)), latest: String(reader === latest) },
     }, [
-      element('span', { className: 'bench-name', textContent: shortName(reader), title: reader.name }),
+      element('span', { className: 'bench-name', textContent: shortName(reader) + (reader.id === 'vitnest2' ? ' · vs_ids' : ''), title: reader.name }),
       element('span', { className: 'bench-track' }, [
         element('span', { className: 'bench-bar', style: `inline-size:${value}%` }),
       ]),
       element('span', { className: 'bench-value', textContent: percent(value) }),
     ]);
-    row.setAttribute('aria-label', `${reader.name}: ${t(`bench.measure.${shown}`)} ${percent(value)}`);
+    row.setAttribute('aria-label', `${reader.name}: ${scoring(reader, shown)} ${percent(value)}`);
     for (const type of ['pointerenter', 'focus']) row.addEventListener(type, () => showTip(row, reader, scores));
     for (const type of ['pointerleave', 'blur']) row.addEventListener(type, () => { els.tip.hidden = true; });
     return row;
@@ -99,7 +167,7 @@ function panel(track) {
     ])]),
     element('tbody', {}, present.map(reader => element('tr', {}, [
       element('td', { textContent: reader.name }),
-      ...MEASURES.map(key => element('td', { textContent: percent(track.rows[reader.id][key]) })),
+      ...MEASURES.map(key => element('td', { textContent: percent(track.rows[reader.id][key]) + (reader.id === 'vitnest2' ? ' vs_ids' : '') })),
     ]))),
   ]);
 
@@ -132,6 +200,7 @@ function panel(track) {
 }
 
 function render() {
+  renderBoard();
   renderMeasures();
   if (!data) return;
   els.tip.hidden = true;
