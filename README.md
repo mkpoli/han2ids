@@ -1,5 +1,7 @@
 # han2ids
 
+[IDS OCR leaderboard](benchmark/LEADERBOARD.md) · [Run the benchmark](benchmark/LEADERBOARD.md#run-the-benchmark) · [Submit a model](benchmark/LEADERBOARD.md#submit-a-model)
+
 Read an ideographic description sequence (IDS) from a glyph image. One image in,
 one sequence out: `⿰𠤕⿱龴疋`.
 

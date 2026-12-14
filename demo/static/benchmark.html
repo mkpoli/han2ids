@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <title>han2ids — benchmark</title>
-  <meta name="description" content="Agreement of han2ids versions and other glyph-to-IDS readers with the reference sequences on four test sets.">
+  <title>IDS OCR leaderboard · han2ids</title>
+  <meta name="description" content="Exact match and top-5 recall on the public IDS OCR benchmark, with component F1 and tree similarity.">
   <script>
     try {
       const theme = localStorage.getItem('han2ids:theme')
@@ -92,7 +92,24 @@
 
   <main class="page bench-page">
     <section class="bench-head">
-      <h1 data-i18n="bench.title">Benchmark</h1>
+      <div class="bench-heading">
+        <h1 id="board-heading" data-i18n="bench.leaderboard">IDS OCR leaderboard</h1>
+        <div class="bench-actions">
+          <a class="ui-button" href="https://github.com/mkpoli/han2ids/blob/main/benchmark/LEADERBOARD.md" data-i18n="bench.guide">Dataset &amp; rules</a>
+          <a class="ui-button" data-variant="primary" href="https://github.com/mkpoli/han2ids/blob/main/benchmark/LEADERBOARD.md#submit-a-model" data-i18n="bench.submit">Submit a model</a>
+        </div>
+      </div>
+      <div class="board-meta">
+        <strong>v1 · BabelStone</strong>
+        <span id="board-count"></span>
+        <span data-i18n="bench.mean">Mean per character</span>
+        <span data-i18n="bench.unreviewed">Unreviewed labels</span>
+      </div>
+      <div id="board" class="board-scroll" role="region" tabindex="0" aria-labelledby="board-heading"></div>
+    </section>
+
+    <section class="bench-archive">
+      <h2 data-i18n="bench.others">Other benchmarks</h2>
       <div class="bench-controls">
         <fieldset class="ui-segmented bench-measures" id="measures">
           <legend class="ui-visually-hidden" data-i18n="bench.measure">Measure</legend>
@@ -102,9 +119,8 @@
           <li><span class="bench-swatch" data-group="external"></span><span data-i18n="bench.external">Other readers</span></li>
         </ul>
       </div>
+      <div class="bench-grid" id="tracks"></div>
     </section>
-
-    <div class="bench-grid" id="tracks"></div>
 
     <section class="bench-sources" aria-labelledby="sources-heading">
       <h2 id="sources-heading" data-i18n="bench.sources">Sources</h2>

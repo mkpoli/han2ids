@@ -1,0 +1,67 @@
+{
+  "benchmark": "ids-ocr-v1",
+  "images": 477,
+  "characters": 256,
+  "entries": [
+    {
+      "model": "han2ids v0.7",
+      "path": "entries/han2ids-v07.jsonl",
+      "sha256": "261ad5d9a7430a8f31851e75336fbb99d3d670f862994f5e3cb17d063572deb8",
+      "scores": {
+        "exact": 86.33,
+        "top5": 92.38,
+        "f1": 92.4,
+        "tree": 93.82
+      },
+      "rank": 1
+    },
+    {
+      "model": "han2ids v0.5",
+      "path": "results/candidates/runs/candidates-han-v05/predictions.jsonl",
+      "sha256": "145f2f3cb0f49518770b439c269d7e6c192e25fba6d0bcab0e76d103cfe3b418",
+      "scores": {
+        "exact": 84.11,
+        "top5": 90.82,
+        "f1": 91.15,
+        "tree": 92.94
+      },
+      "rank": 2
+    },
+    {
+      "model": "han2ids v0.13-zitools",
+      "path": "entries/han2ids-v013-zitools.jsonl",
+      "sha256": "08a9823965cf5da1b32fa65ecad0edb7f0effc06744cad2b4bf1788da85899eb",
+      "scores": {
+        "exact": 74.09,
+        "top5": 86.91,
+        "f1": 85.25,
+        "tree": 88.16
+      },
+      "rank": 3
+    },
+    {
+      "model": "IDScribe v1.0.0 (Kushim-Jiang)",
+      "path": "entries/idscribe-v1.jsonl",
+      "sha256": "b9219e851b05d4f878d1c81047b5a8a129b0d736e6ffa10ff8c070f43c1a8f2b",
+      "scores": {
+        "exact": 70.7,
+        "top5": 74.35,
+        "f1": 84.08,
+        "tree": 86.95
+      },
+      "rank": 4
+    },
+    {
+      "model": "PP-OCRv6 Hanzi IDS (fang718)",
+      "path": "results/candidates/runs/candidates-glyphstudio/predictions.jsonl",
+      "sha256": "6e9e4f2090c98f6b188d7b7a8fdd605c669e8c81e3dbd4631f49badaf3ef48b4",
+      "scores": {
+        "exact": 59.57,
+        "top5": 63.48,
+        "f1": 76.11,
+        "tree": 80.39
+      },
+      "rank": 5
+    }
+  ]
+}
