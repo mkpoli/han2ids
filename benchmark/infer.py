@@ -486,7 +486,8 @@ def adapter_files(args) -> list[Path]:
     if args.system == "han2ids":
         source = ROOT / "src" / "han2ids"
         return [args.checkpoint] + [source / name for name in
-                                    ("infer.py", "model.py", "grammar.py", "tokenizer.py")]
+                                    ("infer.py", "model.py", "grammar.py", "tokenizer.py",
+                                     "tree.py", "dialects.py", "forms.py", "unified-forms.tsv")]
     if args.system == "idscribe":
         app = args.app.resolve()
         paths = [
@@ -563,7 +564,11 @@ def run(args, adapter_factory=None):
                      "tta": not args.no_tta if args.system == "han2ids" else None,
                      "dialect": getattr(args, "dialect", "raw") if args.system == "han2ids" else None,
                      "reading": "unified" if args.system == "han2ids" else None,
-                     "score_note": ("Shipped batched decoder can accumulate extra EOS scores for finished rows; "
+                     "pooling_dialect": ("unified" if args.dialect == "raw" else args.dialect)
+                     if args.system == "han2ids" and args.decode == "beam5-pooled" else None,
+                     "score_note": ("Summed completed sequence probabilities after dialect normalization"
+                                    if args.system == "han2ids" and args.decode == "beam5-pooled"
+                                    else "Shipped batched decoder can accumulate extra EOS scores for finished rows; "
                                     "scores are not comparable to single-image CLI confidence"
                                     if args.system == "han2ids" and args.decode == "greedy-batched" else None),
                      "concurrency": "single-process, serial batches",

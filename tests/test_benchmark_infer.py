@@ -469,3 +469,22 @@ def test_pooled_beams_use_unified_trees_and_requested_views():
         {"k": 5, "dialect": "unified", "tta": True, "merge": True},
         {"k": 5, "dialect": "zitools", "tta": False, "merge": True},
     ]
+
+
+def test_pooled_cli_records_normalization_and_source_hashes(tmp_path):
+    root, row = make_dataset(tmp_path)
+    manifest(root, [row])
+    checkpoint = tmp_path / "test.pt"
+    checkpoint.write_bytes(b"fixture")
+    args = infer.parser().parse_args([
+        "--dataset", str(root), "--output", str(tmp_path / "pooled"), "--system", "han2ids",
+        "--checkpoint", str(checkpoint), "--decode", "beam5-pooled",
+    ])
+    adapter = types.SimpleNamespace(execution=lambda: {"device": "cpu"},
+                                    predict=lambda images: [[{"text": "⿰日月"}] for _ in images])
+    infer.run(args, adapter_factory=lambda _: adapter)
+    record = json.loads((args.output / "run.json").read_text())
+    assert record["settings"]["pooling_dialect"] == "unified"
+    assert record["settings"]["tta"]
+    files = {Path(path).name for path in record["files_sha256"]}
+    assert {"tree.py", "dialects.py", "forms.py", "unified-forms.tsv"} <= files

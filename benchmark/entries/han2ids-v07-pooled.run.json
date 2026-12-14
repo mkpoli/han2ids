@@ -1,6 +1,6 @@
 {
   "system": "han2ids",
-  "runner_sha256": "764d1bfee04cf259810ec78f195dcdeacb96a5e7df8bfcc9b1d12110564f22a5",
+  "runner_sha256": "bc3267e4bd849f82d39745dc2785812af1cd937b142c870ed0b1e1fd89353442",
   "software": {
     "python": "3.14.0",
     "torch": "2.15.0",
@@ -19,6 +19,8 @@
     "tta": true,
     "dialect": "raw",
     "reading": "unified",
+    "pooling_dialect": "unified",
+    "score_note": "Summed completed sequence probabilities after dialect normalization",
     "concurrency": "single-process, serial batches",
     "timing": "not measured; this is not a speed benchmark"
   },
@@ -31,7 +33,11 @@
     "src/han2ids/infer.py": "8137c0cf2571ba942711efd5fae9fdf32b48537983db1f5bbfb28d35bed236ce",
     "src/han2ids/model.py": "666cd9e3c9288b218599506a907adf462d0acdb668b954ee3b5aa01571e4d5ad",
     "src/han2ids/grammar.py": "e92b42068857a760f8712e0b934cd864ebf93dc4d4cfa630b9a5f166a03853a4",
-    "src/han2ids/tokenizer.py": "3492fd2df5076f2530e6d8aee38f4be2a0f45f3851305a0c46228b747d87aa4d"
+    "src/han2ids/tokenizer.py": "3492fd2df5076f2530e6d8aee38f4be2a0f45f3851305a0c46228b747d87aa4d",
+    "src/han2ids/tree.py": "1ec01bc79575963217b35d51f8e108df0ea0aac637d2346edf059ed12f1d118e",
+    "src/han2ids/dialects.py": "e7d7a0683df7e6743a65b808306f9ce5438e4912ed028786b562c569f34ca2c8",
+    "src/han2ids/forms.py": "7c7fef0a77e05444ee8ece29d83908bbd8d0636f5788bc128080da4213e2618e",
+    "src/han2ids/unified-forms.tsv": "8f489ea57b17177863bcf7a2d64577c43528237458c750ef710948d4a353cb34"
   },
   "tracks": {
     "clean": {
