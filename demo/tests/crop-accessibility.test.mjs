@@ -53,7 +53,8 @@ test('crop control exposes its position to screen readers', async t => {
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
     await page.goto(`${origin}/?lang=en`);
-    await page.locator('#try-sample').click();
+    await page.locator('#sample-strip [data-genre="printed"]').click();
+    await page.locator('#sample-strip [data-sample="sample-yi.png"]').click();
     await page.locator('#crop-box').waitFor({ state: 'visible' });
     const crop = page.getByRole('application', { name: 'Cut region' });
     const description = page.locator('#crop-state');

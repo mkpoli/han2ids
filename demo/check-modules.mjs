@@ -93,7 +93,8 @@ try {
   await visible('No reading yet.');
   console.log('PASS theme and language selection, URL and reload');
 
-  await page.getByRole('button', { name: 'Try 疑' }).click();
+  await page.locator('#sample-strip [data-genre="printed"]').click();
+  await page.locator('#sample-strip [data-sample="sample-yi.png"]').click();
   const initial = await waitCall();
   await visible('256 × 256');
   await answer(initial, '⿰亻木');
@@ -108,12 +109,12 @@ try {
 
   await page.getByRole('button', { name: 'Recognise', exact: true }).click();
   const stale = await waitCall();
-  const crop = page.getByRole('group', { name: 'Cut region' });
+  const crop = page.getByRole('application', { name: 'Cut region' });
   const before = await crop.boundingBox();
   await crop.focus();
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Shift+ArrowLeft');
   const after = await crop.boundingBox();
-  assert.ok(Math.abs(after.x - before.x) > 0.1, 'arrow key should move the crop');
+  assert.ok(after.width < before.width, 'Shift+Left should shrink the crop');
   assert.equal(await page.getByRole('button', { name: 'Copy IDS' }).isVisible(), false, 'crop edit clears the old reading');
   await answer(stale, '⿱日月');
   const fresh = await waitCall();
@@ -147,7 +148,8 @@ try {
   console.log('PASS uploaded image appends another queue item');
 
   await page.reload();
-  await page.getByRole('button', { name: 'Try a sheet' }).click();
+  await page.locator('#sample-strip [data-genre="sheets"]').click();
+  await page.locator('#sample-strip [data-sample="sheet-grid.png"]').click();
   const rows = page.locator('#item-list [role="option"]');
   const firstSheet = await waitCall();
   assert.equal(await rows.count(), 4, 'sheet creates four queue items');
@@ -185,7 +187,8 @@ try {
 
   await page.goto(`${origin}/ocr/?lang=en`);
   await visible('No reading yet.');
-  await page.getByRole('button', { name: 'Try 疑' }).click();
+  await page.locator('#sample-strip [data-genre="printed"]').click();
+  await page.locator('#sample-strip [data-sample="sample-yi.png"]').click();
   await answer(await waitCall(), '⿰亻木');
   await visible('⿰亻木');
   assert.deepEqual(pageErrors, [], 'page errors');
