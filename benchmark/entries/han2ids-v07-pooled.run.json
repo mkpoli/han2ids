@@ -1,0 +1,48 @@
+{
+  "system": "han2ids",
+  "runner_sha256": "764d1bfee04cf259810ec78f195dcdeacb96a5e7df8bfcc9b1d12110564f22a5",
+  "software": {
+    "python": "3.14.0",
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "Pillow": "13.0.0",
+    "timm": "1.0.31"
+  },
+  "settings": {
+    "device_requested": "cuda",
+    "gpu_index": 0,
+    "cuda_memory_fraction": 0.15,
+    "cuda_memory_cap_scope": "PyTorch CUDA allocator only",
+    "batch_size": 16,
+    "threads": 4,
+    "decode": "beam5-pooled",
+    "tta": true,
+    "dialect": "raw",
+    "reading": "unified",
+    "concurrency": "single-process, serial batches",
+    "timing": "not measured; this is not a speed benchmark"
+  },
+  "initial_execution": {
+    "device": "cuda",
+    "warnings": []
+  },
+  "files_sha256": {
+    "models/han2ids-v0.7.pt": "d05ad397d462cfad7e60630fbf587b5a5540d95d9a6ac2420125d73bd18e2099",
+    "src/han2ids/infer.py": "8137c0cf2571ba942711efd5fae9fdf32b48537983db1f5bbfb28d35bed236ce",
+    "src/han2ids/model.py": "666cd9e3c9288b218599506a907adf462d0acdb668b954ee3b5aa01571e4d5ad",
+    "src/han2ids/grammar.py": "e92b42068857a760f8712e0b934cd864ebf93dc4d4cfa630b9a5f166a03853a4",
+    "src/han2ids/tokenizer.py": "3492fd2df5076f2530e6d8aee38f4be2a0f45f3851305a0c46228b747d87aa4d"
+  },
+  "tracks": {
+    "clean": {
+      "samples": 477,
+      "manifest_sha256": "e93587b92dd0af5870e06f7dbec4921ba11e37ce2ab0226ff462c43974455d87",
+      "predictions_sha256": "dee0e7bddf4c1b857f5a2655c976057558f7c748d76894336588a2cb3d979915"
+    },
+    "styles": {
+      "samples": 1346,
+      "manifest_sha256": "92320e61b3df88bbaa8d7641db8f59753b17870b451410af04758035ce269dd7",
+      "predictions_sha256": "56b37ae80c9f841d21fbbcabdd74871dcdfbb1cfdbd3ce4c8779ab8c4f81b129"
+    }
+  }
+}
