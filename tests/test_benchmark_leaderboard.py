@@ -21,6 +21,11 @@ class LeaderboardTests(unittest.TestCase):
                 scores = [entry["scores"]["exact"] for entry in board["entries"]]
                 self.assertEqual(scores, sorted(scores, reverse=True))
 
+    def test_same_axis_is_scored_without_changing_exact_match(self):
+        result = score(RESULTS.parent / "entries/idscribe-v1.jsonl")
+        self.assertEqual(result["scores"]["exact"], 70.70)
+        self.assertEqual(result["scores"]["sameAxis"], 71.48)
+
     def test_tracks_do_not_accept_each_others_predictions(self):
         with self.assertRaises(ValueError):
             score(RESULTS.parent / "entries/idscribe-v1.jsonl", "styles")

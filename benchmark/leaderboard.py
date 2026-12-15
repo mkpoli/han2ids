@@ -37,6 +37,7 @@ TRACKS = {
 }
 METRICS = {
     "exact": "raw_exact",
+    "sameAxis": "structural_match",
     "top5": "recall_at_5",
     "f1": "component_f1",
     "tree": "tree_edit_similarity",
@@ -132,8 +133,8 @@ def standings(track="clean"):
 
 
 def table(board):
-    lines = ["| Rank | Model · predictions | Exact | Top 5 | Component F1 | Tree similarity |",
-             "| ---: | :--- | ---: | ---: | ---: | ---: |"]
+    lines = ["| Rank | Model · predictions | Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity |",
+             "| ---: | :--- | ---: | ---: | ---: | ---: | ---: |"]
     for entry in board["entries"]:
         scores = entry["scores"]
         cells = " | ".join(f"{scores[key]:.2f}%" for key in METRICS)

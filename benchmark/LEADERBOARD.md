@@ -8,27 +8,27 @@
 
 ### Clean renders · 477 images · 256 characters
 
-| Rank | Model · predictions | Exact | Top 5 | Component F1 | Tree similarity |
-| ---: | :--- | ---: | ---: | ---: | ---: |
-| 1 | [han2ids v0.7](entries/han2ids-v07.jsonl) | 86.33% | 92.38% | 92.40% | 93.82% |
-| 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | 86.33% | 92.19% | 92.28% | 93.69% |
-| 3 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 84.11% | 90.82% | 91.15% | 92.94% |
-| 4 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 86.91% | 85.25% | 88.16% |
-| 5 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 74.35% | 84.08% | 86.95% |
-| 6 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 69.01% | 69.01% | 82.06% | 86.39% |
-| 7 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 63.48% | 76.11% | 80.39% |
+| Rank | Model · predictions | Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: |
+| 1 | [han2ids v0.7](entries/han2ids-v07.jsonl) | 86.33% | 86.33% | 92.38% | 92.40% | 93.82% |
+| 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | 86.33% | 86.33% | 92.19% | 92.28% | 93.69% |
+| 3 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 84.11% | 84.11% | 90.82% | 91.15% | 92.94% |
+| 4 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 74.48% | 86.91% | 85.25% | 88.16% |
+| 5 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 71.48% | 74.35% | 84.08% | 86.95% |
+| 6 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 69.01% | 69.01% | 69.01% | 82.06% | 86.39% |
+| 7 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 60.35% | 63.48% | 76.11% | 80.39% |
 
 ### Other styles · 1,346 images · 673 characters
 
-| Rank | Model · predictions | Exact | Top 5 | Component F1 | Tree similarity |
-| ---: | :--- | ---: | ---: | ---: | ---: |
-| 1 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | 92.35% | 96.66% | 95.42% | 96.38% |
-| 2 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 92.05% | 95.99% | 95.28% | 96.31% |
-| 3 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 91.83% | 96.51% | 95.23% | 96.28% |
-| 4 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 79.12% | 81.05% | 88.87% | 91.58% |
-| 5 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 91.08% | 88.59% | 91.55% |
-| 6 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 72.07% | 72.07% | 84.58% | 88.59% |
-| 7 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 72.88% | 82.99% | 86.56% |
+| Rank | Model · predictions | Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: |
+| 1 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | 92.35% | 92.35% | 96.66% | 95.42% | 96.38% |
+| 2 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 92.05% | 92.05% | 95.99% | 95.28% | 96.31% |
+| 3 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 91.83% | 91.83% | 96.51% | 95.23% | 96.28% |
+| 4 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 79.12% | 79.27% | 81.05% | 88.87% | 91.58% |
+| 5 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 79.05% | 91.08% | 88.59% | 91.55% |
+| 6 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 72.07% | 72.07% | 72.07% | 84.58% | 88.59% |
+| 7 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 70.73% | 72.88% | 82.99% | 86.56% |
 
 <!-- /standings -->
 
@@ -77,6 +77,7 @@ Run `python3 -m benchmark.leaderboard build` and commit the regenerated `benchma
 - Generate predictions from the image alone. Sample IDs, hashes, reference labels and other entries' outputs may never supply answers. Runs trained or tuned on these evaluation images or their answer pairs belong outside the ranking.
 - Every sample must appear once. Missing, extra or repeated IDs invalidate the submission. Ranks start at 1 and are consecutive. Repeated strings consume a slot. Failed reads score zero.
 - Exact match compares the first prediction directly with the preferred reference string. Top 5 counts a hit anywhere in the submitted list. The scorer applies no dialect conversion. Report any conversion used by the reader.
+- Same-axis structure compares the first prediction with the reference after flattening nested rows or columns. For example, `⿲木日月` and `⿰木⿰日月` agree structurally. Changing the component order, axis or any other operator still counts as a miss.
 - Each character contributes equally after averaging its available font images. Rank uses exact match rounded to two decimal percentage points. Ties share a rank. Component F1 and tree similarity use the first prediction and the [protocol's eligibility rules](PROTOCOL.md).
 - This open benchmark measures agreement with a specific IDS convention on clean type. Label ambiguity, different decomposition depths and unknown training exposure limit comparisons. See the [font and label credits](../NOTICE.md), [sampling record](results/candidates/dataset/subset.json), [source and review notes](RESULTS.md#ranked-candidates) and [training overlap audit](../docs/leak.md).
 
