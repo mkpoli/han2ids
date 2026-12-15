@@ -1,6 +1,6 @@
 # Glyph benchmark preparation
 
-[IDS OCR leaderboard and submission guide](LEADERBOARD.md)
+[IDS OCR leaderboard and submission guide](LEADERBOARD.md) · [Private evaluation protocol](HOLDOUT.md)
 
 Run from the repository root with Python 3.10+, Pillow, fontTools and NumPy. The source JSONL requires one `char` code point, `ids`, and `font` per row. Row order is preserved; row indexes are zero-based. Each font argument names a source `font`, an explicit collection face index and a file. Repeat a family to specify its ordered coverage candidates. The first candidate whose Unicode cmap maps the character to a non-`.notdef` glyph is used. A missing glyph, empty image or unresolved clipping aborts the run without publishing an output directory.
 
