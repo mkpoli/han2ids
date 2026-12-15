@@ -26,10 +26,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="one JSON object per image")
     parser.add_argument("--no-tta", action="store_true", help="use only the em-box reading")
     parser.add_argument("--top-k", type=int, default=1, help="beam alternatives, at most this many")
+    parser.add_argument("--rerank-babelstone", action="store_true",
+                        help="prefer BabelStone spellings in a raw zi.tools beam (requires --top-k >= 2)")
     parser.add_argument("--variants", action="store_true",
                         help="also name the registered form the image draws; see docs/variant-match.md")
     parser.add_argument("--char", help="with --variants, match the forms of this character instead of the reading's")
     args = parser.parse_args(argv)
+    if args.rerank_babelstone and (args.top_k < 2 or args.dialect != "raw"):
+        parser.error("--rerank-babelstone requires --top-k >= 2 and --dialect raw")
     if args.char and not args.variants:
         parser.error("--char needs --variants")
     if args.variants and args.top_k > 1:
@@ -47,6 +51,8 @@ def main(argv: list[str] | None = None) -> int:
             if (ad / f"adapter-{name}.pt").exists()
         }
     reader = Han2IDS(args.checkpoint, router=router_path, adapters=adapters_map, router_threshold=args.router_threshold)
+    if args.rerank_babelstone and "<zitools>" not in reader.prefix_tokens:
+        parser.error("--rerank-babelstone requires a checkpoint with a <zitools> prefix")
     matcher = None
     if args.variants:
         from .variants import VariantMatcher
@@ -54,12 +60,16 @@ def main(argv: list[str] | None = None) -> int:
     for image in args.images:
         if args.top_k > 1:
             with Image.open(image) as opened:
-                readings = reader.read_topk(opened, k=args.top_k, tta=not args.no_tta, dialect=args.dialect)
+                readings = reader.read_topk(opened, k=args.top_k, tta=not args.no_tta, dialect=args.dialect,
+                                            babelstone_rerank=args.rerank_babelstone)
             if args.json:
-                print(json.dumps({"image": str(image), "dialect": args.dialect, "readings": [
+                record = {"image": str(image), "dialect": args.dialect, "readings": [
                     {"ids": item.as_dialect(args.dialect), "unified": item.unified,
                      "confidence": round(item.confidence, 4), "variant": item.variant, "valid": item.valid}
-                    for item in readings]}, ensure_ascii=False))
+                    for item in readings]}
+                if args.rerank_babelstone:
+                    record.update(rerank="babelstone", prefix="<zitools>")
+                print(json.dumps(record, ensure_ascii=False))
             else:
                 for index, item in enumerate(readings):
                     print(f"{image}\t{index + 1}\t{item.as_dialect(args.dialect)}\t{item.unified}\t{item.confidence:.3f}")
