@@ -60,13 +60,21 @@ function renderBoard() {
     const button = element('button', {
       type: 'button', textContent: t(`bench.measure.${key}`), dataset: { metric: key },
     });
+    button.addEventListener('focus', () => {
+      // Native keyboard scrolling cannot see the sticky model column.
+      const left = headings[1].getBoundingClientRect().right + 6;
+      const right = board.getBoundingClientRect().right - 6;
+      const rect = button.getBoundingClientRect();
+      if (rect.left < left) board.scrollLeft -= left - rect.left;
+      else if (rect.right > right) board.scrollLeft += rect.right - right;
+    });
     button.addEventListener('click', () => {
       sortKey = key;
       renderBoard();
       board.querySelector(`[data-metric="${key}"]`).focus({ preventScroll: true });
     });
     headings.push(element('th', {
-      scope: 'col', 'aria-sort': key === sortKey ? 'descending' : 'none',
+      scope: 'col', ...(key === sortKey && { 'aria-sort': 'descending' }),
     }, [button]));
   }
 

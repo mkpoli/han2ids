@@ -507,6 +507,12 @@
     font-size: var(--ui-text-sm);
   }
 
+  .board-scroll button {
+    inline-size: max-content;
+    max-inline-size: 40vw;
+    white-space: normal;
+  }
+
   .board-scroll tr > :nth-child(2) {
     position: sticky;
     inset-inline-start: 0;
