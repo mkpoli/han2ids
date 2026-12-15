@@ -16,7 +16,7 @@ let data = null;
 let measure = MEASURES[0];
 
 const board = document.querySelector('#board');
-const metrics = ['exact', 'top5', 'f1', 'tree'];
+const metrics = ['exact', 'sameAxis', 'top5', 'f1', 'tree'];
 const trackSelector = document.querySelector('#board-track');
 const track = new URLSearchParams(location.search).get('track') === 'styles' ? 'styles' : 'clean';
 trackSelector.querySelector(`[value="${track}"]`).checked = true;
