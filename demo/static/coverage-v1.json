@@ -57,6 +57,14 @@
       "method": "unified"
     },
     {
+      "id": "v0.6",
+      "label": "v0.6",
+      "detail": "",
+      "name": "han2ids v0.6",
+      "group": "han2ids",
+      "method": "unified"
+    },
+    {
       "id": "idscribe",
       "label": "IDScribe",
       "detail": "v1.0",
@@ -166,6 +174,10 @@
           "exact": 77.1,
           "top5": 83.0
         },
+        "v0.6": {
+          "exact": 71.8,
+          "top5": 78.4
+        },
         "idscribe": {
           "exact": 68.7,
           "top5": 72.6
@@ -214,6 +226,10 @@
         "v0.7": {
           "exact": 74.0,
           "top5": 78.67
+        },
+        "v0.6": {
+          "exact": 67.33,
+          "top5": 73.67
         },
         "idscribe": {
           "exact": 64.67,
@@ -264,6 +280,10 @@
           "exact": 5.33,
           "top5": 6.67
         },
+        "v0.6": {
+          "exact": 6.67,
+          "top5": 7.67
+        },
         "idscribe": {
           "exact": 5.67,
           "top5": 8.0
@@ -308,6 +328,10 @@
         "v0.7": {
           "exact": 10.33,
           "top5": 17.0
+        },
+        "v0.6": {
+          "exact": 21.67,
+          "top5": 30.0
         },
         "idscribe": {
           "exact": 23.0,
@@ -434,6 +458,10 @@
           "exact": 85.12,
           "top5": 91.28
         },
+        "v0.6": {
+          "exact": 82.26,
+          "top5": 88.22
+        },
         "idscribe": {
           "exact": 75.06,
           "top5": 78.0
@@ -464,6 +492,10 @@
         "v0.7": {
           "exact": 80.1,
           "top5": 88.75
+        },
+        "v0.6": {
+          "exact": 92.22,
+          "top5": 96.3
         },
         "idscribe": {
           "exact": 80.07,

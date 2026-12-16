@@ -34,7 +34,7 @@ def version(model):
 
 def reader(model):
     method = {
-        "v0.7": "unified", "v0.8-clean": "unified", "v0.9-clean": "unified", "v0.10": "unified",
+        "v0.6": "unified", "v0.7": "unified", "v0.8-clean": "unified", "v0.9-clean": "unified", "v0.10": "unified",
         "v0.12-zitools": "zitools", "v0.13-zitools": "zitools", "vitnest2": "vs_ids",
     }.get(model, "unknown")
     if model in EXTERNAL:
