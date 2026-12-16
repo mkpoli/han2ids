@@ -13,6 +13,7 @@ from .forms import unify
 from .grammar import generate, generate_beam_batch, valid_ids
 from .lora import load_adapter, set_adapter
 from .model import GlyphIDS
+from .rerank import rerank_babelstone
 from .router import DomainRouter
 from .tokenizer import Vocabulary
 
@@ -200,10 +201,13 @@ class Han2IDS:
 
     @torch.no_grad()
     def read_topk(
-        self, image: Image.Image, k: int = 3, tta: bool = True, dialect: str = "raw", *, merge: bool = False
+        self, image: Image.Image, k: int = 3, tta: bool = True, dialect: str = "raw", *,
+        merge: bool = False, babelstone_rerank: bool = False,
     ) -> list[Reading]:
         """Read one image, optionally summing probabilities of equivalent same-axis trees."""
-        readings, _ = self.read_batch_topk([image], k=k, dialect=dialect, tta=tta, merge=merge)
+        readings, _ = self.read_batch_topk(
+            [image], k=k, dialect=dialect, tta=tta, merge=merge, babelstone_rerank=babelstone_rerank,
+        )
         # Single-image variant names describe preprocessing only.
         for item in readings[0]:
             item.variant = item.variant.partition(":")[0]
@@ -212,9 +216,18 @@ class Han2IDS:
     @torch.no_grad()
     def read_batch_topk(
         self, images: list[Image.Image], k: int = 5, dialect: str = "raw", *,
-        tta: bool = False, merge: bool = False,
+        tta: bool = False, merge: bool = False, babelstone_rerank: bool = False,
     ) -> tuple[list[list[Reading]], list[str | None]]:
-        """Route each image and optionally average the em-box and 8% margin views."""
+        """Read beams with optional view averaging or BabelStone candidate ordering.
+
+        Reranking needs the zi.tools decoder prefix but raw output spellings.
+        zi.tools output normalization would collapse the alternatives we compare.
+        """
+        if babelstone_rerank:
+            if k < 2 or dialect != "raw" or merge:
+                raise ValueError("BabelStone reranking requires k >= 2, raw readings and unmerged beams")
+            if "<zitools>" not in self.prefix_tokens:
+                raise ValueError("BabelStone reranking requires a checkpoint with a <zitools> prefix")
         if not images:
             return [], []
         em, fitted = [], {}
@@ -225,7 +238,7 @@ class Han2IDS:
                 fitted[i] = tensor(choices[2 if len(choices) > 2 else 1][1])
         batch = torch.stack(em).to(self.device)
         chosen = self.route_tensors(batch)
-        prefix = self._prefix_for(dialect)
+        prefix = self._prefix_for("zitools" if babelstone_rerank else dialect)
         grouped: dict[tuple[str | None, bool], list[int]] = {}
         for idx, adapter in enumerate(chosen):
             grouped.setdefault((adapter, idx in fitted), []).append(idx)
@@ -249,7 +262,10 @@ class Han2IDS:
                         for text, score in readings
                         for nt in (text if merge else self._normalize_output(text, dialect),)
                     ]
-                    out[i] = self._dedup_readings(normed, k)
+                    ranked = self._dedup_readings(normed, k)
+                    if babelstone_rerank:
+                        ranked = rerank_babelstone(ranked, text=lambda item: item.ids)
+                    out[i] = ranked
         finally:
             if self.loaded_adapters:
                 set_adapter(self.model, None)

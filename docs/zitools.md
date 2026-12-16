@@ -24,22 +24,75 @@ const ZITOOLS = itos.indexOf('<zitools>');
 
 A zero-dependency reference implementation is in `demo/static/{prepare.js,ids.js,inference-worker.js}` (with `normalizeDialect(text, 'zitools', forms)`).
 
-## Option B — Python / Server PyTorch
+## Option B — Python and CLI
 
 ```python
-from han2ids import Han2IDS
+from PIL import Image
+from han2ids.infer import Han2IDS
 
 reader = Han2IDS("han2ids-v0.13-zitools.pt")
-res = reader.read("glyph.png", dialect="zitools")
-print(res.ids, f"{res.confidence:.3f}")
-
-# Top-5 candidates:
-for cand in reader.read_topk("glyph.png", k=5, dialect="zitools"):
-    print(cand.ids, f"{cand.confidence:.3f}")
+with Image.open("glyph.png") as glyph:
+    result = reader.read(glyph, dialect="zitools")
+    candidates = reader.read_topk(glyph, k=5, dialect="zitools")
+print(result.ids, result.confidence)
+for candidate in candidates:
+    print(candidate.ids, candidate.confidence)
 ```
 
-CLI:
-
-```bash
-han2ids read glyph.png --checkpoint han2ids-v0.13-zitools.pt --dialect zitools
+```sh
+han2ids glyph.png --checkpoint han2ids-v0.13-zitools.pt --dialect zitools
 ```
+
+## BabelStone reranking
+
+For BabelStone output, the optional reranker selects the zi.tools decoder prefix and preserves raw spellings. It moves an existing alternative to first place only when it matches the preferred spelling after [form unification](../src/han2ids/forms.py). Otherwise the order stays unchanged.
+
+```sh
+han2ids glyph.png --checkpoint han2ids-v0.13-zitools.pt --no-tta --top-k 5 --rerank-babelstone
+```
+
+```python
+with Image.open("glyph.png") as glyph:
+    readings = reader.read_topk(glyph, k=5, tta=False, babelstone_rerank=True)
+print(readings[0].ids)
+```
+
+Use raw output and unmerged beams with at least two candidates. Original confidence values travel with each candidate, so sorting again by confidence would undo the promotion. The default reader and browser output stay unchanged.
+
+### Replay on public predictions
+
+| v0.13 track | Exact | Reranked exact | Top 5, both orders | Newly correct images | Lost correct images |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Clean renders](../benchmark/entries/han2ids-v013-zitools.jsonl) | 74.09% | 78.39% | 86.91% | 30 | 0 |
+| [Other styles](../benchmark/entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 87.37% | 91.08% | 112 | 0 |
+
+These offline replays use the [published unified beams](../benchmark/LEADERBOARD.md#run-notes) and stay outside the [competition ranking](../benchmark/LEADERBOARD.md#ranking-rules). Percentages average by character, while the last two columns count images. Agreement with these unreviewed labels measures a particular spelling convention.
+
+Supply raw or unified beams before zi.tools conversion collapses alternative spellings. From the repository root with the package installed, choose fresh output paths for each replay. The command prints the SHA-256 digests of the original predictions, rule table and output.
+
+```sh
+python -m benchmark.rerank benchmark/entries/han2ids-v013-zitools.jsonl --out clean-reranked.jsonl
+python -m benchmark.leaderboard score clean-reranked.jsonl
+python -m benchmark.rerank benchmark/entries/styles/han2ids-v013-zitools.jsonl --out styles-reranked.jsonl
+python -m benchmark.leaderboard score --track styles styles-reranked.jsonl
+```
+
+### Rebuild the rule table
+
+The [builder](../scripts/build_babelstone_reranker.py) compares children at the same position under identical operators, requiring the other siblings to match. It excludes substitutions to unencoded placeholders. A substitution needs at least three supporting training characters and 75% of votes, including unchanged spellings.
+
+A match on a whole subtree takes precedence over matches inside it.
+
+The [training split](../scripts/train_v9.py) excludes Extension J, validation and test characters. The builder also discards training pairs sharing a unified spelling with a held-out source, target or [label override](../data/label-overrides.tsv). The 87,723 remaining pairs yield [105 rules](../src/han2ids/babelstone-rerank.tsv).
+
+On 4,831 validation pairs, the preferred spelling alone matched 4,350 targets, up from 4,046. This text comparison informed the thresholds. The OCR reranker additionally requires the model to have emitted that spelling.
+
+With the training dependencies installed, supply the pinned lv1 file and compare the result with the packaged table.
+
+```sh
+python scripts/build_babelstone_reranker.py ids_lv1.txt --out rebuilt.tsv
+cmp rebuilt.tsv src/han2ids/babelstone-rerank.tsv
+```
+
+- Yi Bai, [yi-bai/ids](https://github.com/yi-bai/ids), `ids_lv1.txt`, [MIT license](../LICENSES/yi-bai-ids-MIT.txt), copyright 2021. LF-normalized SHA-256 `51f78d7d84f52fd73e5bc155c2239b737c58ce627d446894a809f1a36547ae18`.
+- Andrew West, [BabelStone IDS](https://www.babelstone.co.uk/CJK/IDS.TXT), [2025-06-27 snapshot](../data/IDS.TXT). The builder takes the first usable sequence for each character.
