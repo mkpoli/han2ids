@@ -1,10 +1,13 @@
+import gzip
+import hashlib
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from benchmark.compare_sources import compare_sources
-from benchmark.leaderboard import RESULTS, prepare, score, standings, table
+from benchmark.leaderboard import RESULTS, TRACKS, manifest, prepare, score, standings, table
+from benchmark.score import load_policy, parse_jsonl, score_runs
 
 
 class LeaderboardTests(unittest.TestCase):
@@ -54,6 +57,63 @@ class LeaderboardTests(unittest.TestCase):
         self.assertEqual(scores["top5"], dict(either=50, zitools=25, babelstone=50))
         with self.assertRaisesRegex(ValueError, "Missing zi.tools"):
             compare_sources(refs, rows, {})
+
+    def test_v06_submissions_preserve_archived_candidates(self):
+        root = RESULTS.parent
+        run = json.loads((root / "entries/han2ids-v06.run.json").read_bytes())
+        for track, spec in TRACKS.items():
+            with self.subTest(track=track):
+                meta = run["tracks"][track]
+                source = meta.get("subset_of", meta)
+                raw = gzip.decompress((RESULTS / f"v06/{track}.jsonl.gz").read_bytes())
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), source["archive_sha256"])
+                inputs = manifest(track, "inputs")
+                if track == "clean":
+                    full = gzip.decompress((RESULTS / "clean/dataset/inputs.jsonl.gz").read_bytes())
+                else:
+                    full = inputs
+                self.assertEqual(hashlib.sha256(full).hexdigest(), source["manifest_sha256"])
+                images = {r["sample_id"]: r for r in parse_jsonl(full, "full")}
+                lines = {json.loads(line)["sample_id"]: line for line in raw.splitlines()}
+                self.assertEqual(len(lines), len(raw.splitlines()))
+                self.assertEqual(len(lines), source["images"])
+                self.assertEqual(lines.keys(), images.keys())
+                selected = parse_jsonl(inputs, "inputs")
+                for row in selected:
+                    self.assertEqual(row, images[row["sample_id"]])
+                subset = b"".join(lines[row["sample_id"]] + b"\n" for row in selected)
+                self.assertEqual(hashlib.sha256(subset).hexdigest(), meta["archive_sha256"])
+                registry = json.loads((root / spec["registry"]).read_bytes())
+                submission = parse_jsonl((root / registry["han2ids v0.6"]).read_bytes(), "submission")
+                self.assertEqual(len(submission), len(selected))
+                for row, submitted in zip(parse_jsonl(subset, "subset"), submission):
+                    candidates = [dict(rank=c["rank"], text=c["text"]) for c in row["candidates"]]
+                    self.assertEqual(submitted, dict(sample_id=row["sample_id"], status=row["status"],
+                                                     candidates=candidates))
+
+    def test_v06_archived_beams_reproduce_release_and_literal_recall(self):
+        root = RESULTS.parent
+        run = json.loads((root / "entries/han2ids-v06.run.json").read_bytes())
+        release = json.loads((root.parent / "docs/v0.6-results.json").read_bytes())
+        self.assertEqual(run["checkpoint_sha256"], release["checkpoint_sha256"])
+        rules, _ = load_policy(root / "component-families-v2.json")
+        for track, literal in (("clean", 87.50), ("styles", 96.29)):
+            with self.subTest(track=track):
+                spec = TRACKS[track]
+                archived = run["tracks"][track]
+                registry = json.loads((root / spec["registry"]).read_bytes())
+                data = (root / registry["han2ids v0.6"]).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), archived["submission_sha256"])
+                self.assertEqual(archived["manifest_sha256"], spec["inputs"])
+                inputs = parse_jsonl(manifest(track, "inputs"), "inputs")
+                refs = parse_jsonl(manifest(track, "references"), "references")
+                self.assertEqual(len(inputs), archived["images"])
+                result = score_runs(inputs, refs, {"v06": parse_jsonl(data, "v06")}, family_rules=rules)
+                scores = result["runs"]["v06"]["aggregate"]["scores"]
+                expected = release["benchmark_beam5_family_v2"][spec["dataset"]]
+                for key, value in (("raw_exact", expected["exact"]), ("recall_at_5", literal),
+                                   ("family_recall_at_5", expected["top5"])):
+                    self.assertEqual(round(100 * scores[key]["character_macro"], 2), value)
 
     def test_v013_uses_the_same_clean_predictions_for_both_sources(self):
         result = score(RESULTS.parent / "entries/han2ids-v013-zitools.jsonl")

@@ -14,9 +14,9 @@ class CoverageTests(unittest.TestCase):
         data = build_matrix(self.archive, self.others)
         tracks = {t["id"]: t for t in data["tracks"]}
         self.assertEqual(len(tracks), 15)
-        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 115)
-        self.assertEqual([r["label"] for r in data["readers"][:7]],
-                         ["v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7"])
+        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 121)
+        self.assertEqual([r["label"] for r in data["readers"][:8]],
+                         ["v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7", "v0.6"])
         for reader, results in {**self.archive["models"], **self.others}.items():
             for key, row in results.items():
                 result = {k: row[k] for k in ("exact", "top5")}
@@ -25,6 +25,15 @@ class CoverageTests(unittest.TestCase):
                 self.assertEqual(tracks[key]["rows"][reader], result)
         self.assertNotIn("v0.11-zitools", tracks["big-fonts"]["rows"])
         self.assertEqual(tracks["extj"]["rows"]["v0.12-zitools"], {"exact": 74.8, "top5": 81.1, "rawExact": 72.7})
+
+    def test_v06_reports_only_screened_archive_tracks(self):
+        rows = self.archive["models"]["v0.6"]
+        self.assertEqual(set(rows), {"big-fonts", "styles-expanded", "extj", "ws2024", "unencoded", "unencoded-crops"})
+        for track, scores in rows.items():
+            with self.subTest(track=track):
+                self.assertLessEqual(scores["exact_hits"], scores["top5_hits"])
+                for key in ("exact", "top5"):
+                    self.assertEqual(scores[key], round(100 * scores[key + "_hits"] / scores["n"], 2))
 
     def test_new_version_gets_its_own_column(self):
         self.archive["models"]["v0.14"] = {"extj": {"n": 1000, "exact": 0, "top5": 0}}

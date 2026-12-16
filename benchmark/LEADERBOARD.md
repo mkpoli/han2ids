@@ -18,8 +18,9 @@
 | 4 | [han2ids v0.13 (reranked)](entries/han2ids-v013-babelstone.jsonl) | 86.98% | 82.68% | 78.39% |
 | 5 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 85.09% | 73.37% | 84.11% |
 | 6 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 85.03% | 85.03% | 70.70% |
-| 7 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 76.89% | 75.39% | 69.01% |
-| 8 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 72.07% | 72.07% | 59.57% |
+| 7 | [han2ids v0.6](entries/han2ids-v06.jsonl) | 83.01% | 72.27% | 81.84% |
+| 8 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 76.89% | 75.39% | 69.01% |
+| 9 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 72.07% | 72.07% | 59.57% |
 
 <details>
 <summary>BabelStone v1</summary>
@@ -29,11 +30,12 @@
 | 1 | [han2ids v0.7](entries/han2ids-v07.jsonl) | **86.33%** | **86.33%** | **92.38%** | **92.40%** | **93.82%** |
 | 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | **86.33%** | **86.33%** | 92.19% | 92.28% | 93.69% |
 | 3 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 84.11% | 84.11% | 90.82% | 91.15% | 92.94% |
-| 4 | [han2ids v0.13 (reranked)](entries/han2ids-v013-babelstone.jsonl) | 78.39% | 78.78% | 86.91% | 87.46% | 89.64% |
-| 5 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 74.48% | 86.91% | 85.25% | 88.16% |
-| 6 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 71.48% | 74.35% | 84.08% | 86.95% |
-| 7 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 69.01% | 69.01% | 69.01% | 82.06% | 86.39% |
-| 8 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 60.35% | 63.48% | 76.11% | 80.39% |
+| 4 | [han2ids v0.6](entries/han2ids-v06.jsonl) | 81.84% | 81.97% | 87.50% | 90.56% | 92.32% |
+| 5 | [han2ids v0.13 (reranked)](entries/han2ids-v013-babelstone.jsonl) | 78.39% | 78.78% | 86.91% | 87.46% | 89.64% |
+| 6 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 74.48% | 86.91% | 85.25% | 88.16% |
+| 7 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 71.48% | 74.35% | 84.08% | 86.95% |
+| 8 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 69.01% | 69.01% | 69.01% | 82.06% | 86.39% |
+| 9 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 60.35% | 63.48% | 76.11% | 80.39% |
 
 </details>
 
@@ -46,23 +48,25 @@
 | 2 | [han2ids v0.13 (reranked)](entries/styles/han2ids-v013-babelstone.jsonl) | 94.65% | 85.96% | 87.37% |
 | 4 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | 93.09% | 77.79% | **92.35%** |
 | 5 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 93.02% | 77.86% | 92.05% |
-| 6 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 92.57% | 77.41% | 91.83% |
-| 7 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 86.33% | 85.81% | 70.73% |
-| 8 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 83.66% | 80.98% | 72.07% |
+| 6 | [han2ids v0.6](entries/styles/han2ids-v06.jsonl) | 92.79% | 77.56% | 91.98% |
+| 7 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 92.57% | 77.41% | 91.83% |
+| 8 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 86.33% | 85.81% | 70.73% |
+| 9 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 83.66% | 80.98% | 72.07% |
 
 <details>
 <summary>BabelStone v1</summary>
 
 | Rank | Model · predictions | Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity |
 | ---: | :--- | ---: | ---: | ---: | ---: | ---: |
-| 1 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | **92.35%** | **92.35%** | **96.66%** | **95.42%** | **96.38%** |
+| 1 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | **92.35%** | **92.35%** | **96.66%** | 95.42% | 96.38% |
 | 2 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 92.05% | 92.05% | 95.99% | 95.28% | 96.31% |
-| 3 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 91.83% | 91.83% | 96.51% | 95.23% | 96.28% |
-| 4 | [han2ids v0.13 (reranked)](entries/styles/han2ids-v013-babelstone.jsonl) | 87.37% | 87.37% | 91.08% | 92.87% | 94.44% |
-| 5 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 79.12% | 79.27% | 81.05% | 88.87% | 91.58% |
-| 6 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 79.05% | 91.08% | 88.59% | 91.55% |
-| 7 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 72.07% | 72.07% | 72.07% | 84.58% | 88.59% |
-| 8 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 70.73% | 72.88% | 82.99% | 86.56% |
+| 3 | [han2ids v0.6](entries/styles/han2ids-v06.jsonl) | 91.98% | 91.98% | 96.29% | **95.51%** | **96.43%** |
+| 4 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 91.83% | 91.83% | 96.51% | 95.23% | 96.28% |
+| 5 | [han2ids v0.13 (reranked)](entries/styles/han2ids-v013-babelstone.jsonl) | 87.37% | 87.37% | 91.08% | 92.87% | 94.44% |
+| 6 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 79.12% | 79.27% | 81.05% | 88.87% | 91.58% |
+| 7 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 79.05% | 91.08% | 88.59% | 91.55% |
+| 8 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 72.07% | 72.07% | 72.07% | 84.58% | 88.59% |
+| 9 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 70.73% | 72.88% | 82.99% | 86.56% |
 
 </details>
 
@@ -166,6 +170,29 @@ python3 -m benchmark.infer --system idscribe --dataset challenge-styles --output
 | compactStruct_best.pt | `4b79065909b713b6cff0045fac83e38eab66ca99465fb8acc523bc62129c7904` |
 
 For v0.7 and v0.13 on styles, use `--dataset challenge-styles`, fresh output directories and `score --track styles`. The published files retain IDs, status, ranks and texts. The scorer reports the SHA-256 of the submitted bytes, so extra inference metadata changes the digest.
+
+### han2ids v0.6
+
+The [archived runs](entries/han2ids-v06.run.json) used the [released checkpoint](https://github.com/mkpoli/han2ids/releases/tag/v0.6.0), a single padded view and five beams with unified component forms. The [trainer](../scripts/train_v6.py) assigns all 887 competition characters to the test split. Font families overlap with training, and earlier training exposure is uncertain.
+
+The [clean submission](entries/han2ids-v06.jsonl) selects the 477 competition images from the [original 8,730 predictions](results/v06/clean.jsonl.gz) by sample ID. The [styles submission](entries/styles/han2ids-v06.jsonl) covers the [full 1,346-image run](results/v06/styles.jsonl.gz). The original logs lack output digests, so the recorded archive hashes identify the recovered files but cannot authenticate the original inference.
+
+Run `python3 -m pytest tests/test_benchmark_leaderboard.py -k v06` to check the archived files, sample selection, candidate order and scores. The [release results](../docs/v0.6-results.json) match [family-v2](component-families-v2.json) top-five recall. The leaderboard counts literal matches in the first five candidates.
+
+| Track | BabelStone exact | BabelStone top 5 | Family-v2 top 5 |
+| --- | ---: | ---: | ---: |
+| Clean renders | 81.84% | 87.50% | 88.02% |
+| Other styles | 91.98% | 96.29% | 96.36% |
+
+For a fresh run, use the [v0.6 runner](https://github.com/mkpoli/han2ids/blob/v0.6.0/benchmark/infer.py) with the prepared images. The archived reader used a different default checkpoint path, so pass the weights explicitly. Batch composition can affect decoding.
+
+```sh
+for dataset in challenge challenge-styles; do
+  python3 -m benchmark.infer --system han2ids --dataset "$dataset" --output "$dataset-v06" \
+    --checkpoint models/han2ids-v0.6.pt --device cuda --cuda-memory-fraction 0.25 \
+    --threads 4 --no-tta --decode beam5-batched --batch-size 16
+done
+```
 
 ### han2ids v0.13 (reranked)
 

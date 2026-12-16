@@ -6,5 +6,6 @@
   "PP-OCRv6 Hanzi IDS (fang718)": "results/styles/runs/styles-glyphstudio/predictions.jsonl.gz",
   "han2ids v0.7 (two views)": "entries/styles/han2ids-v07-pooled.jsonl",
   "OpenGlyph-Omni (Long20k)": "entries/styles/openglyph-omni.jsonl",
-  "han2ids v0.13 (reranked)": "entries/styles/han2ids-v013-babelstone.jsonl"
+  "han2ids v0.13 (reranked)": "entries/styles/han2ids-v013-babelstone.jsonl",
+  "han2ids v0.6": "entries/styles/han2ids-v06.jsonl"
 }
