@@ -106,7 +106,7 @@ python3 -m benchmark.leaderboard score --track styles predictions-styles.jsonl
 
 Open a pull request with the prediction file in [entries](entries/) for clean renders or [entries/styles](entries/styles/) for other styles, a model name and path relative to `benchmark/` (such as `entries/reader-v1.jsonl`) in the [clean](entries/models.json) or [styles](entries/styles/models.json) registry, and a run note below. Include the model version, weights or release link, inference command, preprocessing, decoding, IDS conversion, external resources and any known training or tuning overlap. For a pipeline, identify each stage and the underlying weights.
 
-Run `python3 -m benchmark.leaderboard build` and commit the regenerated `benchmark/LEADERBOARD.md` and `demo/static/leaderboard.json`. Maintainers reproduce scores from the submitted predictions with the leaderboard scorer and review the run note before listing the entry. Submit data only, with permission to redistribute it.
+Run `python3 -m benchmark.leaderboard build` and commit the regenerated `benchmark/LEADERBOARD.md` and `demo/static/leaderboard-sources-v1.json`. Maintainers reproduce scores from the submitted predictions with the leaderboard scorer and review the run note before listing the entry. Submit data only, with permission to redistribute it.
 
 ## Ranking rules
 

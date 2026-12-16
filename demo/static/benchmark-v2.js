@@ -43,7 +43,7 @@ viewSelector.addEventListener('change', () => {
 
 async function loadBoard() {
   try {
-    const response = await fetch(new URL('./leaderboard.json', import.meta.url));
+    const response = await fetch(new URL('./leaderboard-sources-v1.json', import.meta.url));
     if (!response.ok) throw new Error(response.statusText);
     boards = await response.json();
     renderBoard();
@@ -130,7 +130,7 @@ const language = createLanguage({ onTranslationsChanged: render });
 const t = (...args) => language.t(...args);
 language.start();
 const boardReady = loadBoard();
-const coverageReady = fetch(new URL('./benchmark.json', import.meta.url))
+const coverageReady = fetch(new URL('./coverage-v1.json', import.meta.url))
   .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
   .then(loaded => {
     data = loaded;

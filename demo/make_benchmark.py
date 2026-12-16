@@ -8,7 +8,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "benchmark/results/comparison"
-TARGET = ROOT / "demo/static/benchmark.json"
+TARGET = ROOT / "demo/static/coverage-v1.json"
 EXTERNAL = {
     "idscribe": ("IDScribe", "v1.0", "IDScribe v1.0 (Kushim-Jiang)"),
     "fang_ppocrv6": ("PP-OCRv6", "fang718", "PP-OCRv6 Hanzi IDS (fang718)"),

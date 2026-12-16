@@ -163,7 +163,7 @@ def build():
         tables.append(f"### {title} · {board['images']:,} images · {board['characters']} characters")
         tables.append(table(board))
         tables.append("<details>\n<summary>BabelStone v1</summary>\n\n" + table(board, v1=True) + "\n\n</details>")
-    target = ROOT.parent / "demo/static/leaderboard.json"
+    target = ROOT.parent / "demo/static/leaderboard-sources-v1.json"
     guide = ROOT / "LEADERBOARD.md"
     start, end = "<!-- standings -->", "<!-- /standings -->"
     text = guide.read_text(encoding="utf-8")

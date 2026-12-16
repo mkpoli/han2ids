@@ -9,7 +9,7 @@ from benchmark.leaderboard import RESULTS, prepare, score, standings, table
 
 class LeaderboardTests(unittest.TestCase):
     def test_public_board_replays_from_predictions(self):
-        published = RESULTS.parents[1] / "demo/static/leaderboard.json"
+        published = RESULTS.parents[1] / "demo/static/leaderboard-sources-v1.json"
         boards = json.loads(published.read_text(encoding="utf-8"))
         guide = (RESULTS.parent / "LEADERBOARD.md").read_text(encoding="utf-8")
         self.assertEqual(set(boards), {"clean", "styles"})
