@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import json
 import tempfile
@@ -56,6 +57,39 @@ class LeaderboardTests(unittest.TestCase):
         self.assertEqual(scores["top5"], dict(either=50, zitools=25, babelstone=50))
         with self.assertRaisesRegex(ValueError, "Missing zi.tools"):
             compare_sources(refs, rows, {})
+
+    def test_v06_submissions_preserve_archived_candidates(self):
+        root = RESULTS.parent
+        run = json.loads((root / "entries/han2ids-v06.run.json").read_bytes())
+        for track, spec in TRACKS.items():
+            with self.subTest(track=track):
+                meta = run["tracks"][track]
+                source = meta.get("subset_of", meta)
+                raw = gzip.decompress((RESULTS / f"v06/{track}.jsonl.gz").read_bytes())
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), source["archive_sha256"])
+                inputs = manifest(track, "inputs")
+                if track == "clean":
+                    full = gzip.decompress((RESULTS / "clean/dataset/inputs.jsonl.gz").read_bytes())
+                else:
+                    full = inputs
+                self.assertEqual(hashlib.sha256(full).hexdigest(), source["manifest_sha256"])
+                images = {r["sample_id"]: r for r in parse_jsonl(full, "full")}
+                lines = {json.loads(line)["sample_id"]: line for line in raw.splitlines()}
+                self.assertEqual(len(lines), len(raw.splitlines()))
+                self.assertEqual(len(lines), source["images"])
+                self.assertEqual(lines.keys(), images.keys())
+                selected = parse_jsonl(inputs, "inputs")
+                for row in selected:
+                    self.assertEqual(row, images[row["sample_id"]])
+                subset = b"".join(lines[row["sample_id"]] + b"\n" for row in selected)
+                self.assertEqual(hashlib.sha256(subset).hexdigest(), meta["archive_sha256"])
+                registry = json.loads((root / spec["registry"]).read_bytes())
+                submission = parse_jsonl((root / registry["han2ids v0.6"]).read_bytes(), "submission")
+                self.assertEqual(len(submission), len(selected))
+                for row, submitted in zip(parse_jsonl(subset, "subset"), submission):
+                    candidates = [dict(rank=c["rank"], text=c["text"]) for c in row["candidates"]]
+                    self.assertEqual(submitted, dict(sample_id=row["sample_id"], status=row["status"],
+                                                     candidates=candidates))
 
     def test_v06_archived_beams_reproduce_release_and_literal_recall(self):
         root = RESULTS.parent

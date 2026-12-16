@@ -175,9 +175,9 @@ For v0.7 and v0.13 on styles, use `--dataset challenge-styles`, fresh output dir
 
 The [archived runs](entries/han2ids-v06.run.json) used the [released checkpoint](https://github.com/mkpoli/han2ids/releases/tag/v0.6.0), a single padded view and five beams with unified component forms. The [trainer](../scripts/train_v6.py) assigns all 887 competition characters to the test split. Font families overlap with training, and earlier training exposure is uncertain.
 
-The [clean submission](entries/han2ids-v06.jsonl) selects the 477 competition images from the original 8,730 predictions by sample ID. The [styles submission](entries/styles/han2ids-v06.jsonl) covers the full 1,346-image run. The original logs lack output digests, so the recorded archive hashes identify the recovered files but cannot authenticate the original inference.
+The [clean submission](entries/han2ids-v06.jsonl) selects the 477 competition images from the [original 8,730 predictions](results/v06/clean.jsonl.gz) by sample ID. The [styles submission](entries/styles/han2ids-v06.jsonl) covers the [full 1,346-image run](results/v06/styles.jsonl.gz). The original logs lack output digests, so the recorded archive hashes identify the recovered files but cannot authenticate the original inference.
 
-The [release results](../docs/v0.6-results.json) match [family-v2](component-families-v2.json) top-five recall. The leaderboard counts literal matches in the first five candidates.
+Run `python3 -m pytest tests/test_benchmark_leaderboard.py -k v06` to check the archived files, sample selection, candidate order and scores. The [release results](../docs/v0.6-results.json) match [family-v2](component-families-v2.json) top-five recall. The leaderboard counts literal matches in the first five candidates.
 
 | Track | BabelStone exact | BabelStone top 5 | Family-v2 top 5 |
 | --- | ---: | ---: | ---: |
