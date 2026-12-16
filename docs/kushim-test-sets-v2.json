@@ -1,0 +1,108 @@
+{
+  "archive": "test_sets_images_ids_v2.zip",
+  "archive_sha256": "9c6c12a727399ce3e25db662d64985c6a42403dcafaae2e12e831af3674d2e6d",
+  "source_author": "Kushim Jiang",
+  "yedict_data_commit": "bfffb7e",
+  "hanzihai_push": "328f868 (2026-12-08)",
+  "evaluated_date": "2026-12-17",
+  "decoder": {
+    "beam_width": 5,
+    "max_len": 28,
+    "views": 1,
+    "tta": false
+  },
+  "tracks": {
+    "ws2024": {
+      "images": 4674,
+      "pure_std_ids": 4655,
+      "official_ids_pure_std": 4674
+    },
+    "hanzihai": {
+      "images": 22898,
+      "pure_std_ids": 22166,
+      "ext_syntax_ids": 732
+    },
+    "extj": {
+      "images": 4405,
+      "pure_std_ids": 753,
+      "ext_syntax_ids": 3652,
+      "note": "labels.jsonl uses fully expanded stroke-level notation (#(S), #(P), etc.)"
+    }
+  },
+  "models": {
+    "han2ids-v0.13-zitools": {
+      "checkpoint": "models/han2ids-v0.13-zitools.pt",
+      "dialect_prefix": "zitools",
+      "ws2024": {
+        "n": 4674,
+        "raw_exact": 81.69,
+        "zi_exact": 81.69,
+        "zi_top5": 85.19,
+        "pure_std_n": 4655,
+        "pure_std_zi_exact": 81.93,
+        "official_raw_exact": 77.36,
+        "official_zi_exact": 77.83,
+        "official_zi_top5": 82.95,
+        "elapsed_s": 27.4
+      },
+      "hanzihai": {
+        "n": 22898,
+        "raw_exact": 61.59,
+        "zi_exact": 61.59,
+        "zi_top5": 72.24,
+        "pure_std_n": 22166,
+        "pure_std_zi_exact": 62.94,
+        "elapsed_s": 105.4
+      },
+      "extj": {
+        "n": 4405,
+        "raw_exact": 1.25,
+        "zi_exact": 1.25,
+        "zi_top5": 2.27,
+        "pure_std_n": 753,
+        "pure_std_zi_exact": 7.3,
+        "shallow_overlap_n": 1022,
+        "shallow_overlap_zi_exact": 79.06,
+        "shallow_overlap_zi_top5": 86.01,
+        "elapsed_s": 18.9
+      }
+    },
+    "han2ids-v0.7": {
+      "checkpoint": "models/han2ids-v0.7.pt",
+      "dialect_prefix": null,
+      "ws2024": {
+        "n": 4674,
+        "raw_exact": 75.1,
+        "zi_exact": 76.85,
+        "zi_top5": 81.9,
+        "pure_std_n": 4655,
+        "pure_std_zi_exact": 77.16,
+        "official_raw_exact": 75.52,
+        "official_zi_exact": 76.91,
+        "official_zi_top5": 81.58,
+        "elapsed_s": 26.0
+      },
+      "hanzihai": {
+        "n": 22898,
+        "raw_exact": 51.42,
+        "zi_exact": 52.87,
+        "zi_top5": 62.16,
+        "pure_std_n": 22166,
+        "pure_std_zi_exact": 54.62,
+        "elapsed_s": 105.3
+      },
+      "extj": {
+        "n": 4405,
+        "raw_exact": 1.23,
+        "zi_exact": 1.25,
+        "zi_top5": 2.38,
+        "pure_std_n": 753,
+        "pure_std_zi_exact": 7.3,
+        "shallow_overlap_n": 1022,
+        "shallow_overlap_zi_exact": 77.2,
+        "shallow_overlap_zi_top5": 83.17,
+        "elapsed_s": 19.5
+      }
+    }
+  }
+}
