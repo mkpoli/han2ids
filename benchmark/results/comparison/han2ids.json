@@ -1,0 +1,1001 @@
+{
+  "tracks": [
+    {
+      "name": "big-fonts",
+      "group": "Printed & Styles",
+      "n": 5000,
+      "dialect": "babelstone"
+    },
+    {
+      "name": "styles-expanded",
+      "group": "Printed & Styles",
+      "n": 3894,
+      "dialect": "babelstone"
+    },
+    {
+      "name": "specialty-styles",
+      "group": "Printed & Styles",
+      "n": 2400,
+      "dialect": "babelstone"
+    },
+    {
+      "name": "yibai-lv1-test",
+      "group": "Dialects & Unseen Unicode",
+      "n": 538,
+      "dialect": "zitools"
+    },
+    {
+      "name": "extj",
+      "group": "Dialects & Unseen Unicode",
+      "n": 1000,
+      "dialect": "zitools"
+    },
+    {
+      "name": "ws2024",
+      "group": "Dialects & Unseen Unicode",
+      "n": 300,
+      "dialect": "zitools"
+    },
+    {
+      "name": "unencoded",
+      "group": "Dialects & Unseen Unicode",
+      "n": 300,
+      "dialect": "zitools"
+    },
+    {
+      "name": "historical-source-disjoint",
+      "group": "Historical Woodblocks",
+      "n": 792,
+      "dialect": "babelstone"
+    },
+    {
+      "name": "hist-char-disjoint",
+      "group": "Historical Woodblocks",
+      "n": 555,
+      "dialect": "babelstone"
+    },
+    {
+      "name": "unencoded-crops",
+      "group": "Real-World Evidence Cuts",
+      "n": 300,
+      "dialect": "zitools"
+    },
+    {
+      "name": "unencoded-crops-fresh",
+      "group": "Real-World Evidence Cuts",
+      "n": 216,
+      "dialect": "zitools"
+    },
+    {
+      "name": "evidence-crops-1000",
+      "group": "Real-World Evidence Cuts",
+      "n": 1000,
+      "dialect": "zitools"
+    },
+    {
+      "name": "handwriting",
+      "group": "Handwriting & Camera Stress",
+      "n": 476,
+      "dialect": "babelstone"
+    },
+    {
+      "name": "casia-hwdb11-test",
+      "group": "Handwriting & Camera Stress",
+      "n": 1000,
+      "dialect": "babelstone"
+    },
+    {
+      "name": "scan-camera-stress",
+      "group": "Handwriting & Camera Stress",
+      "n": 600,
+      "dialect": "babelstone"
+    }
+  ],
+  "models": {
+    "v0.7": {
+      "big-fonts": {
+        "n": 5000,
+        "exact": 85.12,
+        "top5": 91.28,
+        "valid": 99.96
+      },
+      "styles-expanded": {
+        "n": 3894,
+        "exact": 80.1,
+        "top5": 88.75,
+        "valid": 100.0
+      },
+      "specialty-styles": {
+        "n": 2400,
+        "exact": 71.25,
+        "top5": 80.0,
+        "valid": 99.92
+      },
+      "yibai-lv1-test": {
+        "n": 538,
+        "exact": 74.91,
+        "top5": 80.11,
+        "valid": 100.0,
+        "subs": {
+          "general": {
+            "n": 500,
+            "exact": 80.6,
+            "top5": 86.2
+          },
+          "special (#/[])": {
+            "n": 38,
+            "exact": 0.0,
+            "top5": 0.0
+          }
+        }
+      },
+      "extj": {
+        "n": 1000,
+        "exact": 77.1,
+        "top5": 83.0,
+        "valid": 100.0
+      },
+      "ws2024": {
+        "n": 300,
+        "exact": 74.0,
+        "top5": 78.67,
+        "valid": 100.0
+      },
+      "unencoded": {
+        "n": 300,
+        "exact": 5.33,
+        "top5": 6.67,
+        "valid": 98.0
+      },
+      "historical-source-disjoint": {
+        "n": 792,
+        "exact": 1.26,
+        "top5": 2.4,
+        "valid": 99.49
+      },
+      "hist-char-disjoint": {
+        "n": 555,
+        "exact": 0.54,
+        "top5": 1.26,
+        "valid": 98.38
+      },
+      "unencoded-crops": {
+        "n": 300,
+        "exact": 10.33,
+        "top5": 17.0,
+        "valid": 100.0
+      },
+      "unencoded-crops-fresh": {
+        "n": 216,
+        "exact": 25.0,
+        "top5": 29.17,
+        "valid": 100.0
+      },
+      "evidence-crops-1000": {
+        "n": 1000,
+        "exact": 19.0,
+        "top5": 23.9,
+        "valid": 99.7,
+        "subs": {
+          "regular | 24-47px": {
+            "n": 110,
+            "exact": 8.18,
+            "top5": 13.64
+          },
+          "regular | 48-95px": {
+            "n": 154,
+            "exact": 10.39,
+            "top5": 11.04
+          },
+          "regular | >=96px": {
+            "n": 317,
+            "exact": 44.48,
+            "top5": 54.57
+          },
+          "semi_cursive | 24-47px": {
+            "n": 9,
+            "exact": 0.0,
+            "top5": 0.0
+          },
+          "semi_cursive | 48-95px": {
+            "n": 1,
+            "exact": 0.0,
+            "top5": 0.0
+          },
+          "semi_cursive | >=96px": {
+            "n": 13,
+            "exact": 15.38,
+            "top5": 15.38
+          },
+          "unspecified | 24-47px": {
+            "n": 157,
+            "exact": 3.82,
+            "top5": 5.1
+          },
+          "unspecified | 48-95px": {
+            "n": 167,
+            "exact": 6.59,
+            "top5": 10.78
+          },
+          "unspecified | >=96px": {
+            "n": 72,
+            "exact": 6.94,
+            "top5": 8.33
+          }
+        }
+      },
+      "handwriting": {
+        "n": 476,
+        "exact": 24.37,
+        "top5": 34.24,
+        "valid": 100.0
+      },
+      "casia-hwdb11-test": {
+        "n": 1000,
+        "exact": 0.9,
+        "top5": 1.3,
+        "valid": 100.0,
+        "subs": {
+          "char-unseen": {
+            "n": 500,
+            "exact": 0.6,
+            "top5": 1.2
+          },
+          "writer-unseen": {
+            "n": 500,
+            "exact": 1.2,
+            "top5": 1.4
+          }
+        }
+      },
+      "scan-camera-stress": {
+        "n": 600,
+        "exact": 87.83,
+        "top5": 94.83,
+        "valid": 100.0,
+        "subs": {
+          "broken-strokes": {
+            "n": 100,
+            "exact": 97.0,
+            "top5": 98.0
+          },
+          "faded-paper": {
+            "n": 100,
+            "exact": 93.0,
+            "top5": 95.0
+          },
+          "heavy-bleed": {
+            "n": 100,
+            "exact": 89.0,
+            "top5": 96.0
+          },
+          "inverted-sign": {
+            "n": 100,
+            "exact": 89.0,
+            "top5": 96.0
+          },
+          "lowres-36px": {
+            "n": 100,
+            "exact": 72.0,
+            "top5": 88.0
+          },
+          "tilted-perspective": {
+            "n": 100,
+            "exact": 87.0,
+            "top5": 96.0
+          }
+        }
+      }
+    },
+    "v0.8-clean": {
+      "big-fonts": {
+        "n": 5000,
+        "exact": 84.16,
+        "top5": 90.06,
+        "valid": 99.86
+      },
+      "styles-expanded": {
+        "n": 3894,
+        "exact": 78.74,
+        "top5": 86.95,
+        "valid": 99.95
+      },
+      "specialty-styles": {
+        "n": 2400,
+        "exact": 71.38,
+        "top5": 79.21,
+        "valid": 99.42
+      },
+      "yibai-lv1-test": {
+        "n": 538,
+        "exact": 82.9,
+        "top5": 86.62,
+        "valid": 100.0,
+        "subs": {
+          "general": {
+            "n": 500,
+            "exact": 88.0,
+            "top5": 90.6
+          },
+          "special (#/[])": {
+            "n": 38,
+            "exact": 15.79,
+            "top5": 34.21
+          }
+        }
+      },
+      "extj": {
+        "n": 1000,
+        "exact": 76.6,
+        "top5": 83.2,
+        "valid": 100.0
+      },
+      "ws2024": {
+        "n": 300,
+        "exact": 73.0,
+        "top5": 80.0,
+        "valid": 100.0
+      },
+      "unencoded": {
+        "n": 300,
+        "exact": 5.67,
+        "top5": 6.67,
+        "valid": 87.0
+      },
+      "historical-source-disjoint": {
+        "n": 792,
+        "exact": 1.14,
+        "top5": 1.89,
+        "valid": 97.35
+      },
+      "hist-char-disjoint": {
+        "n": 555,
+        "exact": 0.72,
+        "top5": 0.72,
+        "valid": 97.12
+      },
+      "unencoded-crops": {
+        "n": 300,
+        "exact": 13.33,
+        "top5": 20.0,
+        "valid": 99.67
+      },
+      "unencoded-crops-fresh": {
+        "n": 216,
+        "exact": 26.39,
+        "top5": 31.94,
+        "valid": 100.0
+      },
+      "evidence-crops-1000": {
+        "n": 1000,
+        "exact": 20.0,
+        "top5": 26.1,
+        "valid": 98.7,
+        "subs": {
+          "regular | 24-47px": {
+            "n": 110,
+            "exact": 11.82,
+            "top5": 17.27
+          },
+          "regular | 48-95px": {
+            "n": 154,
+            "exact": 10.39,
+            "top5": 12.34
+          },
+          "regular | >=96px": {
+            "n": 317,
+            "exact": 42.27,
+            "top5": 55.84
+          },
+          "semi_cursive | 24-47px": {
+            "n": 9,
+            "exact": 0.0,
+            "top5": 0.0
+          },
+          "semi_cursive | 48-95px": {
+            "n": 1,
+            "exact": 0.0,
+            "top5": 0.0
+          },
+          "semi_cursive | >=96px": {
+            "n": 13,
+            "exact": 15.38,
+            "top5": 15.38
+          },
+          "unspecified | 24-47px": {
+            "n": 157,
+            "exact": 7.01,
+            "top5": 8.28
+          },
+          "unspecified | 48-95px": {
+            "n": 167,
+            "exact": 9.58,
+            "top5": 12.57
+          },
+          "unspecified | >=96px": {
+            "n": 72,
+            "exact": 11.11,
+            "top5": 13.89
+          }
+        }
+      },
+      "handwriting": {
+        "n": 476,
+        "exact": 25.63,
+        "top5": 36.13,
+        "valid": 99.79
+      },
+      "casia-hwdb11-test": {
+        "n": 1000,
+        "exact": 0.8,
+        "top5": 1.5,
+        "valid": 100.0,
+        "subs": {
+          "char-unseen": {
+            "n": 500,
+            "exact": 0.4,
+            "top5": 1.0
+          },
+          "writer-unseen": {
+            "n": 500,
+            "exact": 1.2,
+            "top5": 2.0
+          }
+        }
+      },
+      "scan-camera-stress": {
+        "n": 600,
+        "exact": 89.5,
+        "top5": 93.83,
+        "valid": 100.0,
+        "subs": {
+          "broken-strokes": {
+            "n": 100,
+            "exact": 96.0,
+            "top5": 96.0
+          },
+          "faded-paper": {
+            "n": 100,
+            "exact": 93.0,
+            "top5": 94.0
+          },
+          "heavy-bleed": {
+            "n": 100,
+            "exact": 88.0,
+            "top5": 94.0
+          },
+          "inverted-sign": {
+            "n": 100,
+            "exact": 89.0,
+            "top5": 94.0
+          },
+          "lowres-36px": {
+            "n": 100,
+            "exact": 81.0,
+            "top5": 90.0
+          },
+          "tilted-perspective": {
+            "n": 100,
+            "exact": 90.0,
+            "top5": 95.0
+          }
+        }
+      }
+    },
+    "v0.9-clean": {
+      "big-fonts": {
+        "n": 5000,
+        "exact": 86.22,
+        "top5": 92.22,
+        "valid": 99.98
+      },
+      "styles-expanded": {
+        "n": 3894,
+        "exact": 93.17,
+        "top5": 96.87,
+        "valid": 100.0
+      },
+      "specialty-styles": {
+        "n": 2400,
+        "exact": 81.75,
+        "top5": 90.54,
+        "valid": 100.0
+      },
+      "yibai-lv1-test": {
+        "n": 538,
+        "exact": 81.04,
+        "top5": 86.99,
+        "valid": 100.0,
+        "subs": {
+          "general": {
+            "n": 500,
+            "exact": 85.8,
+            "top5": 90.8
+          },
+          "special (#/[])": {
+            "n": 38,
+            "exact": 18.42,
+            "top5": 36.84
+          }
+        }
+      },
+      "extj": {
+        "n": 1000,
+        "exact": 75.9,
+        "top5": 82.9,
+        "valid": 100.0
+      },
+      "ws2024": {
+        "n": 300,
+        "exact": 72.0,
+        "top5": 79.67,
+        "valid": 100.0
+      },
+      "unencoded": {
+        "n": 300,
+        "exact": 7.0,
+        "top5": 11.33,
+        "valid": 100.0
+      },
+      "historical-source-disjoint": {
+        "n": 792,
+        "exact": 90.66,
+        "top5": 93.43,
+        "valid": 100.0
+      },
+      "hist-char-disjoint": {
+        "n": 555,
+        "exact": 37.84,
+        "top5": 50.27,
+        "valid": 100.0
+      },
+      "unencoded-crops": {
+        "n": 300,
+        "exact": 23.67,
+        "top5": 34.33,
+        "valid": 100.0
+      },
+      "unencoded-crops-fresh": {
+        "n": 216,
+        "exact": 39.81,
+        "top5": 48.15,
+        "valid": 100.0
+      },
+      "evidence-crops-1000": {
+        "n": 1000,
+        "exact": 31.4,
+        "top5": 43.0,
+        "valid": 100.0,
+        "subs": {
+          "regular | 24-47px": {
+            "n": 110,
+            "exact": 30.91,
+            "top5": 39.09
+          },
+          "regular | 48-95px": {
+            "n": 154,
+            "exact": 14.94,
+            "top5": 25.32
+          },
+          "regular | >=96px": {
+            "n": 317,
+            "exact": 52.68,
+            "top5": 66.25
+          },
+          "semi_cursive | 24-47px": {
+            "n": 9,
+            "exact": 0.0,
+            "top5": 11.11
+          },
+          "semi_cursive | 48-95px": {
+            "n": 1,
+            "exact": 0.0,
+            "top5": 0.0
+          },
+          "semi_cursive | >=96px": {
+            "n": 13,
+            "exact": 38.46,
+            "top5": 46.15
+          },
+          "unspecified | 24-47px": {
+            "n": 157,
+            "exact": 23.57,
+            "top5": 31.85
+          },
+          "unspecified | 48-95px": {
+            "n": 167,
+            "exact": 19.76,
+            "top5": 35.93
+          },
+          "unspecified | >=96px": {
+            "n": 72,
+            "exact": 20.83,
+            "top5": 29.17
+          }
+        }
+      },
+      "handwriting": {
+        "n": 476,
+        "exact": 81.93,
+        "top5": 92.23,
+        "valid": 100.0
+      },
+      "casia-hwdb11-test": {
+        "n": 1000,
+        "exact": 11.5,
+        "top5": 22.1,
+        "valid": 100.0,
+        "subs": {
+          "char-unseen": {
+            "n": 500,
+            "exact": 10.4,
+            "top5": 20.6
+          },
+          "writer-unseen": {
+            "n": 500,
+            "exact": 12.6,
+            "top5": 23.6
+          }
+        }
+      },
+      "scan-camera-stress": {
+        "n": 600,
+        "exact": 91.33,
+        "top5": 94.83,
+        "valid": 100.0,
+        "subs": {
+          "broken-strokes": {
+            "n": 100,
+            "exact": 96.0,
+            "top5": 98.0
+          },
+          "faded-paper": {
+            "n": 100,
+            "exact": 92.0,
+            "top5": 93.0
+          },
+          "heavy-bleed": {
+            "n": 100,
+            "exact": 89.0,
+            "top5": 93.0
+          },
+          "inverted-sign": {
+            "n": 100,
+            "exact": 89.0,
+            "top5": 94.0
+          },
+          "lowres-36px": {
+            "n": 100,
+            "exact": 91.0,
+            "top5": 96.0
+          },
+          "tilted-perspective": {
+            "n": 100,
+            "exact": 91.0,
+            "top5": 95.0
+          }
+        }
+      }
+    },
+    "v0.10": {
+      "big-fonts": {
+        "n": 5000,
+        "exact": 88.24,
+        "top5": 92.72,
+        "valid": 100.0
+      },
+      "styles-expanded": {
+        "n": 3894,
+        "exact": 94.25,
+        "top5": 96.66,
+        "valid": 100.0
+      },
+      "specialty-styles": {
+        "n": 2400,
+        "exact": 89.0,
+        "top5": 94.0,
+        "valid": 100.0
+      },
+      "yibai-lv1-test": {
+        "n": 538,
+        "exact": 80.3,
+        "top5": 86.25,
+        "valid": 100.0,
+        "subs": {
+          "general": {
+            "n": 500,
+            "exact": 85.0,
+            "top5": 90.2
+          },
+          "special (#/[])": {
+            "n": 38,
+            "exact": 18.42,
+            "top5": 34.21
+          }
+        }
+      },
+      "extj": {
+        "n": 1000,
+        "exact": 74.0,
+        "top5": 81.4,
+        "valid": 100.0
+      },
+      "ws2024": {
+        "n": 300,
+        "exact": 72.0,
+        "top5": 79.0,
+        "valid": 100.0
+      },
+      "unencoded": {
+        "n": 300,
+        "exact": 8.0,
+        "top5": 11.67,
+        "valid": 100.0
+      },
+      "historical-source-disjoint": {
+        "n": 792,
+        "exact": 75.25,
+        "top5": 86.99,
+        "valid": 100.0
+      },
+      "hist-char-disjoint": {
+        "n": 555,
+        "exact": 37.66,
+        "top5": 52.07,
+        "valid": 100.0
+      },
+      "unencoded-crops": {
+        "n": 300,
+        "exact": 26.0,
+        "top5": 36.33,
+        "valid": 100.0
+      },
+      "unencoded-crops-fresh": {
+        "n": 216,
+        "exact": 39.81,
+        "top5": 49.54,
+        "valid": 100.0
+      },
+      "evidence-crops-1000": {
+        "n": 1000,
+        "exact": 33.3,
+        "top5": 45.5,
+        "valid": 100.0,
+        "subs": {
+          "regular | 24-47px": {
+            "n": 110,
+            "exact": 31.82,
+            "top5": 44.55
+          },
+          "regular | 48-95px": {
+            "n": 154,
+            "exact": 18.83,
+            "top5": 29.87
+          },
+          "regular | >=96px": {
+            "n": 317,
+            "exact": 53.94,
+            "top5": 67.19
+          },
+          "semi_cursive | 24-47px": {
+            "n": 9,
+            "exact": 0.0,
+            "top5": 33.33
+          },
+          "semi_cursive | 48-95px": {
+            "n": 1,
+            "exact": 0.0,
+            "top5": 100.0
+          },
+          "semi_cursive | >=96px": {
+            "n": 13,
+            "exact": 30.77,
+            "top5": 46.15
+          },
+          "unspecified | 24-47px": {
+            "n": 157,
+            "exact": 24.84,
+            "top5": 33.76
+          },
+          "unspecified | 48-95px": {
+            "n": 167,
+            "exact": 20.96,
+            "top5": 35.93
+          },
+          "unspecified | >=96px": {
+            "n": 72,
+            "exact": 27.78,
+            "top5": 33.33
+          }
+        }
+      },
+      "handwriting": {
+        "n": 476,
+        "exact": 89.08,
+        "top5": 94.12,
+        "valid": 100.0
+      },
+      "casia-hwdb11-test": {
+        "n": 1000,
+        "exact": 16.4,
+        "top5": 30.1,
+        "valid": 100.0,
+        "subs": {
+          "char-unseen": {
+            "n": 500,
+            "exact": 14.6,
+            "top5": 28.2
+          },
+          "writer-unseen": {
+            "n": 500,
+            "exact": 18.2,
+            "top5": 32.0
+          }
+        }
+      },
+      "scan-camera-stress": {
+        "n": 600,
+        "exact": 91.83,
+        "top5": 94.67,
+        "valid": 100.0,
+        "subs": {
+          "broken-strokes": {
+            "n": 100,
+            "exact": 96.0,
+            "top5": 98.0
+          },
+          "faded-paper": {
+            "n": 100,
+            "exact": 92.0,
+            "top5": 93.0
+          },
+          "heavy-bleed": {
+            "n": 100,
+            "exact": 91.0,
+            "top5": 93.0
+          },
+          "inverted-sign": {
+            "n": 100,
+            "exact": 91.0,
+            "top5": 94.0
+          },
+          "lowres-36px": {
+            "n": 100,
+            "exact": 90.0,
+            "top5": 95.0
+          },
+          "tilted-perspective": {
+            "n": 100,
+            "exact": 91.0,
+            "top5": 95.0
+          }
+        }
+      }
+    },
+    "v0.11-zitools": {
+      "yibai-lv1-test": {
+        "n": 538,
+        "exact": 80.3,
+        "top5": 86.06
+      },
+      "extj": {
+        "n": 1000,
+        "exact": 72.7,
+        "top5": 78.9
+      },
+      "ws2024": {
+        "n": 300,
+        "exact": 72.0,
+        "top5": 77.33
+      },
+      "unencoded": {
+        "n": 300,
+        "exact": 10.33,
+        "top5": 12.67
+      },
+      "unencoded-crops": {
+        "n": 300,
+        "exact": 28.0,
+        "top5": 37.33
+      },
+      "unencoded-crops-fresh": {
+        "n": 216,
+        "exact": 37.5,
+        "top5": 44.91
+      },
+      "evidence-crops-1000": {
+        "n": 1000,
+        "exact": 37.7,
+        "top5": 51.1
+      }
+    },
+    "v0.12-zitools": {
+      "yibai-lv1-test": {
+        "n": 538,
+        "exact": 79.93,
+        "raw_exact": 79.93,
+        "top5": 84.94
+      },
+      "extj": {
+        "n": 1000,
+        "exact": 74.8,
+        "raw_exact": 72.7,
+        "top5": 81.1
+      },
+      "ws2024": {
+        "n": 300,
+        "exact": 72.0,
+        "raw_exact": 72.0,
+        "top5": 77.33
+      },
+      "unencoded": {
+        "n": 300,
+        "exact": 10.67,
+        "raw_exact": 10.67,
+        "top5": 12.67
+      },
+      "unencoded-crops": {
+        "n": 300,
+        "exact": 27.33,
+        "raw_exact": 27.33,
+        "top5": 39.0
+      },
+      "unencoded-crops-fresh": {
+        "n": 216,
+        "exact": 37.96,
+        "raw_exact": 37.5,
+        "top5": 47.69
+      },
+      "evidence-crops-1000": {
+        "n": 1000,
+        "exact": 38.2,
+        "raw_exact": 37.9,
+        "top5": 52.0
+      }
+    },
+    "v0.13-zitools": {
+      "yibai-lv1-test": {
+        "n": 538,
+        "exact": 83.46,
+        "raw_exact": 83.46,
+        "top5": 89.41
+      },
+      "extj": {
+        "n": 1000,
+        "exact": 80.1,
+        "raw_exact": 77.8,
+        "top5": 86.3
+      },
+      "ws2024": {
+        "n": 300,
+        "exact": 76.0,
+        "raw_exact": 76.0,
+        "top5": 81.67
+      },
+      "unencoded": {
+        "n": 300,
+        "exact": 11.0,
+        "raw_exact": 11.0,
+        "top5": 13.33
+      },
+      "unencoded-crops": {
+        "n": 300,
+        "exact": 28.33,
+        "raw_exact": 28.33,
+        "top5": 41.67
+      },
+      "unencoded-crops-fresh": {
+        "n": 216,
+        "exact": 39.35,
+        "raw_exact": 38.43,
+        "top5": 49.07
+      },
+      "evidence-crops-1000": {
+        "n": 1000,
+        "exact": 41.1,
+        "raw_exact": 40.9,
+        "top5": 54.8
+      }
+    }
+  }
+}

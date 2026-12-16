@@ -81,6 +81,31 @@
         "rank": 3
       },
       {
+        "model": "han2ids v0.13 (reranked)",
+        "path": "entries/han2ids-v013-babelstone.jsonl",
+        "sha256": "067d218523e71c7a68d5014a3e9cba397ffe2b8e8b5b70328fdacb0fc7a213f4",
+        "scores": {
+          "exact": 78.39,
+          "sameAxis": 78.78,
+          "top5": 86.91,
+          "f1": 87.46,
+          "tree": 89.64
+        },
+        "comparison": {
+          "exact": {
+            "either": 86.98,
+            "zitools": 82.68,
+            "babelstone": 78.39
+          },
+          "top5": {
+            "either": 93.29,
+            "zitools": 93.1,
+            "babelstone": 86.91
+          }
+        },
+        "rank": 4
+      },
+      {
         "model": "han2ids v0.5",
         "path": "results/candidates/runs/candidates-han-v05/predictions.jsonl",
         "sha256": "145f2f3cb0f49518770b439c269d7e6c192e25fba6d0bcab0e76d103cfe3b418",
@@ -103,7 +128,7 @@
             "babelstone": 90.82
           }
         },
-        "rank": 4
+        "rank": 5
       },
       {
         "model": "IDScribe v1.0.0 (Kushim-Jiang)",
@@ -128,7 +153,7 @@
             "babelstone": 74.35
           }
         },
-        "rank": 5
+        "rank": 6
       },
       {
         "model": "OpenGlyph-Omni (Long20k)",
@@ -153,7 +178,7 @@
             "babelstone": 69.01
           }
         },
-        "rank": 6
+        "rank": 7
       },
       {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
@@ -178,7 +203,7 @@
             "babelstone": 63.48
           }
         },
-        "rank": 7
+        "rank": 8
       }
     ]
   },
@@ -239,6 +264,31 @@
         "rank": 2
       },
       {
+        "model": "han2ids v0.13 (reranked)",
+        "path": "entries/styles/han2ids-v013-babelstone.jsonl",
+        "sha256": "2524592539118ead8161bfcbaa328b7113e27d24da77508db592aaf0fbe895e1",
+        "scores": {
+          "exact": 87.37,
+          "sameAxis": 87.37,
+          "top5": 91.08,
+          "f1": 92.87,
+          "tree": 94.44
+        },
+        "comparison": {
+          "exact": {
+            "either": 94.65,
+            "zitools": 85.96,
+            "babelstone": 87.37
+          },
+          "top5": {
+            "either": 97.85,
+            "zitools": 97.47,
+            "babelstone": 91.08
+          }
+        },
+        "rank": 2
+      },
+      {
         "model": "han2ids v0.7 (two views)",
         "path": "entries/styles/han2ids-v07-pooled.jsonl",
         "sha256": "56b37ae80c9f841d21fbbcabdd74871dcdfbb1cfdbd3ce4c8779ab8c4f81b129",
@@ -261,7 +311,7 @@
             "babelstone": 96.66
           }
         },
-        "rank": 3
+        "rank": 4
       },
       {
         "model": "han2ids v0.5",
@@ -286,7 +336,7 @@
             "babelstone": 95.99
           }
         },
-        "rank": 4
+        "rank": 5
       },
       {
         "model": "han2ids v0.7",
@@ -311,7 +361,7 @@
             "babelstone": 96.51
           }
         },
-        "rank": 5
+        "rank": 6
       },
       {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
@@ -336,7 +386,7 @@
             "babelstone": 72.88
           }
         },
-        "rank": 6
+        "rank": 7
       },
       {
         "model": "OpenGlyph-Omni (Long20k)",
@@ -361,7 +411,7 @@
             "babelstone": 72.07
           }
         },
-        "rank": 7
+        "rank": 8
       }
     ]
   }

@@ -1,16 +1,11 @@
 import { initTheme } from './theme.js';
 import { createLanguage } from './language.js';
 
-function scoring(reader, key) {
-  if (reader.id === 'vitnest2') return key === 'exact' ? 'vs_ids' : 'vs_ids @5';
-  return t(`bench.measure.${key}`);
-}
-
 const MEASURES = ['exact', 'top5'];
 const els = {
   measures: document.querySelector('#measures'),
   tracks: document.querySelector('#tracks'),
-  tip: document.querySelector('#tip'),
+  coverage: document.querySelector('#coverage-count'),
 };
 let data = null;
 let measure = MEASURES[0];
@@ -134,9 +129,8 @@ initTheme();
 const language = createLanguage({ onTranslationsChanged: render });
 const t = (...args) => language.t(...args);
 language.start();
-loadBoard();
-
-fetch(new URL('./benchmark.json', import.meta.url))
+const boardReady = loadBoard();
+const coverageReady = fetch(new URL('./benchmark.json', import.meta.url))
   .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
   .then(loaded => {
     data = loaded;
@@ -145,6 +139,13 @@ fetch(new URL('./benchmark.json', import.meta.url))
   .catch(() => {
     els.tracks.textContent = t('bench.failed');
   });
+
+// Both tables change the position of the fragment after the initial navigation.
+if (location.hash === '#coverage') {
+  Promise.all([boardReady, coverageReady, document.fonts.ready]).then(() => {
+    if (location.hash === '#coverage') document.querySelector('#coverage').scrollIntoView();
+  });
+}
 
 function element(tag, props = {}, children = []) {
   const node = document.createElement(tag);
@@ -157,9 +158,6 @@ function element(tag, props = {}, children = []) {
   return node;
 }
 
-const percent = value => `${value.toFixed(1)}%`;
-const shortName = reader => reader.short || (reader.group === 'han2ids' ? reader.name.replace('han2ids ', '') : reader.name);
-
 function renderMeasures() {
   const legend = els.measures.querySelector('legend');
   els.measures.replaceChildren(legend, ...MEASURES.map(key => {
@@ -170,86 +168,9 @@ function renderMeasures() {
     });
     return element('label', { className: 'ui-segment' }, [
       input,
-      element('span', { className: 'ui-segment-face', textContent: t(`bench.measure.${key}`) }),
+      element('span', { className: 'ui-segment-face', textContent: t(`bench.report.${key}`) }),
     ]);
   }));
-}
-
-function showTip(row, reader, scores) {
-  const pairs = MEASURES.filter(key => key in scores).flatMap(key => [
-    element('span', { textContent: scoring(reader, key) }),
-    element('span', { textContent: percent(scores[key]) }),
-  ]);
-  els.tip.replaceChildren(element('strong', { textContent: reader.name }), ...pairs);
-  els.tip.hidden = false;
-  const box = row.getBoundingClientRect();
-  const tip = els.tip.getBoundingClientRect();
-  const left = Math.min(Math.max(8, box.right - tip.width), innerWidth - tip.width - 8);
-  const above = box.top - tip.height - 6;
-  els.tip.style.left = `${left}px`;
-  els.tip.style.top = `${above > 8 ? above : box.bottom + 6}px`;
-}
-
-function panel(track) {
-  const shown = measure;
-  const present = data.readers.filter(reader => track.rows[reader.id]);
-  const latest = present.filter(reader => reader.group === 'han2ids').at(-1);
-  const rows = present.map(reader => {
-    const scores = track.rows[reader.id];
-    const value = scores[shown] ?? 0;
-    const row = element('li', {
-      className: 'bench-row', tabIndex: 0,
-      dataset: { group: reader.group, overlap: String(Boolean(reader.overlap)), latest: String(reader === latest) },
-    }, [
-      element('span', { className: 'bench-name', textContent: shortName(reader) + (reader.id === 'vitnest2' ? ' · vs_ids' : ''), title: reader.name }),
-      element('span', { className: 'bench-track' }, [
-        element('span', { className: 'bench-bar', style: `inline-size:${value}%` }),
-      ]),
-      element('span', { className: 'bench-value', textContent: percent(value) }),
-    ]);
-    row.setAttribute('aria-label', `${reader.name}: ${scoring(reader, shown)} ${percent(value)}`);
-    for (const type of ['pointerenter', 'focus']) row.addEventListener(type, () => showTip(row, reader, scores));
-    for (const type of ['pointerleave', 'blur']) row.addEventListener(type, () => { els.tip.hidden = true; });
-    return row;
-  });
-
-  const table = element('table', {}, [
-    element('thead', {}, [element('tr', {}, [
-      element('th', { scope: 'col', textContent: t('bench.reader') }),
-      ...MEASURES.map(key => element('th', { scope: 'col', textContent: t(`bench.measure.${key}`) })),
-    ])]),
-    element('tbody', {}, present.map(reader => element('tr', {}, [
-      element('td', { textContent: reader.name }),
-      ...MEASURES.map(key => element('td', { textContent: percent(track.rows[reader.id][key]) + (reader.id === 'vitnest2' ? ' vs_ids' : '') })),
-    ]))),
-  ]);
-
-  const dialectChip = track.dialect === 'zitools' ? 'zi.tools' : 'BabelStone';
-  return element('section', { className: 'ui-card bench-panel' }, [
-    element('div', { className: 'bench-panel-head' }, [
-      element('h2', { textContent: t(`bench.track.${track.id}`) }),
-      element('div', { className: 'bench-chips' }, [
-        element('span', { className: 'ui-chip', textContent: t(`bench.measure.${shown}`) }),
-        element('span', {
-          className: 'ui-chip',
-          textContent: dialectChip,
-          dataset: track.dialect === 'zitools' ? { variant: 'accent' } : {},
-        }),
-      ]),
-      element('span', {
-        className: 'bench-count',
-        textContent: `n=${track.images.toLocaleString(document.documentElement.lang)}`,
-      }),
-    ]),
-    element('ul', { className: 'bench-chart' }, rows),
-    element('div', { className: 'bench-axis', ariaHidden: 'true' }, [
-      element('span', { className: 'bench-ticks' }, [0, 25, 50, 75, 100].map(tick => element('span', { textContent: String(tick) }))),
-    ]),
-    element('details', { className: 'bench-table', open: Boolean(document.querySelector(`#table-${track.id}`)?.open), id: `table-${track.id}` }, [
-      element('summary', { textContent: t('bench.table') }),
-      element('div', { className: 'bench-scroll' }, [table]),
-    ]),
-  ]);
 }
 
 function render() {
@@ -260,6 +181,80 @@ function render() {
 
 function renderTracks() {
   if (!data) return;
-  els.tip.hidden = true;
-  els.tracks.replaceChildren(...data.tracks.map(panel));
+  const { tracks, readers } = data;
+  const locale = document.documentElement.lang;
+  const cells = tracks.reduce((total, track) => total + Object.keys(track.rows).length, 0);
+  els.coverage.textContent = `${t('bench.archive')} · ${cells} / ${tracks.length * readers.length}`;
+  const groups = [
+    element('th', { scope: 'col', rowSpan: 2, textContent: t('bench.title') }),
+    element('th', { scope: 'col', rowSpan: 2, className: 'matrix-n', textContent: t('bench.images') }),
+  ];
+  for (const group of ['han2ids', 'external']) {
+    const count = readers.filter(reader => reader.group === group).length;
+    if (count) groups.push(element('th', {
+      scope: 'colgroup', colSpan: count, dataset: { group },
+      textContent: group === 'han2ids' ? group : t('bench.external'),
+    }));
+  }
+  const method = reader => reader.method === 'vs_ids' ? 'vs_ids' : t(`bench.report.${reader.method}`);
+  const description = reader => `${reader.name} · ${method(reader)}`;
+  const headings = readers.map(reader => element('th', {
+    scope: 'col', title: description(reader), 'aria-label': description(reader),
+  }, [
+    element('span', { textContent: reader.label }),
+    element('small', { textContent: reader.detail || method(reader) }),
+  ]));
+  const coverage = readers.map(reader => {
+    const count = tracks.filter(track => Object.hasOwn(track.rows, reader.id)).length;
+    return element('td', { textContent: `${count}/${tracks.length}` });
+  });
+  const bodies = ['zitools', 'babelstone'].map(dialect => {
+    const rows = tracks.filter(track => track.dialect === dialect).map(track => {
+      const name = track.id === 'casia-hwdb11-test' ? 'CASIA-HWDB1.1' : t(`bench.track.${track.id}`);
+      const values = readers.map(reader => {
+        const scores = track.rows[reader.id];
+        if (!scores) return element('td', { className: 'matrix-empty', title: t('bench.missing') }, [
+          element('span', { ariaHidden: 'true', textContent: '—' }),
+          element('span', { className: 'ui-visually-hidden', textContent: t('bench.missing') }),
+        ]);
+        const value = scores[measure].toFixed(2) + '%';
+        const raw = measure === 'exact' && scores.rawExact != null
+          ? `${t('bench.report.raw')} ${scores.rawExact.toFixed(2)}%` : '';
+        const title = [description(reader), name, t(`bench.report.${measure}`), value, raw].filter(Boolean).join(' · ');
+        const cell = element('td', {
+          textContent: value, dataset: { group: reader.group }, title, 'aria-label': title,
+        });
+        if (raw && scores.rawExact !== scores.exact) cell.append(element('small', { textContent: raw }));
+        cell.style.setProperty('--score', scores[measure] + '%');
+        return cell;
+      });
+      return element('tr', { dataset: { track: track.id } }, [
+        element('th', { scope: 'row' }, [
+          element('span', { textContent: name }),
+          element('small', { className: 'matrix-mobile-n', textContent: `n=${track.images.toLocaleString(locale)}` }),
+        ]),
+        element('td', { className: 'matrix-n', textContent: track.images.toLocaleString(locale) }),
+        ...values,
+      ]);
+    });
+    return element('tbody', {}, [
+      element('tr', { className: 'matrix-source' }, [
+        element('th', { scope: 'rowgroup', colSpan: headings.length + 2 }, [
+          element('span', { textContent: dialect === 'zitools' ? 'zi.tools' : 'BabelStone' }),
+        ]),
+      ]),
+      ...rows,
+    ]);
+  });
+  const left = els.tracks.scrollLeft;
+  const top = els.tracks.scrollTop;
+  els.tracks.replaceChildren(element('table', { 'aria-label': `${t(`bench.report.${measure}`)} · ${t('bench.methods')}` }, [
+    element('thead', {}, [element('tr', {}, groups), element('tr', {}, headings)]),
+    ...bodies,
+    element('tfoot', {}, [element('tr', {}, [
+      element('th', { scope: 'row', textContent: t('bench.tracks') }),
+      element('td', { className: 'matrix-n' }), ...coverage,
+    ])]),
+  ]));
+  els.tracks.scrollTo(left, top);
 }
