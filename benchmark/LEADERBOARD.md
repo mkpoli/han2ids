@@ -119,11 +119,13 @@ For v0.7 and v0.13 on styles, use `--dataset challenge-styles`, fresh output dir
 
 ### han2ids v0.13 (reranked)
 
-The [v0.13-zitools checkpoint](https://github.com/mkpoli/han2ids/releases/tag/v0.13.0-zitools) read each image in a single padded view with the zi.tools prefix and no adapters. The [BabelStone reranker](../docs/zitools.md#babelstone-reranking) can promote one of the five unified readings. It uses 105 rules learned from 87,723 training pairs, with validation and test characters and shared unified spellings excluded.
+The [v0.13-zitools checkpoint](https://github.com/mkpoli/han2ids/releases/tag/v0.13.0-zitools) read each image in a single padded view with the zi.tools prefix and no adapters. The [BabelStone reranker](../docs/zitools.md#babelstone-reranking) can promote one of the five unified readings. The same font overlap and uncertainty about earlier training apply as for v0.13-zitools.
 
-Validation pairs informed the rule thresholds. An earlier replay on public predictions showed the effect before this fresh run from pixels. The same font overlap and uncertainty about earlier training apply as for v0.13-zitools.
+The rule builder learned 105 rules from 87,723 training pairs in [yi-bai/ids and BabelStone IDS](../docs/zitools.md#rebuild-the-rule-table). BabelStone also supplies the reference labels. Both tracks contain only test characters, and the builder excludes validation and test characters and any training pairs sharing their unified spellings.
 
-Use the [recorded revision and settings](entries/han2ids-v013-babelstone.run.json) with the checkpoint in `models/` and fresh output paths. Each track records separate SHA-256 digests for inference, the reordered output and the compact submission.
+Validation text informed the thresholds. A [public replay](../docs/zitools.md#babelstone-reranking) showed the gains before submission. The [frozen implementation](https://github.com/mkpoli/han2ids/tree/283f1d838ec58f3f0404964a2d0693f3f67ced92) ran from pixels without further tuning.
+
+Use the [recorded revision and settings](entries/han2ids-v013-babelstone.run.json) with the checkpoint in `models/` and fresh output paths. The compaction step uses `jq`.
 
 ```sh
 for track in clean styles; do
@@ -132,9 +134,12 @@ for track in clean styles; do
     --checkpoint models/han2ids-v0.13-zitools.pt --device cuda --cuda-memory-fraction 0.15 \
     --batch-size 16 --threads 2 --decode beam5-batched --no-tta --dialect zitools
   python3 -m benchmark.rerank "beam-$track/predictions.jsonl" --out "ordered-$track.jsonl"
-  python3 -m benchmark.leaderboard score --track "$track" "ordered-$track.jsonl"
+  jq -c '{sample_id,status,candidates:[.candidates[]|{rank,text}]}' "ordered-$track.jsonl" > "submit-$track.jsonl"
+  python3 -m benchmark.leaderboard score --track "$track" "submit-$track.jsonl"
 done
 ```
+
+To audit the archived [clean](results/v013-babelstone/clean.jsonl.gz) and [styles](results/v013-babelstone/styles.jsonl.gz) beams without a GPU, run `python3 -m pytest tests/test_rerank.py -k v013_fresh_run` with the training and test dependencies. The test checks the SHA-256 digests of the decompressed output, reranked file and submission. Floating-point confidence scores can vary across devices.
 
 ### OpenGlyph-Omni
 

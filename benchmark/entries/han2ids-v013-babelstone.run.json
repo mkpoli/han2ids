@@ -40,7 +40,10 @@
     "src/han2ids/unified-forms.tsv": "8f489ea57b17177863bcf7a2d64577c43528237458c750ef710948d4a353cb34",
     "benchmark/rerank.py": "4e5cd698f62d30870ffc5a0269fa880641fa4f7c70759a67a79091c4dc2b0111",
     "src/han2ids/rerank.py": "853aa6edaf910ca3e75715cf9da1409b45945e17081136ec35514bd055efe1be",
-    "src/han2ids/babelstone-rerank.tsv": "1fdd16ffc53cb8abf53212729c689a7f99d6d74d56054be32bfd78ec066fee0a"
+    "src/han2ids/babelstone-rerank.tsv": "1fdd16ffc53cb8abf53212729c689a7f99d6d74d56054be32bfd78ec066fee0a",
+    "benchmark/review.py": "b4fff1570a081714538b97e97fe2ce4d76c8d32c28724b3f68af5498c51ce548",
+    "benchmark/score.py": "6d40a0ce7b1808359149ca2ea0dce077a4ce2e8b6710b1c87409987aa8062dbe",
+    "benchmark/ids_evaluator.py": "2f203a97ae1ce4435e2fd57cbedfd8194390e0b949adcb689046c7b4fff6618f"
   },
   "tracks": {
     "clean": {
@@ -48,14 +51,26 @@
       "manifest_sha256": "e93587b92dd0af5870e06f7dbec4921ba11e37ce2ab0226ff462c43974455d87",
       "inference_sha256": "df4075b20974ad53ef74d29c803838022eed60f453e6f7fc76b4eebc8fca834b",
       "reranked_sha256": "72acb624e8e81112a36e03b0729a3c7dbba0a762d53265ac7ce20549f0ed75a6",
-      "predictions_sha256": "067d218523e71c7a68d5014a3e9cba397ffe2b8e8b5b70328fdacb0fc7a213f4"
+      "predictions_sha256": "067d218523e71c7a68d5014a3e9cba397ffe2b8e8b5b70328fdacb0fc7a213f4",
+      "batch_failures": [],
+      "initialization_error": null,
+      "final_execution": {
+        "device": "cuda",
+        "warnings": []
+      }
     },
     "styles": {
       "samples": 1346,
       "manifest_sha256": "92320e61b3df88bbaa8d7641db8f59753b17870b451410af04758035ce269dd7",
       "inference_sha256": "75ddc89ca2c075ae63bba1d3a5c073818125a53c4beb6525af8a5281228857dd",
       "reranked_sha256": "9b70005864ec818de6a4ed4da5b8cab5e3b94fd1ff6fdba1a2f44c007c578452",
-      "predictions_sha256": "2524592539118ead8161bfcbaa328b7113e27d24da77508db592aaf0fbe895e1"
+      "predictions_sha256": "2524592539118ead8161bfcbaa328b7113e27d24da77508db592aaf0fbe895e1",
+      "batch_failures": [],
+      "initialization_error": null,
+      "final_execution": {
+        "device": "cuda",
+        "warnings": []
+      }
     }
   }
 }
