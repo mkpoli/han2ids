@@ -7,5 +7,6 @@
   "han2ids v0.7 (two views)": "entries/han2ids-v07-pooled.jsonl",
   "OpenGlyph-Omni (Long20k)": "entries/openglyph-omni.jsonl",
   "han2ids v0.13 (reranked)": "entries/han2ids-v013-babelstone.jsonl",
-  "han2ids v0.6": "entries/han2ids-v06.jsonl"
+  "han2ids v0.6": "entries/han2ids-v06.jsonl",
+  "Claude Opus 5.5": "entries/claude-opus-5-5.jsonl"
 }

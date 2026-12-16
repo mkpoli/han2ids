@@ -229,6 +229,31 @@
           }
         },
         "rank": 9
+      },
+      {
+        "model": "Claude Opus 5.5",
+        "path": "entries/claude-opus-5-5.jsonl",
+        "sha256": "6e6925a1fb2a65ddb87fc88f6b4fbcfd468b996edd283ea00716184febc6dce5",
+        "scores": {
+          "exact": 42.84,
+          "sameAxis": 42.84,
+          "top5": 42.84,
+          "f1": 64.01,
+          "tree": 72.39
+        },
+        "comparison": {
+          "exact": {
+            "either": 48.83,
+            "zitools": 47.92,
+            "babelstone": 42.84
+          },
+          "top5": {
+            "either": 48.83,
+            "zitools": 47.92,
+            "babelstone": 42.84
+          }
+        },
+        "rank": 10
       }
     ]
   },
