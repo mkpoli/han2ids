@@ -391,10 +391,6 @@
   gap: var(--ui-space-xs) var(--ui-space-lg);
 }
 
-.board-meta strong {
-  color: var(--ui-color-ink);
-}
-
 .board-scroll {
   overflow-x: auto;
   background: var(--ui-color-surface);
@@ -546,6 +542,13 @@
 }
 
 #board-view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-md);
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
   margin-inline-start: auto;
 }
 
@@ -574,5 +577,6 @@
 
   .board-scroll:not([data-view='v1']) button {
     inline-size: auto;
+    min-block-size: 44px;
   }
 }

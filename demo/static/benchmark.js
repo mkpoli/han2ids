@@ -79,7 +79,7 @@ function renderBoard() {
   for (const key of metrics) {
     const button = element('button', {
       type: 'button', textContent: labels[key] ?? t(`bench.measure.${key}`), dataset: { metric: key },
-      ...(key === 'either' && { title: t('bench.eitherTip') }),
+      ...(key === 'either' && { title: mode === 'top5' ? t('bench.eitherTop5Tip') : t('bench.eitherTip') }),
     });
     button.addEventListener('focus', () => {
       // Native keyboard scrolling cannot see the sticky model column.

@@ -3,7 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from benchmark.leaderboard import RESULTS, compare_sources, prepare, score, standings, table
+from benchmark.compare_sources import compare_sources
+from benchmark.leaderboard import RESULTS, prepare, score, standings, table
 
 
 class LeaderboardTests(unittest.TestCase):
@@ -16,6 +17,7 @@ class LeaderboardTests(unittest.TestCase):
             with self.subTest(track=track):
                 board = standings(track)
                 self.assertEqual(board, boards[track])
+                self.assertEqual(board["comparison_id"], "ids-ocr-sources-v1")
                 self.assertIn(table(board), guide)
                 self.assertEqual((board["images"], board["characters"]), counts)
                 self.assertIn(table(board, v1=True), guide)

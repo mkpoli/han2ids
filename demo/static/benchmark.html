@@ -111,20 +111,24 @@
             <span id="label-styles" class="ui-segment-face" data-i18n="bench.track.styles">Other styles</span>
           </label>
         </fieldset>
-        <fieldset class="ui-segmented bench-measures" id="board-view">
-          <legend class="ui-visually-hidden" data-i18n="bench.measure">Measure</legend>
-          <label class="ui-segment">
-            <input type="radio" name="view" value="exact" checked>
-            <span id="label-exact" class="ui-segment-face" data-i18n="bench.measure.exact">Exact match</span>
-          </label>
-          <label class="ui-segment">
-            <input type="radio" name="view" value="top5">
-            <span id="label-top5" class="ui-segment-face" data-i18n="bench.measure.top5">Top-5 recall</span>
-          </label>
-          <label class="ui-segment">
-            <input type="radio" name="view" value="v1">
-            <span id="label-v1" class="ui-segment-face">BabelStone v1</span>
-          </label>
+        <fieldset id="board-view">
+          <legend class="ui-visually-hidden" data-i18n="bench.table">Table</legend>
+          <div class="ui-segmented bench-measures">
+            <label class="ui-segment">
+              <input type="radio" name="view" value="exact" checked>
+              <span id="label-exact" class="ui-segment-face" data-i18n="bench.measure.exact">Exact match</span>
+            </label>
+            <label class="ui-segment">
+              <input type="radio" name="view" value="top5">
+              <span id="label-top5" class="ui-segment-face" data-i18n="bench.measure.top5">Top-5 recall</span>
+            </label>
+          </div>
+          <div class="ui-segmented bench-measures">
+            <label class="ui-segment">
+              <input type="radio" name="view" value="v1">
+              <span id="label-v1" class="ui-segment-face">BabelStone v1</span>
+            </label>
+          </div>
         </fieldset>
       </div>
       <div class="board-meta">

@@ -1,6 +1,7 @@
 {
   "clean": {
     "benchmark": "ids-ocr-v1",
+    "comparison_id": "ids-ocr-sources-v1",
     "images": 477,
     "characters": 256,
     "entries": [
@@ -183,6 +184,7 @@
   },
   "styles": {
     "benchmark": "ids-ocr-v1",
+    "comparison_id": "ids-ocr-sources-v1",
     "images": 1346,
     "characters": 673,
     "entries": [

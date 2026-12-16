@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
 import gzip
 import hashlib
 import json
@@ -10,12 +9,14 @@ from pathlib import Path
 import tarfile
 from tempfile import TemporaryDirectory
 
-from .score import candidates_for, parse_jsonl, score_runs
+from .compare_sources import COMPARISON_ID, compare_sources, ranked
+from .score import parse_jsonl, score_runs
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
 ZITOOLS_SHA256 = "18de1223c36e8b764d528054dda79f88be6a7a40ed4907fa135898e33e6f54da"
 SCORER_HASHES = {
+    "compare_sources.py": "64ddc665f7e86c9887b5743067ba3fb5bb444861810ca33a9f258de348041911",
     "score.py": "6d40a0ce7b1808359149ca2ea0dce077a4ce2e8b6710b1c87409987aa8062dbe",
     "ids_evaluator.py": "2f203a97ae1ce4435e2fd57cbedfd8194390e0b949adcb689046c7b4fff6618f",
 }
@@ -86,35 +87,11 @@ def zitools_labels():
     return dict(line.split("\t") for line in data.decode("utf-8").splitlines())
 
 
-def compare_sources(refs, predictions, labels):
-    """Compare the same validated predictions with both unreviewed sources."""
-    by_id = {row["sample_id"]: candidates_for(row) for row in predictions}
-    groups = defaultdict(list)
-    for ref in sorted(refs, key=lambda row: row["sample_id"]):
-        char = ref["char"]
-        if char not in labels:
-            raise ValueError(f"Missing zi.tools label for {char}")
-        groups[char].append((by_id[ref["sample_id"]], ref["ids"], labels[char]))
-
-    results = {}
-    for metric, depth in (("exact", 1), ("top5", 5)):
-        hits = {"either": [], "zitools": [], "babelstone": []}
-        for images in groups.values():
-            zi = [z in beam[:depth] for beam, _, z in images]
-            babel = [b in beam[:depth] for beam, b, _ in images]
-            hits["either"].append(sum(a or b for a, b in zip(zi, babel)) / len(images))
-            hits["zitools"].append(sum(zi) / len(images))
-            hits["babelstone"].append(sum(babel) / len(images))
-        results[metric] = {key: round(100 * (sum(values) / len(values)), 2)
-                           for key, values in hits.items()}
-    return results
-
-
 def score(path: Path, track="clean"):
     for name, digest in SCORER_HASHES.items():
         source = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
         if hashlib.sha256(source).hexdigest() != digest:
-            raise ValueError(f"{name} differs from the IDS OCR v1 scorer")
+            raise ValueError(f"{name} differs from the frozen leaderboard scorer")
     data = path.read_bytes()
     predictions = parse_jsonl(gzip.decompress(data) if path.suffix == ".gz" else data, path)
     for row in predictions:
@@ -130,6 +107,7 @@ def score(path: Path, track="clean"):
     result = score_runs(inputs, refs, {"entry": predictions})["runs"]["entry"]["aggregate"]
     return {
         "benchmark": "ids-ocr-v1",
+        "comparison_id": COMPARISON_ID,
         "track": track,
         "images": result["sample_count"],
         "characters": result["character_count"],
@@ -154,21 +132,9 @@ def standings(track="clean"):
         result = score(path, track)
         entries.append({"model": model, "path": filename, "sha256": result["predictions_sha256"],
                         "scores": result["scores"], "comparison": result["comparison"]})
-    return {"benchmark": result["benchmark"], "images": result["images"],
+    return {"benchmark": result["benchmark"], "comparison_id": COMPARISON_ID, "images": result["images"],
             "characters": result["characters"],
             "entries": ranked(entries, lambda e: e["comparison"]["exact"]["either"])}
-
-
-def ranked(entries, value):
-    ordered = sorted(entries, key=value, reverse=True)
-    previous = None
-    result = []
-    for index, entry in enumerate(ordered, 1):
-        if value(entry) != previous:
-            rank = index
-            previous = value(entry)
-        result.append({**entry, "rank": rank})
-    return result
 
 
 def table(board, *, v1=False):

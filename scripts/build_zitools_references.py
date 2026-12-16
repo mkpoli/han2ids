@@ -5,7 +5,7 @@ from pathlib import Path
 
 from benchmark.leaderboard import TRACKS, manifest, parse_jsonl
 from scripts.build_babelstone_reranker import YIBAI_SHA256
-from scripts.train_v9 import load_yibai_lv1
+from scripts.train_v9 import char_split, load_yibai_lv1
 
 
 def main():
@@ -18,6 +18,8 @@ def main():
     labels = load_yibai_lv1(args.lv1)
     chars = {row["char"] for track in TRACKS
              for row in parse_jsonl(manifest(track, "references"), "references")}
+    if any(char_split(char) != "test" for char in chars):
+        parser.error("expected test characters only in the public tracks")
     lines = [f"{char}\t{labels[char]}\n" for char in sorted(chars)]
     args.out.write_bytes("".join(lines).encode("utf-8"))
 
