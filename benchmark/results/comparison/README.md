@@ -27,7 +27,9 @@ The December 2026 archive audit compared PNG SHA-256 values against the 11,720 d
 | Six reported archive tracks | 10,794 | 0 |
 | Public competition tracks | 1,823 | 0 |
 
-The audit checked each matching file on disk. The local training input manifest has SHA-256 `aa61676700bfc60057203996d60e0ca1c60410cebaf61aa717fac050a6204518`. The [summary](han2ids.json) records v0.6 hit counts and hashes of the recovered inputs, references, predictions and runner.
+The audit verified each matching PNG byte for byte. All 721 matches on the separate-source track also share the same character and IDS label with the training pool. The single duplicate on the separate-character track has different character and IDS labels.
+
+The local training input manifest has SHA-256 `aa61676700bfc60057203996d60e0ca1c60410cebaf61aa717fac050a6204518`. The [summary](han2ids.json) records v0.6 hit counts and hashes of the recovered inputs, references, predictions and runner.
 
 ## Sources and reproduction
 
