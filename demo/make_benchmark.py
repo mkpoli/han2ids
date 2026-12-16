@@ -33,12 +33,16 @@ def version(model):
 
 
 def reader(model):
+    method = {
+        "v0.7": "unified", "v0.8-clean": "unified", "v0.9-clean": "unified", "v0.10": "unified",
+        "v0.12-zitools": "zitools", "v0.13-zitools": "zitools", "vitnest2": "vs_ids",
+    }.get(model, "unknown")
     if model in EXTERNAL:
         label, detail, name = EXTERNAL[model]
-        return dict(id=model, label=label, detail=detail, name=name, group="external")
+        return dict(id=model, label=label, detail=detail, name=name, group="external", method=method)
     label, _, suffix = model.partition("-")
     detail = "zi.tools" if suffix == "zitools" else suffix
-    return dict(id=model, label=label, detail=detail, name=f"han2ids {model}", group="han2ids")
+    return dict(id=model, label=label, detail=detail, name=f"han2ids {model}", group="han2ids", method=method)
 
 
 def build_matrix(archive, competitors):
@@ -68,13 +72,16 @@ def build_matrix(archive, competitors):
             if type(n) is not int or n != track["images"]:
                 raise ValueError(f"Sample count mismatch: {model} / {key}")
             exact, top5 = scores["exact"], scores["top5"]
-            for value in (exact, top5):
+            result = dict(exact=exact, top5=top5)
+            if "raw_exact" in scores:
+                result["rawExact"] = scores["raw_exact"]
+            for value in result.values():
                 if (type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 100
                         or round(100 * round(value * n / 100) / n, 2) != value):
                     raise ValueError(f"Invalid score: {model} / {key} / {value}")
             if top5 < exact:
                 raise ValueError(f"Top 5 below exact: {model} / {key}")
-            track["rows"][model] = dict(exact=exact, top5=top5)
+            track["rows"][model] = result
     if any(not track["rows"] for track in tracks.values()):
         raise ValueError("Track without results")
     return dict(readers=readers, tracks=sorted(tracks.values(), key=lambda t: t["dialect"] != "zitools"))

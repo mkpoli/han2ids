@@ -4,7 +4,7 @@ The [coverage table](https://ids.mkpo.li/ocr/benchmark#coverage) shows archived 
 
 ## Reading the scores
 
-The row groups identify the reference convention. Normalization, decoder settings and potential training overlap vary across runs. The table preserves reported percentages and gives no overall rank.
+The row groups identify the reference convention. Normalization, decoder settings and potential training overlap vary across runs. The table preserves reported percentages and gives no overall rank. Model training overlap is unknown unless independently documented.
 
 | Readers | Archived scoring |
 | --- | --- |
@@ -13,7 +13,7 @@ The row groups identify the reference convention. Normalization, decoder setting
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
 | ids-ocr vitnest2 | Four tracks scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
 
-For example, v0.13 scores 80.10% normalized and 77.80% raw on CJK Extension J. The table shows 80.10%. The [zi.tools guide](../../../docs/zitools.md) describes the output notation.
+For example, v0.13 scores 80.10% normalized and 77.80% raw on CJK Extension J. The table shows the reported result with the archive’s raw value below it when the numbers differ. For v0.13, raw means unified component forms before zi.tools conversion. The [zi.tools guide](../../../docs/zitools.md) describes the output notation.
 
 ## Sources and reproduction
 
@@ -24,7 +24,7 @@ The project’s December 2026 aggregate snapshots cover 15 tracks and 18,371 ima
 | han2ids | `cb3eda21b63af109779ccb34e92d85d74390e9830893ff82b5136ef5fb9828e5` |
 | External readers | `05023c492ac5a51cb2bce7a432db8e62d13b835d03ff0d7ead78f006035ac0f3` |
 
-The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
+The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 
 Run from the repository root with Python 3.10 or newer.
 

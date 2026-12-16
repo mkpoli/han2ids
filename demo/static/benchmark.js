@@ -103,9 +103,8 @@ initTheme();
 const language = createLanguage({ onTranslationsChanged: render });
 const t = (...args) => language.t(...args);
 language.start();
-loadBoard();
-
-fetch(new URL('./benchmark.json', import.meta.url))
+const boardReady = loadBoard();
+const coverageReady = fetch(new URL('./benchmark.json', import.meta.url))
   .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
   .then(loaded => {
     data = loaded;
@@ -114,6 +113,13 @@ fetch(new URL('./benchmark.json', import.meta.url))
   .catch(() => {
     els.tracks.textContent = t('bench.failed');
   });
+
+// Both tables change the position of the fragment after the initial navigation.
+if (location.hash === '#coverage') {
+  Promise.all([boardReady, coverageReady, document.fonts.ready]).then(() => {
+    if (location.hash === '#coverage') document.querySelector('#coverage').scrollIntoView();
+  });
+}
 
 function element(tag, props = {}, children = []) {
   const node = document.createElement(tag);
@@ -136,7 +142,7 @@ function renderMeasures() {
     });
     return element('label', { className: 'ui-segment' }, [
       input,
-      element('span', { className: 'ui-segment-face', textContent: t(`bench.measure.${key}`) }),
+      element('span', { className: 'ui-segment-face', textContent: t(`bench.report.${key}`) }),
     ]);
   }));
 }
@@ -164,11 +170,13 @@ function renderTracks() {
       textContent: group === 'han2ids' ? group : t('bench.external'),
     }));
   }
+  const method = reader => reader.method === 'vs_ids' ? 'vs_ids' : t(`bench.report.${reader.method}`);
+  const description = reader => `${reader.name} · ${method(reader)}`;
   const headings = readers.map(reader => element('th', {
-    scope: 'col', title: reader.name, 'aria-label': reader.name,
+    scope: 'col', title: description(reader), 'aria-label': description(reader),
   }, [
     element('span', { textContent: reader.label }),
-    element('small', { textContent: reader.detail }),
+    element('small', { textContent: reader.detail || method(reader) }),
   ]));
   const coverage = readers.map(reader => {
     const count = tracks.filter(track => Object.hasOwn(track.rows, reader.id)).length;
@@ -183,11 +191,14 @@ function renderTracks() {
           element('span', { ariaHidden: 'true', textContent: '—' }),
           element('span', { className: 'ui-visually-hidden', textContent: t('bench.missing') }),
         ]);
+        const value = scores[measure].toFixed(2) + '%';
+        const raw = measure === 'exact' && scores.rawExact != null
+          ? `${t('bench.report.raw')} ${scores.rawExact.toFixed(2)}%` : '';
+        const title = [description(reader), name, t(`bench.report.${measure}`), value, raw].filter(Boolean).join(' · ');
         const cell = element('td', {
-          textContent: scores[measure].toFixed(2) + '%',
-          dataset: { group: reader.group },
-          title: `${reader.name} · ${name} · ${t(`bench.measure.${measure}`)}`,
+          textContent: value, dataset: { group: reader.group }, title, 'aria-label': title,
         });
+        if (raw && scores.rawExact !== scores.exact) cell.append(element('small', { textContent: raw }));
         cell.style.setProperty('--score', scores[measure] + '%');
         return cell;
       });
@@ -211,7 +222,7 @@ function renderTracks() {
   });
   const left = els.tracks.scrollLeft;
   const top = els.tracks.scrollTop;
-  els.tracks.replaceChildren(element('table', { 'aria-label': t(`bench.measure.${measure}`) }, [
+  els.tracks.replaceChildren(element('table', { 'aria-label': `${t(`bench.report.${measure}`)} · ${t('bench.methods')}` }, [
     element('thead', {}, [element('tr', {}, groups), element('tr', {}, headings)]),
     ...bodies,
     element('tfoot', {}, [element('tr', {}, [

@@ -5,70 +5,80 @@
       "label": "v0.13",
       "detail": "zi.tools",
       "name": "han2ids v0.13-zitools",
-      "group": "han2ids"
+      "group": "han2ids",
+      "method": "zitools"
     },
     {
       "id": "v0.12-zitools",
       "label": "v0.12",
       "detail": "zi.tools",
       "name": "han2ids v0.12-zitools",
-      "group": "han2ids"
+      "group": "han2ids",
+      "method": "zitools"
     },
     {
       "id": "v0.11-zitools",
       "label": "v0.11",
       "detail": "zi.tools",
       "name": "han2ids v0.11-zitools",
-      "group": "han2ids"
+      "group": "han2ids",
+      "method": "unknown"
     },
     {
       "id": "v0.10",
       "label": "v0.10",
       "detail": "",
       "name": "han2ids v0.10",
-      "group": "han2ids"
+      "group": "han2ids",
+      "method": "unified"
     },
     {
       "id": "v0.9-clean",
       "label": "v0.9",
       "detail": "clean",
       "name": "han2ids v0.9-clean",
-      "group": "han2ids"
+      "group": "han2ids",
+      "method": "unified"
     },
     {
       "id": "v0.8-clean",
       "label": "v0.8",
       "detail": "clean",
       "name": "han2ids v0.8-clean",
-      "group": "han2ids"
+      "group": "han2ids",
+      "method": "unified"
     },
     {
       "id": "v0.7",
       "label": "v0.7",
       "detail": "",
       "name": "han2ids v0.7",
-      "group": "han2ids"
+      "group": "han2ids",
+      "method": "unified"
     },
     {
       "id": "idscribe",
       "label": "IDScribe",
       "detail": "v1.0",
       "name": "IDScribe v1.0 (Kushim-Jiang)",
-      "group": "external"
+      "group": "external",
+      "method": "unknown"
     },
     {
       "id": "fang_ppocrv6",
       "label": "PP-OCRv6",
       "detail": "fang718",
       "name": "PP-OCRv6 Hanzi IDS (fang718)",
-      "group": "external"
+      "group": "external",
+      "method": "unknown"
     },
     {
       "id": "vitnest2",
       "label": "vitnest2",
       "detail": "vs_ids",
       "name": "ids-ocr vitnest2 (Kushim-Jiang, vs_ids)",
-      "group": "external"
+      "group": "external",
+      "method": "vs_ids"
     }
   ],
   "tracks": [
@@ -79,11 +89,13 @@
       "rows": {
         "v0.13-zitools": {
           "exact": 83.46,
-          "top5": 89.41
+          "top5": 89.41,
+          "rawExact": 83.46
         },
         "v0.12-zitools": {
           "exact": 79.93,
-          "top5": 84.94
+          "top5": 84.94,
+          "rawExact": 79.93
         },
         "v0.11-zitools": {
           "exact": 80.3,
@@ -126,11 +138,13 @@
       "rows": {
         "v0.13-zitools": {
           "exact": 80.1,
-          "top5": 86.3
+          "top5": 86.3,
+          "rawExact": 77.8
         },
         "v0.12-zitools": {
           "exact": 74.8,
-          "top5": 81.1
+          "top5": 81.1,
+          "rawExact": 72.7
         },
         "v0.11-zitools": {
           "exact": 72.7,
@@ -173,11 +187,13 @@
       "rows": {
         "v0.13-zitools": {
           "exact": 76.0,
-          "top5": 81.67
+          "top5": 81.67,
+          "rawExact": 76.0
         },
         "v0.12-zitools": {
           "exact": 72.0,
-          "top5": 77.33
+          "top5": 77.33,
+          "rawExact": 72.0
         },
         "v0.11-zitools": {
           "exact": 72.0,
@@ -220,11 +236,13 @@
       "rows": {
         "v0.13-zitools": {
           "exact": 11.0,
-          "top5": 13.33
+          "top5": 13.33,
+          "rawExact": 11.0
         },
         "v0.12-zitools": {
           "exact": 10.67,
-          "top5": 12.67
+          "top5": 12.67,
+          "rawExact": 10.67
         },
         "v0.11-zitools": {
           "exact": 10.33,
@@ -263,11 +281,13 @@
       "rows": {
         "v0.13-zitools": {
           "exact": 28.33,
-          "top5": 41.67
+          "top5": 41.67,
+          "rawExact": 28.33
         },
         "v0.12-zitools": {
           "exact": 27.33,
-          "top5": 39.0
+          "top5": 39.0,
+          "rawExact": 27.33
         },
         "v0.11-zitools": {
           "exact": 28.0,
@@ -306,11 +326,13 @@
       "rows": {
         "v0.13-zitools": {
           "exact": 39.35,
-          "top5": 49.07
+          "top5": 49.07,
+          "rawExact": 38.43
         },
         "v0.12-zitools": {
           "exact": 37.96,
-          "top5": 47.69
+          "top5": 47.69,
+          "rawExact": 37.5
         },
         "v0.11-zitools": {
           "exact": 37.5,
@@ -349,11 +371,13 @@
       "rows": {
         "v0.13-zitools": {
           "exact": 41.1,
-          "top5": 54.8
+          "top5": 54.8,
+          "rawExact": 40.9
         },
         "v0.12-zitools": {
           "exact": 38.2,
-          "top5": 52.0
+          "top5": 52.0,
+          "rawExact": 37.9
         },
         "v0.11-zitools": {
           "exact": 37.7,

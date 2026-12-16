@@ -60,6 +60,7 @@
 }
 
 .matrix-scroll {
+  position: relative;
   max-block-size: 80vh;
   overflow: auto;
   border: 1px solid var(--ui-color-border);
@@ -77,7 +78,7 @@
 }
 
 .matrix-scroll :is(th, td) {
-  padding: 8px 10px;
+  padding: 6px 9px;
   border-block-end: 1px solid var(--ui-color-border);
   white-space: nowrap;
 }
@@ -194,6 +195,12 @@
   .matrix-scroll tr > th:first-child:is([rowspan], [scope="row"]) {
     min-inline-size: 7rem;
     max-inline-size: 7rem;
+  }
+
+  .matrix-scroll td[data-group] small {
+    font-size: 11px;
+    white-space: normal;
+    max-inline-size: 4.75rem;
   }
 
   .matrix-scroll td[data-group] {
