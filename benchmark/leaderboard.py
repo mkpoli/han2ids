@@ -9,11 +9,14 @@ from pathlib import Path
 import tarfile
 from tempfile import TemporaryDirectory
 
+from .compare_sources import COMPARISON_ID, compare_sources, ranked
 from .score import parse_jsonl, score_runs
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
+ZITOOLS_SHA256 = "18de1223c36e8b764d528054dda79f88be6a7a40ed4907fa135898e33e6f54da"
 SCORER_HASHES = {
+    "compare_sources.py": "64ddc665f7e86c9887b5743067ba3fb5bb444861810ca33a9f258de348041911",
     "score.py": "6d40a0ce7b1808359149ca2ea0dce077a4ce2e8b6710b1c87409987aa8062dbe",
     "ids_evaluator.py": "2f203a97ae1ce4435e2fd57cbedfd8194390e0b949adcb689046c7b4fff6618f",
 }
@@ -77,11 +80,18 @@ def prepare(destination: Path, track="clean"):
         dataset.rename(destination)
 
 
+def zitools_labels():
+    data = (ROOT / "zitools-lv1.tsv").read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(data).hexdigest() != ZITOOLS_SHA256:
+        raise ValueError("zi.tools labels differ from the frozen lv1 subset")
+    return dict(line.split("\t") for line in data.decode("utf-8").splitlines())
+
+
 def score(path: Path, track="clean"):
     for name, digest in SCORER_HASHES.items():
         source = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
         if hashlib.sha256(source).hexdigest() != digest:
-            raise ValueError(f"{name} differs from the IDS OCR v1 scorer")
+            raise ValueError(f"{name} differs from the frozen leaderboard scorer")
     data = path.read_bytes()
     predictions = parse_jsonl(gzip.decompress(data) if path.suffix == ".gz" else data, path)
     for row in predictions:
@@ -97,10 +107,12 @@ def score(path: Path, track="clean"):
     result = score_runs(inputs, refs, {"entry": predictions})["runs"]["entry"]["aggregate"]
     return {
         "benchmark": "ids-ocr-v1",
+        "comparison_id": COMPARISON_ID,
         "track": track,
         "images": result["sample_count"],
         "characters": result["character_count"],
         "predictions_sha256": hashlib.sha256(data).hexdigest(),
+        "comparison": compare_sources(refs, predictions, zitools_labels()),
         "scores": {key: round(100 * result["scores"][metric]["character_macro"], 2)
                    for key, metric in METRICS.items()},
     }
@@ -119,25 +131,26 @@ def standings(track="clean"):
             raise ValueError(f"Expected a relative JSONL path inside benchmark: {filename}")
         result = score(path, track)
         entries.append({"model": model, "path": filename, "sha256": result["predictions_sha256"],
-                        "scores": result["scores"]})
-    entries.sort(key=lambda entry: -entry["scores"]["exact"])
-    previous = None
-    for index, entry in enumerate(entries, 1):
-        exact = entry["scores"]["exact"]
-        if exact != previous:
-            rank = index
-            previous = exact
-        entry["rank"] = rank
-    return {"benchmark": result["benchmark"], "images": result["images"],
-            "characters": result["characters"], "entries": entries}
+                        "scores": result["scores"], "comparison": result["comparison"]})
+    return {"benchmark": result["benchmark"], "comparison_id": COMPARISON_ID, "images": result["images"],
+            "characters": result["characters"],
+            "entries": ranked(entries, lambda e: e["comparison"]["exact"]["either"])}
 
 
-def table(board):
-    lines = ["| Rank | Model · predictions | Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity |",
-             "| ---: | :--- | ---: | ---: | ---: | ---: | ---: |"]
-    for entry in board["entries"]:
-        scores = entry["scores"]
-        cells = " | ".join(f"{scores[key]:.2f}%" for key in METRICS)
+def table(board, *, v1=False):
+    if v1:
+        columns = "Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity"
+        entries = ranked(board["entries"], lambda e: e["scores"]["exact"])
+        keys = METRICS
+    else:
+        columns = "Either source | zi.tools | BabelStone"
+        entries = board["entries"]
+        keys = ("either", "zitools", "babelstone")
+    lines = [f"| Rank | Model · predictions | {columns} |",
+             "| ---: | :--- |" + " ---: |" * len(keys)]
+    for entry in entries:
+        scores = entry["scores"] if v1 else entry["comparison"]["exact"]
+        cells = " | ".join(f"{scores[key]:.2f}%" for key in keys)
         lines.append(f"| {entry['rank']} | [{entry['model']}]({entry['path']}) | {cells} |")
     return "\n".join(lines)
 
@@ -149,7 +162,8 @@ def build():
         title = TRACKS[track]["title"]
         tables.append(f"### {title} · {board['images']:,} images · {board['characters']} characters")
         tables.append(table(board))
-    target = ROOT.parent / "demo/static/leaderboard.json"
+        tables.append("<details>\n<summary>BabelStone v1</summary>\n\n" + table(board, v1=True) + "\n\n</details>")
+    target = ROOT.parent / "demo/static/leaderboard-sources-v1.json"
     guide = ROOT / "LEADERBOARD.md"
     start, end = "<!-- standings -->", "<!-- /standings -->"
     text = guide.read_text(encoding="utf-8")

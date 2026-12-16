@@ -11,23 +11,39 @@ let data = null;
 let measure = MEASURES[0];
 
 const board = document.querySelector('#board');
-const metrics = ['exact', 'sameAxis', 'top5', 'f1', 'tree'];
+const v1Metrics = ['exact', 'sameAxis', 'top5', 'f1', 'tree'];
+const sources = ['either', 'zitools', 'babelstone'];
 const trackSelector = document.querySelector('#board-track');
-const track = new URLSearchParams(location.search).get('track') === 'styles' ? 'styles' : 'clean';
+const viewSelector = document.querySelector('#board-view');
+const params = new URLSearchParams(location.search);
+const track = params.get('track') === 'styles' ? 'styles' : 'clean';
+const view = ['top5', 'v1'].includes(params.get('view')) ? params.get('view') : 'exact';
 trackSelector.querySelector(`[value="${track}"]`).checked = true;
-trackSelector.addEventListener('change', event => {
+viewSelector.querySelector(`[value="${view}"]`).checked = true;
+
+const columns = () => viewSelector.querySelector(':checked').value === 'v1' ? v1Metrics : sources;
+let boards;
+let sortKey = columns().includes(params.get('sort')) ? params.get('sort') : columns()[0];
+
+function updateBoard() {
   const url = new URL(location.href);
-  url.searchParams.set('track', event.target.value);
+  url.searchParams.set('track', trackSelector.querySelector(':checked').value);
+  url.searchParams.set('view', viewSelector.querySelector(':checked').value);
+  url.searchParams.set('sort', sortKey);
   history.replaceState(history.state, '', url);
   renderBoard();
-});
+}
 
-let boards;
-let sortKey = 'exact';
+trackSelector.addEventListener('change', updateBoard);
+viewSelector.addEventListener('change', () => {
+  if (!columns().includes(sortKey)) sortKey = columns()[0];
+  board.scrollLeft = 0;
+  updateBoard();
+});
 
 async function loadBoard() {
   try {
-    const response = await fetch(new URL('./leaderboard.json', import.meta.url));
+    const response = await fetch(new URL('./leaderboard-sources-v1.json', import.meta.url));
     if (!response.ok) throw new Error(response.statusText);
     boards = await response.json();
     renderBoard();
@@ -40,7 +56,10 @@ function renderBoard() {
   if (!boards) return;
   const selected = trackSelector.querySelector(':checked').value;
   const leaderboard = boards[selected];
-  const labelledBy = `board-heading label-${selected}`;
+  const mode = viewSelector.querySelector(':checked').value;
+  const metrics = columns();
+  const labelledBy = `board-heading label-${selected} label-${mode}`;
+  board.dataset.view = mode;
   board.setAttribute('aria-labelledby', labelledBy);
   const { images, characters } = leaderboard;
   const locale = document.documentElement.lang;
@@ -51,9 +70,11 @@ function renderBoard() {
   if (count.textContent !== summary) count.textContent = summary;
   const headings = ['rank', 'model'].map(key =>
     element('th', { scope: 'col', textContent: t(`bench.${key}`) }));
+  const labels = { either: t('bench.either'), zitools: 'zi.tools', babelstone: 'BabelStone' };
   for (const key of metrics) {
     const button = element('button', {
-      type: 'button', textContent: t(`bench.measure.${key}`), dataset: { metric: key },
+      type: 'button', textContent: labels[key] ?? t(`bench.measure.${key}`), dataset: { metric: key },
+      ...(key === 'either' && { title: mode === 'top5' ? t('bench.eitherTop5Tip') : t('bench.eitherTip') }),
     });
     button.addEventListener('focus', () => {
       // Native keyboard scrolling cannot see the sticky model column.
@@ -65,7 +86,7 @@ function renderBoard() {
     });
     button.addEventListener('click', () => {
       sortKey = key;
-      renderBoard();
+      updateBoard();
       board.querySelector(`[data-metric="${key}"]`).focus({ preventScroll: true });
     });
     headings.push(element('th', {
@@ -73,8 +94,13 @@ function renderBoard() {
     }, [button]));
   }
 
-  const entries = [...leaderboard.entries].sort((a, b) => b.scores[sortKey] - a.scores[sortKey]);
-  const rows = entries.map(({ model, path, scores, rank }) => {
+  const entries = leaderboard.entries.map(entry => ({
+    model: entry.model, path: entry.path,
+    scores: mode === 'v1' ? entry.scores : entry.comparison[mode],
+  })).sort((a, b) => b.scores[sortKey] - a.scores[sortKey]);
+  let rank = 1;
+  const rows = entries.map(({ model, path, scores }, index) => {
+    if (index && scores[sortKey] !== entries[index - 1].scores[sortKey]) rank = index + 1;
     const link = element('a', {
       href: `https://github.com/mkpoli/han2ids/blob/main/benchmark/${path}`,
       textContent: model, title: t('bench.predictions'),
@@ -104,7 +130,7 @@ const language = createLanguage({ onTranslationsChanged: render });
 const t = (...args) => language.t(...args);
 language.start();
 const boardReady = loadBoard();
-const coverageReady = fetch(new URL('./benchmark.json', import.meta.url))
+const coverageReady = fetch(new URL('./coverage-v1.json', import.meta.url))
   .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
   .then(loaded => {
     data = loaded;

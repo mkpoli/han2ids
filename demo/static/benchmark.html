@@ -112,7 +112,27 @@
             <span id="label-styles" class="ui-segment-face" data-i18n="bench.track.styles">Other styles</span>
           </label>
         </fieldset>
-        <strong>v1 · BabelStone</strong>
+        <fieldset id="board-view">
+          <legend class="ui-visually-hidden" data-i18n="bench.table">Table</legend>
+          <div class="ui-segmented bench-measures">
+            <label class="ui-segment">
+              <input type="radio" name="view" value="exact" checked>
+              <span id="label-exact" class="ui-segment-face" data-i18n="bench.measure.exact">Exact match</span>
+            </label>
+            <label class="ui-segment">
+              <input type="radio" name="view" value="top5">
+              <span id="label-top5" class="ui-segment-face" data-i18n="bench.measure.top5">Top-5 recall</span>
+            </label>
+          </div>
+          <div class="ui-segmented bench-measures">
+            <label class="ui-segment">
+              <input type="radio" name="view" value="v1">
+              <span id="label-v1" class="ui-segment-face">BabelStone v1</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="board-meta">
         <span id="board-count" aria-live="polite"></span>
         <span data-i18n="bench.mean">Mean per character</span>
         <span data-i18n="bench.unreviewed">Unreviewed labels</span>
@@ -147,6 +167,6 @@
     </section>
   </main>
 
-  <script type="module" src="./benchmark.js"></script>
+  <script type="module" src="./benchmark-v2.js"></script>
 </body>
 </html>

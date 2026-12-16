@@ -1,12 +1,28 @@
 # IDS OCR leaderboard
 
-**IDS OCR v1** · 1,823 glyph images · two tracks · BabelStone · public, unreviewed labels
+**IDS OCR · source comparison** · 1,823 glyph images · two tracks · zi.tools and BabelStone · public, unreviewed labels
+
+**Either source** counts a first choice that exactly matches either reference for the same image. For 璋, zi.tools gives `⿰王章` and BabelStone gives `⿰𤣩章`. Each earns one hit in the combined column and a hit in its own column.
 
 [Clean renders](https://ids.mkpo.li/ocr/benchmark?track=clean) use the [ranked candidate sample](results/candidates/dataset/subset.json). [Other styles](https://ids.mkpo.li/ocr/benchmark?track=styles) pairs each character in [Shippori Mincho B1 ExtraBold and Noto Sans CJK JP](results/styles/dataset/fonts.json). The character sets differ, so each track has its own ranking.
 
 <!-- standings -->
 
 ### Clean renders · 477 images · 256 characters
+
+| Rank | Model · predictions | Either source | zi.tools | BabelStone |
+| ---: | :--- | ---: | ---: | ---: |
+| 1 | [han2ids v0.7](entries/han2ids-v07.jsonl) | 87.50% | 76.17% | 86.33% |
+| 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | 87.50% | 76.17% | 86.33% |
+| 3 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 87.11% | 87.11% | 74.09% |
+| 4 | [han2ids v0.13 (reranked)](entries/han2ids-v013-babelstone.jsonl) | 86.98% | 82.68% | 78.39% |
+| 5 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 85.09% | 73.37% | 84.11% |
+| 6 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 85.03% | 85.03% | 70.70% |
+| 7 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 76.89% | 75.39% | 69.01% |
+| 8 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 72.07% | 72.07% | 59.57% |
+
+<details>
+<summary>BabelStone v1</summary>
 
 | Rank | Model · predictions | Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity |
 | ---: | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -19,7 +35,23 @@
 | 7 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 69.01% | 69.01% | 69.01% | 82.06% | 86.39% |
 | 8 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 60.35% | 63.48% | 76.11% | 80.39% |
 
+</details>
+
 ### Other styles · 1,346 images · 673 characters
+
+| Rank | Model · predictions | Either source | zi.tools | BabelStone |
+| ---: | :--- | ---: | ---: | ---: |
+| 1 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 96.58% | 96.58% | 79.12% |
+| 2 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 94.65% | 94.28% | 79.05% |
+| 2 | [han2ids v0.13 (reranked)](entries/styles/han2ids-v013-babelstone.jsonl) | 94.65% | 85.96% | 87.37% |
+| 4 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | 93.09% | 77.79% | 92.35% |
+| 5 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 93.02% | 77.86% | 92.05% |
+| 6 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 92.57% | 77.41% | 91.83% |
+| 7 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 86.33% | 85.81% | 70.73% |
+| 8 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 83.66% | 80.98% | 72.07% |
+
+<details>
+<summary>BabelStone v1</summary>
 
 | Rank | Model · predictions | Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity |
 | ---: | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -32,6 +64,8 @@
 | 7 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 72.07% | 72.07% | 72.07% | 84.58% | 88.59% |
 | 8 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 70.73% | 72.88% | 82.99% | 86.56% |
 
+</details>
+
 <!-- /standings -->
 
 ## Run the benchmark
@@ -43,7 +77,7 @@ python3 -m benchmark.leaderboard prepare challenge
 python3 -m benchmark.leaderboard score benchmark/entries/idscribe-v1.jsonl
 ```
 
-The first command verifies the input manifest and each PNG against SHA-256 hashes, then writes the images and `challenge/inputs.jsonl` to a new directory. The second reproduces the IDScribe row.
+The first command verifies the input manifest and each PNG against SHA-256 hashes, then writes the images and `challenge/inputs.jsonl` to a new directory. The second reports exact match and top-five recall under `comparison` for each source and their union. The `scores` field contains the original BabelStone v1 measures.
 
 For matched styles, select the same track during preparation and scoring.
 
@@ -72,20 +106,36 @@ python3 -m benchmark.leaderboard score --track styles predictions-styles.jsonl
 
 Open a pull request with the prediction file in [entries](entries/) for clean renders or [entries/styles](entries/styles/) for other styles, a model name and path relative to `benchmark/` (such as `entries/reader-v1.jsonl`) in the [clean](entries/models.json) or [styles](entries/styles/models.json) registry, and a run note below. Include the model version, weights or release link, inference command, preprocessing, decoding, IDS conversion, external resources and any known training or tuning overlap. For a pipeline, identify each stage and the underlying weights.
 
-Run `python3 -m benchmark.leaderboard build` and commit the regenerated `benchmark/LEADERBOARD.md` and `demo/static/leaderboard.json`. Maintainers reproduce scores from the submitted predictions with the frozen v1 scorer and review the run note before listing the entry. Submit data only, with permission to redistribute it.
+Run `python3 -m benchmark.leaderboard build` and commit the regenerated `benchmark/LEADERBOARD.md` and `demo/static/leaderboard-sources-v1.json`. Maintainers reproduce scores from the submitted predictions with the leaderboard scorer and review the run note before listing the entry. Submit data only, with permission to redistribute it.
 
 ## Ranking rules
 
 - Generate predictions from the image alone. Sample IDs, hashes, reference labels and other entries' outputs may never supply answers. Runs trained or tuned on these evaluation images or their answer pairs belong outside the ranking.
 - Every sample must appear once. Missing, extra or repeated IDs invalidate the submission. Ranks start at 1 and are consecutive. Repeated strings consume a slot. Failed reads score zero.
-- Exact match compares the first prediction directly with the preferred reference string. Top 5 counts a hit anywhere in the submitted list. The scorer applies no dialect conversion. Report any conversion used by the reader.
+- Exact match compares the first prediction with the selected reference. Top 5 counts a hit anywhere in the submitted list. Either source gives at most one hit per image, including when both labels match. The scorer applies no dialect conversion. Report any conversion used by the reader.
 - Same-axis structure compares the first prediction with the reference after flattening nested rows or columns. For example, `⿲木日月` and `⿰木⿰日月` agree structurally. Changing the component order, axis or any other operator still counts as a miss.
-- Each character contributes equally after averaging its available font images. Rank uses exact match rounded to two decimal percentage points. Ties share a rank. Component F1 and tree similarity use the first prediction and the [protocol's eligibility rules](PROTOCOL.md).
-- This open benchmark measures agreement with a specific IDS convention on clean type. Label ambiguity, different decomposition depths and unknown training exposure limit comparisons. See the [font and label credits](../NOTICE.md), [sampling record](results/candidates/dataset/subset.json), [source and review notes](RESULTS.md#ranked-candidates) and [training overlap audit](../docs/leak.md).
+- Each character contributes equally after averaging its available font images. Default rank uses either-source exact match rounded to two decimal percentage points. Selecting another score ranks by that column, with equal scores sharing a rank.
+- BabelStone v1 uses the original exact ranking and [frozen scorer](PROTOCOL.md). Its same-axis, component F1 and tree similarity measures use the first prediction against BabelStone.
+- Both sources can disagree with a rendered glyph or omit a valid decomposition. Source agreement alone cannot establish glyph accuracy. Training exposure remains uncertain. See the [font and label credits](../NOTICE.md), [sampling record](results/candidates/dataset/subset.json), [source and review notes](RESULTS.md#ranked-candidates) and [training overlap audit](../docs/leak.md).
+
+### Reference data
+
+The comparison (`ids-ocr-sources-v1`) scores fixed predictions from the `ids-ocr-v1` image sets. The v1 manifests supply the BabelStone labels. [Yi Bai’s lv1 subset](zitools-lv1.tsv) supplies one zi.tools reading for each of the 887 distinct characters across the two tracks.
+
+The sources differ for 44 of 256 clean characters and 124 of 673 other-style characters. Primary readings can differ from regional font forms. Three zi.tools labels (身, 𦣝, 𪠈) use extended notation that some readers cannot emit.
+
+The [extractor](../scripts/build_zitools_references.py) uses the [training loader](../scripts/train_v9.py) to select the first lv1 decomposition and remove source annotations. It preserves stroke chains and operator parameters. The comparison uses submitted strings unchanged, so each reader’s decoding and conversion choices affect its scores.
+
+To verify the subset, install the training dependencies and use Yi Bai’s [pinned snapshot](../docs/zitools.md#rebuild-the-rule-table) (copyright 2021, [MIT](../LICENSES/yi-bai-ids-MIT.txt)).
+
+```sh
+python3 -m scripts.build_zitools_references ids_lv1.txt --out rebuilt.tsv
+cmp rebuilt.tsv benchmark/zitools-lv1.tsv
+```
 
 ## Run notes
 
-- **han2ids v0.7 and v0.13-zitools** · [v0.7 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.7.0) and [v0.13 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.13.0-zitools). Single padded view, unified readings, no adapters. The models share training font families with this set. Character overlap across all training stages is uncertain. The zi.tools prefix targets a different convention from the BabelStone references.
+- **han2ids v0.7 and v0.13-zitools** · [v0.7 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.7.0) and [v0.13 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.13.0-zitools). Single padded view, unified readings, no adapters. The models share training font families with this set. Character overlap across all training stages is uncertain. The [v0.13 trainer](../scripts/train_zitools.py) assigns all 887 benchmark characters to the test split and builds its token vocabulary from lv1, including held-out labels.
 - **han2ids v0.7 (two views)** · The [recorded runs](entries/han2ids-v07-pooled.run.json) with [v0.7 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.7.0) average token probabilities across the original view and an ink crop with an 8% margin when available. The search keeps up to five active beams and sums the probabilities of completed beams with equivalent same-axis trees after unification. Each group retains one spelling, so fewer than five candidates can remain and an exact spelling can disappear. Use the v0.7 command below with `--decode beam5-pooled` in place of `--no-tta --decode beam5-batched` and a new output directory.
 - **han2ids v0.5 and PP-OCRv6** · Original [candidate runs](results/candidates/runs/) with [settings and exposure notes](RESULTS.md#ranked-candidates). The [v0.5 checkpoint](https://github.com/mkpoli/han2ids/releases/tag/v0.5.0) uses five beams on one view for the style competition. The [archived greedy run](results/styles/runs/styles-han-v05/run.json) has a separate score. [PP-OCRv6](results/styles/runs/styles-glyphstudio/) uses the GlyphStudio 0.1.0 ensemble. Its training overlap is unknown.
 - **IDScribe v1.0.0** · Kushim-Jiang's [archived distribution and evaluation details](RESULTS.md), checkpoint `compactStruct_best.pt`, shipped grammar beam 8, first five outputs. The clean submission uses the matching rows of the larger clean run. The styles submission uses the paired style run. Training overlap is unknown.

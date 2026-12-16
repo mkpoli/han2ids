@@ -3,12 +3,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from benchmark.compare_sources import compare_sources
 from benchmark.leaderboard import RESULTS, prepare, score, standings, table
 
 
 class LeaderboardTests(unittest.TestCase):
     def test_public_board_replays_from_predictions(self):
-        published = RESULTS.parents[1] / "demo/static/leaderboard.json"
+        published = RESULTS.parents[1] / "demo/static/leaderboard-sources-v1.json"
         boards = json.loads(published.read_text(encoding="utf-8"))
         guide = (RESULTS.parent / "LEADERBOARD.md").read_text(encoding="utf-8")
         self.assertEqual(set(boards), {"clean", "styles"})
@@ -16,10 +17,38 @@ class LeaderboardTests(unittest.TestCase):
             with self.subTest(track=track):
                 board = standings(track)
                 self.assertEqual(board, boards[track])
+                self.assertEqual(board["comparison_id"], "ids-ocr-sources-v1")
                 self.assertIn(table(board), guide)
                 self.assertEqual((board["images"], board["characters"]), counts)
-                scores = [entry["scores"]["exact"] for entry in board["entries"]]
+                self.assertIn(table(board, v1=True), guide)
+                scores = [entry["comparison"]["exact"]["either"] for entry in board["entries"]]
+                for entry, value in zip(board["entries"], scores):
+                    self.assertEqual(entry["rank"], scores.index(value) + 1)
+                    for key in ("exact", "top5"):
+                        comparison = entry["comparison"][key]
+                        self.assertEqual(comparison["babelstone"], entry["scores"][key])
+                        self.assertGreaterEqual(comparison["either"], max(comparison["zitools"], comparison["babelstone"]))
                 self.assertEqual(scores, sorted(scores, reverse=True))
+
+    def test_source_union_is_per_image_before_character_averaging(self):
+        refs = [dict(sample_id=i, char="璋", ids="⿰𤣩章") for i in ("a", "b")]
+        refs.append(dict(sample_id="c", char="儈", ids="⿰亻會"))
+        labels = {"璋": "⿰王章", "儈": "⿰亻會"}
+        rows = [
+            dict(sample_id="c", status="error", candidates=[]),
+            dict(sample_id="b", status="ok", candidates=[dict(rank=1, text="⿰𤣩章")]),
+            dict(sample_id="a", status="ok", candidates=[
+                dict(rank=1, text="⿰王章"), dict(rank=2, text="⿰𤣩章")]),
+        ]
+        scores = compare_sources(refs, rows, labels)
+        self.assertEqual(scores["exact"], dict(either=50, zitools=25, babelstone=25))
+        self.assertEqual(scores["top5"], dict(either=50, zitools=25, babelstone=50))
+        with self.assertRaisesRegex(ValueError, "Missing zi.tools"):
+            compare_sources(refs, rows, {})
+
+    def test_v013_uses_the_same_clean_predictions_for_both_sources(self):
+        result = score(RESULTS.parent / "entries/han2ids-v013-zitools.jsonl")
+        self.assertEqual(result["comparison"]["exact"], dict(either=87.11, zitools=87.11, babelstone=74.09))
 
     def test_same_axis_is_scored_without_changing_exact_match(self):
         result = score(RESULTS.parent / "entries/idscribe-v1.jsonl")
