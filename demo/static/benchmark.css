@@ -544,3 +544,35 @@
     gap: var(--ui-space-sm);
   }
 }
+
+#board-view {
+  margin-inline-start: auto;
+}
+
+.board-meta + .board-meta {
+  margin-block-start: calc(-1 * var(--ui-space-sm));
+}
+
+@media (max-width: 720px) {
+  #board-view {
+    margin-inline-start: 0;
+  }
+
+  .board-meta {
+    row-gap: var(--ui-space-sm);
+  }
+
+  .board-scroll:not([data-view='v1']) :is(th, td) {
+    font-size: var(--ui-text-xs);
+    padding-inline: clamp(3px, 4vw - 10px, 5px);
+  }
+
+  .board-scroll:not([data-view='v1']) tr > :nth-child(2) {
+    min-inline-size: 5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .board-scroll:not([data-view='v1']) button {
+    inline-size: auto;
+  }
+}
