@@ -21,6 +21,7 @@
 | 7 | [han2ids v0.6](entries/han2ids-v06.jsonl) | 83.01% | 72.27% | 81.84% |
 | 8 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 76.89% | 75.39% | 69.01% |
 | 9 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 72.07% | 72.07% | 59.57% |
+| 10 | [Claude Opus 5.5](entries/claude-opus-5-5.jsonl) | 48.83% | 47.92% | 42.84% |
 
 <details>
 <summary>BabelStone v1</summary>
@@ -36,6 +37,7 @@
 | 7 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 71.48% | 74.35% | 84.08% | 86.95% |
 | 8 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 69.01% | 69.01% | 69.01% | 82.06% | 86.39% |
 | 9 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 60.35% | 63.48% | 76.11% | 80.39% |
+| 10 | [Claude Opus 5.5](entries/claude-opus-5-5.jsonl) | 42.84% | 42.84% | 42.84% | 64.01% | 72.39% |
 
 </details>
 
@@ -234,6 +236,10 @@ python3 -m benchmark.infer --system openglyph-omni --app "$OMNI_ROOT" --device c
 python3 -m benchmark.leaderboard score omni-clean/predictions.jsonl
 python3 -m benchmark.leaderboard score --track styles omni-styles/predictions.jsonl
 ```
+
+### Claude Opus 5.5
+
+Evaluated zero-shot on the 477-image clean track via `claude -p --model claude-opus-5-5 --effort medium` with `--input-format stream-json --tools "" --strict-mcp-config --disable-slash-commands --setting-sources ""`. Each 224 px PNG was sent directly as a base64 image block without preprocessing, external lookup or dialect conversion, prompting for a single shallow Unicode IDS string (rank 1 only; exact match and top-five recall coincide). Training exposure to public CJK fonts and IDS tables is unknown.
 
 ## Unranked pipeline diagnostics
 
