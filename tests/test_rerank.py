@@ -1,5 +1,6 @@
 import json
 from collections import Counter
+from hashlib import sha256
 
 import pytest
 from PIL import Image
@@ -77,9 +78,15 @@ def test_v013_replay(track, exact, fixed, tmp_path):
     source = base / "han2ids-v013-zitools.jsonl"
     output = tmp_path / "reranked.jsonl"
     output.write_bytes(rerank(source.read_bytes()))
+    published = (base / "han2ids-v013-babelstone.jsonl").read_bytes()
+    record = json.loads((ROOT / "entries/han2ids-v013-babelstone.run.json").read_bytes())["tracks"][track]
+    assert record["manifest_sha256"] == sha256(manifest(track, "inputs")).hexdigest()
+    assert record["predictions_sha256"] == sha256(published).hexdigest()
+    assert published == output.read_bytes()
     before = parse_jsonl(source.read_bytes(), source)
     after = parse_jsonl(output.read_bytes(), output)
     refs = {r["sample_id"]: r["ids"] for r in parse_jsonl(manifest(track, "references"), "refs")}
+    assert record["samples"] == len(after)
     recovered = 0
     for old, new in zip(before, after, strict=True):
         assert old["sample_id"] == new["sample_id"]
