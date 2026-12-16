@@ -156,6 +156,31 @@
         "rank": 6
       },
       {
+        "model": "han2ids v0.6",
+        "path": "entries/han2ids-v06.jsonl",
+        "sha256": "2677844cb18e9960fe1e47dda22d8b4fc8fe13304597d237129d2b0be33059f4",
+        "scores": {
+          "exact": 81.84,
+          "sameAxis": 81.97,
+          "top5": 87.5,
+          "f1": 90.56,
+          "tree": 92.32
+        },
+        "comparison": {
+          "exact": {
+            "either": 83.01,
+            "zitools": 72.27,
+            "babelstone": 81.84
+          },
+          "top5": {
+            "either": 87.5,
+            "zitools": 78.91,
+            "babelstone": 87.5
+          }
+        },
+        "rank": 7
+      },
+      {
         "model": "OpenGlyph-Omni (Long20k)",
         "path": "entries/openglyph-omni.jsonl",
         "sha256": "1e2af8aed0b641d194d65ac7ce6172bb0b374dda8f5ca43f13462d27fc6a2a1a",
@@ -178,7 +203,7 @@
             "babelstone": 69.01
           }
         },
-        "rank": 7
+        "rank": 8
       },
       {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
@@ -203,7 +228,7 @@
             "babelstone": 63.48
           }
         },
-        "rank": 8
+        "rank": 9
       }
     ]
   },
@@ -339,6 +364,31 @@
         "rank": 5
       },
       {
+        "model": "han2ids v0.6",
+        "path": "entries/styles/han2ids-v06.jsonl",
+        "sha256": "fbf15dbda2f25b85d86764d853336c8173fa548f0924698f8a459f5dcefce44e",
+        "scores": {
+          "exact": 91.98,
+          "sameAxis": 91.98,
+          "top5": 96.29,
+          "f1": 95.51,
+          "tree": 96.43
+        },
+        "comparison": {
+          "exact": {
+            "either": 92.79,
+            "zitools": 77.56,
+            "babelstone": 91.98
+          },
+          "top5": {
+            "either": 96.58,
+            "zitools": 88.93,
+            "babelstone": 96.29
+          }
+        },
+        "rank": 6
+      },
+      {
         "model": "han2ids v0.7",
         "path": "entries/styles/han2ids-v07.jsonl",
         "sha256": "a8e55ce38d672c2c20a8952c55550ada85369c23da671efb03923a0b3dd4c467",
@@ -361,7 +411,7 @@
             "babelstone": 96.51
           }
         },
-        "rank": 6
+        "rank": 7
       },
       {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
@@ -386,7 +436,7 @@
             "babelstone": 72.88
           }
         },
-        "rank": 7
+        "rank": 8
       },
       {
         "model": "OpenGlyph-Omni (Long20k)",
@@ -411,7 +461,7 @@
             "babelstone": 72.07
           }
         },
-        "rank": 8
+        "rank": 9
       }
     ]
   }

@@ -1,10 +1,12 @@
+import hashlib
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from benchmark.compare_sources import compare_sources
-from benchmark.leaderboard import RESULTS, prepare, score, standings, table
+from benchmark.leaderboard import RESULTS, TRACKS, manifest, prepare, score, standings, table
+from benchmark.score import load_policy, parse_jsonl, score_runs
 
 
 class LeaderboardTests(unittest.TestCase):
@@ -54,6 +56,30 @@ class LeaderboardTests(unittest.TestCase):
         self.assertEqual(scores["top5"], dict(either=50, zitools=25, babelstone=50))
         with self.assertRaisesRegex(ValueError, "Missing zi.tools"):
             compare_sources(refs, rows, {})
+
+    def test_v06_archived_beams_reproduce_release_and_literal_recall(self):
+        root = RESULTS.parent
+        run = json.loads((root / "entries/han2ids-v06.run.json").read_bytes())
+        release = json.loads((root.parent / "docs/v0.6-results.json").read_bytes())
+        self.assertEqual(run["checkpoint_sha256"], release["checkpoint_sha256"])
+        rules, _ = load_policy(root / "component-families-v2.json")
+        for track, literal in (("clean", 87.50), ("styles", 96.29)):
+            with self.subTest(track=track):
+                spec = TRACKS[track]
+                archived = run["tracks"][track]
+                registry = json.loads((root / spec["registry"]).read_bytes())
+                data = (root / registry["han2ids v0.6"]).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), archived["submission_sha256"])
+                self.assertEqual(archived["manifest_sha256"], spec["inputs"])
+                inputs = parse_jsonl(manifest(track, "inputs"), "inputs")
+                refs = parse_jsonl(manifest(track, "references"), "references")
+                self.assertEqual(len(inputs), archived["images"])
+                result = score_runs(inputs, refs, {"v06": parse_jsonl(data, "v06")}, family_rules=rules)
+                scores = result["runs"]["v06"]["aggregate"]["scores"]
+                expected = release["benchmark_beam5_family_v2"][spec["dataset"]]
+                for key, value in (("raw_exact", expected["exact"]), ("recall_at_5", literal),
+                                   ("family_recall_at_5", expected["top5"])):
+                    self.assertEqual(round(100 * scores[key]["character_macro"], 2), value)
 
     def test_v013_uses_the_same_clean_predictions_for_both_sources(self):
         result = score(RESULTS.parent / "entries/han2ids-v013-zitools.jsonl")

@@ -1,0 +1,55 @@
+{
+  "runner_sha256": "d87296836ae668ead7e10d622735497bcce93bad3bd4c629d5aa382b382cf6f4",
+  "settings": {
+    "device_requested": "cuda",
+    "gpu_index": 0,
+    "cuda_memory_fraction": 0.25,
+    "cuda_memory_cap_scope": "PyTorch CUDA allocator only",
+    "batch_size": 16,
+    "threads": 4,
+    "limit": null,
+    "decode": "beam5-batched",
+    "tta": false,
+    "reading": "unified",
+    "score_note": null,
+    "concurrency": "single-process, serial batches",
+    "timing": "not measured; this is not a speed benchmark"
+  },
+  "initial_execution": {
+    "device": "cuda",
+    "warnings": []
+  },
+  "software": {
+    "python": "3.14.0",
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "Pillow": "13.0.0",
+    "timm": "1.0.31"
+  },
+  "checkpoint_sha256": "6a10d561b7cef045428d4f0e1120329e801512cf9615b4f673467f5c7ff73f77",
+  "reader_files_sha256": {
+    "infer.py": "ed1b600c59a68a72a385542ac548f4bbc22b8dd3ae03488564fe7d8655881204",
+    "model.py": "e0ef2a61625979f36f571c4f8da0cab637679b836531a6addb6bca7c14b45b9b",
+    "grammar.py": "07fc5c3463f27fd1b2557029e41a664eb121a7d50509b9a97c071fd513cc780a",
+    "tokenizer.py": "ab604394273364c361f4b11217197124a62b7162cd19e5c36f65940eb49d6f8d"
+  },
+  "tracks": {
+    "clean": {
+      "images": 477,
+      "manifest_sha256": "e93587b92dd0af5870e06f7dbec4921ba11e37ce2ab0226ff462c43974455d87",
+      "archive_sha256": "546d0740d5559c9016f7fde0c517b0c3852b5b5f9cb16613ab88704d76af57df",
+      "submission_sha256": "2677844cb18e9960fe1e47dda22d8b4fc8fe13304597d237129d2b0be33059f4",
+      "subset_of": {
+        "images": 8730,
+        "manifest_sha256": "4a7451678cb7ecaeb4a352838b5305eb01f959f183f2f4f748845355bca4f3bb",
+        "archive_sha256": "a46f650226fb7766206bedb90bab8ce3435bf8a5e90d236a2580cdb25dbd410c"
+      }
+    },
+    "styles": {
+      "images": 1346,
+      "manifest_sha256": "92320e61b3df88bbaa8d7641db8f59753b17870b451410af04758035ce269dd7",
+      "archive_sha256": "541d6bf826ac3b076a745abb7ef5081a68be44c3d981b8dec692783c2a7c86b3",
+      "submission_sha256": "fbf15dbda2f25b85d86764d853336c8173fa548f0924698f8a459f5dcefce44e"
+    }
+  }
+}
