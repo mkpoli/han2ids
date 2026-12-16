@@ -1,0 +1,56 @@
+import json
+import unittest
+
+from demo.make_benchmark import RESULTS, TARGET, build_matrix, generate, unique
+
+
+class CoverageTests(unittest.TestCase):
+    def setUp(self):
+        self.archive = json.loads((RESULTS / "han2ids.json").read_bytes())
+        self.others = json.loads((RESULTS / "competitors.json").read_bytes())
+
+    def test_complete_archive_is_published(self):
+        self.assertEqual(TARGET.read_text(encoding="utf-8"), generate())
+        data = build_matrix(self.archive, self.others)
+        tracks = {t["id"]: t for t in data["tracks"]}
+        self.assertEqual(len(tracks), 15)
+        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 115)
+        self.assertEqual([r["label"] for r in data["readers"][:7]],
+                         ["v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7"])
+        for reader, results in {**self.archive["models"], **self.others}.items():
+            for key, row in results.items():
+                result = {k: row[k] for k in ("exact", "top5")}
+                if "raw_exact" in row:
+                    result["rawExact"] = row["raw_exact"]
+                self.assertEqual(tracks[key]["rows"][reader], result)
+        self.assertNotIn("v0.11-zitools", tracks["big-fonts"]["rows"])
+        self.assertEqual(tracks["extj"]["rows"]["v0.12-zitools"], {"exact": 74.8, "top5": 81.1, "rawExact": 72.7})
+
+    def test_new_version_gets_its_own_column(self):
+        self.archive["models"]["v0.14"] = {"extj": {"n": 1000, "exact": 0, "top5": 0}}
+        matrix = build_matrix(self.archive, self.others)
+        self.assertEqual(matrix["readers"][0]["label"], "v0.14")
+        extj = next(t for t in matrix["tracks"] if t["id"] == "extj")
+        self.assertEqual(extj["rows"]["v0.14"]["exact"], 0)
+
+    def test_rejects_invalid_aggregates(self):
+        row = self.archive["models"]["v0.7"]["extj"]
+        for change in (dict(n=999), dict(exact=-1), dict(exact=True), dict(exact=11.11), dict(raw_exact=104),
+                       dict(top5=1), dict(top5=101), dict(top5=float("nan"))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.archive["models"]["v0.7"]["extj"] = {**row, **change}
+                build_matrix(self.archive, self.others)
+
+    def test_rejects_unknown_ids(self):
+        with self.assertRaisesRegex(ValueError, "competitor"):
+            build_matrix(self.archive, {"mistyped": self.others["idscribe"]})
+        self.others["idscribe"]["mistyped"] = {"exact": 0, "top5": 0}
+        with self.assertRaisesRegex(ValueError, "Unknown track"):
+            build_matrix(self.archive, self.others)
+
+    def test_rejects_ambiguous_sources(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate key"):
+            json.loads('{"extj": {}, "extj": {}}', object_pairs_hook=unique)
+        self.archive["tracks"].append(self.archive["tracks"][0])
+        with self.assertRaisesRegex(ValueError, "duplicate track"):
+            build_matrix(self.archive, self.others)

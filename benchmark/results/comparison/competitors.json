@@ -1,0 +1,166 @@
+{
+  "idscribe": {
+    "big-fonts": {
+      "exact": 75.06,
+      "top5": 78.0,
+      "fam_v2": null
+    },
+    "styles-expanded": {
+      "exact": 80.07,
+      "top5": 81.74,
+      "fam_v2": null
+    },
+    "specialty-styles": {
+      "exact": 67.46,
+      "top5": 72.92,
+      "fam_v2": null
+    },
+    "extj": {
+      "exact": 68.7,
+      "top5": 72.6,
+      "fam_v2": null
+    },
+    "ws2024": {
+      "exact": 64.67,
+      "top5": 67.33,
+      "fam_v2": null
+    },
+    "unencoded": {
+      "exact": 5.67,
+      "top5": 8.0,
+      "fam_v2": null
+    },
+    "historical-source-disjoint": {
+      "exact": 2.4,
+      "top5": 4.42,
+      "fam_v2": null
+    },
+    "hist-char-disjoint": {
+      "exact": 3.24,
+      "top5": 5.77,
+      "fam_v2": null
+    },
+    "unencoded-crops": {
+      "exact": 23.0,
+      "top5": 26.67,
+      "fam_v2": null
+    },
+    "handwriting": {
+      "exact": 80.04,
+      "top5": 82.35,
+      "fam_v2": null
+    },
+    "yibai-lv1-test": {
+      "exact": 81.23,
+      "top5": 84.39
+    },
+    "unencoded-crops-fresh": {
+      "exact": 33.33,
+      "top5": 37.04
+    },
+    "evidence-crops-1000": {
+      "exact": 22.8,
+      "top5": 28.5
+    },
+    "casia-hwdb11-test": {
+      "exact": 0.3,
+      "top5": 0.6
+    },
+    "scan-camera-stress": {
+      "exact": 66.5,
+      "top5": 67.83
+    }
+  },
+  "fang_ppocrv6": {
+    "big-fonts": {
+      "exact": 66.68,
+      "top5": 69.38,
+      "fam_v2": null
+    },
+    "styles-expanded": {
+      "exact": 71.67,
+      "top5": 73.78,
+      "fam_v2": null
+    },
+    "specialty-styles": {
+      "exact": 70.71,
+      "top5": 73.25,
+      "fam_v2": null
+    },
+    "extj": {
+      "exact": 53.7,
+      "top5": 56.9,
+      "fam_v2": null
+    },
+    "ws2024": {
+      "exact": 50.33,
+      "top5": 52.0,
+      "fam_v2": null
+    },
+    "unencoded": {
+      "exact": 5.67,
+      "top5": 6.67,
+      "fam_v2": null
+    },
+    "historical-source-disjoint": {
+      "exact": 2.53,
+      "top5": 4.29,
+      "fam_v2": null
+    },
+    "hist-char-disjoint": {
+      "exact": 8.83,
+      "top5": 11.89,
+      "fam_v2": null
+    },
+    "unencoded-crops": {
+      "exact": 15.33,
+      "top5": 19.0,
+      "fam_v2": null
+    },
+    "handwriting": {
+      "exact": 73.32,
+      "top5": 76.68,
+      "fam_v2": null
+    },
+    "yibai-lv1-test": {
+      "exact": 71.93,
+      "top5": 73.98
+    },
+    "unencoded-crops-fresh": {
+      "exact": 17.59,
+      "top5": 21.3
+    },
+    "evidence-crops-1000": {
+      "exact": 19.7,
+      "top5": 22.9
+    },
+    "casia-hwdb11-test": {
+      "exact": 2.2,
+      "top5": 4.4
+    },
+    "scan-camera-stress": {
+      "exact": 60.0,
+      "top5": 62.5
+    }
+  },
+  "vitnest2": {
+    "extj": {
+      "exact": 69.6,
+      "top5": 77.1,
+      "vs_char": 74.1
+    },
+    "ws2024": {
+      "exact": 71.33,
+      "top5": 79.0
+    },
+    "yibai-lv1-test": {
+      "exact": 77.14,
+      "top5": 84.39,
+      "vs_char": 77.88
+    },
+    "evidence-crops-1000": {
+      "exact": 18.0,
+      "top5": 21.8
+    }
+  }
+}
