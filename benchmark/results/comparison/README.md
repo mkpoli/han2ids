@@ -1,0 +1,34 @@
+# Benchmark coverage
+
+The [coverage table](https://ids.mkpo.li/ocr/benchmark#coverage) shows archived exact match and top-five recall by image. A dash means the archive has no result for that model and track. The [competition leaderboard](../../LEADERBOARD.md) scores separate submissions on two fixed image sets and averages by character.
+
+## Reading the scores
+
+The row groups identify the reference convention. Normalization, decoder settings and potential training overlap vary across runs. The table preserves reported percentages and gives no overall rank.
+
+| Readers | Archived scoring |
+| --- | --- |
+| han2ids v0.7 through v0.10 | Five beams, unified readings, up to 24 tokens. The v0.8 and v0.9 columns use the clean checkpoints. |
+| han2ids v0.11 through v0.13 | Seven zi.tools tracks each. v0.12 and v0.13 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. |
+| IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
+| ids-ocr vitnest2 | Four tracks scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
+
+For example, v0.13 scores 80.10% normalized and 77.80% raw on CJK Extension J. The table shows 80.10%. The [zi.tools guide](../../../docs/zitools.md) describes the output notation.
+
+## Sources and reproduction
+
+The project’s December 2026 aggregate snapshots cover 15 tracks and 18,371 image entries. The [han2ids summary](han2ids.json) records counts and versions. The [external summary](competitors.json) references tracks by name and omits per-run counts.
+
+| Snapshot | SHA-256 |
+| --- | --- |
+| han2ids | `cb3eda21b63af109779ccb34e92d85d74390e9830893ff82b5136ef5fb9828e5` |
+| External readers | `05023c492ac5a51cb2bce7a432db8e62d13b835d03ff0d7ead78f006035ac0f3` |
+
+The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
+
+Run from the repository root with Python 3.10 or newer.
+
+```sh
+python3 demo/make_benchmark.py
+python3 -m unittest tests.test_benchmark_coverage
+```

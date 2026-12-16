@@ -1,13 +1,75 @@
 {
   "readers": [
-    { "id": "v0.7", "name": "han2ids v0.7", "group": "han2ids", "overlap": false },
-    { "id": "v0.8", "name": "han2ids v0.8", "group": "han2ids", "overlap": false },
-    { "id": "v0.9", "name": "han2ids v0.9", "group": "han2ids", "overlap": false },
-    { "id": "v0.10", "name": "han2ids v0.10", "group": "han2ids", "overlap": false },
-    { "id": "v0.13-zitools", "name": "han2ids v0.13-zitools", "group": "han2ids", "overlap": false, "latest": true },
-    { "id": "idscribe", "short": "IDScribe v1.0", "name": "IDScribe v1.0 (Kushim-Jiang)", "group": "external", "overlap": false },
-    { "id": "vitnest2", "short": "ids-ocr vitnest2", "name": "ids-ocr vitnest2 (Kushim-Jiang, vs_ids)", "group": "external", "overlap": false },
-    { "id": "ppocrv6", "short": "PP-OCRv6 (fang718)", "name": "PP-OCRv6 Hanzi IDS (fang718)", "group": "external", "overlap": false }
+    {
+      "id": "v0.13-zitools",
+      "label": "v0.13",
+      "detail": "zi.tools",
+      "name": "han2ids v0.13-zitools",
+      "group": "han2ids"
+    },
+    {
+      "id": "v0.12-zitools",
+      "label": "v0.12",
+      "detail": "zi.tools",
+      "name": "han2ids v0.12-zitools",
+      "group": "han2ids"
+    },
+    {
+      "id": "v0.11-zitools",
+      "label": "v0.11",
+      "detail": "zi.tools",
+      "name": "han2ids v0.11-zitools",
+      "group": "han2ids"
+    },
+    {
+      "id": "v0.10",
+      "label": "v0.10",
+      "detail": "",
+      "name": "han2ids v0.10",
+      "group": "han2ids"
+    },
+    {
+      "id": "v0.9-clean",
+      "label": "v0.9",
+      "detail": "clean",
+      "name": "han2ids v0.9-clean",
+      "group": "han2ids"
+    },
+    {
+      "id": "v0.8-clean",
+      "label": "v0.8",
+      "detail": "clean",
+      "name": "han2ids v0.8-clean",
+      "group": "han2ids"
+    },
+    {
+      "id": "v0.7",
+      "label": "v0.7",
+      "detail": "",
+      "name": "han2ids v0.7",
+      "group": "han2ids"
+    },
+    {
+      "id": "idscribe",
+      "label": "IDScribe",
+      "detail": "v1.0",
+      "name": "IDScribe v1.0 (Kushim-Jiang)",
+      "group": "external"
+    },
+    {
+      "id": "fang_ppocrv6",
+      "label": "PP-OCRv6",
+      "detail": "fang718",
+      "name": "PP-OCRv6 Hanzi IDS (fang718)",
+      "group": "external"
+    },
+    {
+      "id": "vitnest2",
+      "label": "vitnest2",
+      "detail": "vs_ids",
+      "name": "ids-ocr vitnest2 (Kushim-Jiang, vs_ids)",
+      "group": "external"
+    }
   ],
   "tracks": [
     {
@@ -15,14 +77,46 @@
       "images": 538,
       "dialect": "zitools",
       "rows": {
-        "v0.7": { "exact": 74.91, "top5": 80.11 },
-        "v0.8": { "exact": 82.9, "top5": 86.62 },
-        "v0.9": { "exact": 81.04, "top5": 86.99 },
-        "v0.10": { "exact": 80.3, "top5": 86.25 },
-        "v0.13-zitools": { "exact": 83.46, "top5": 89.41 },
-        "idscribe": { "exact": 81.23, "top5": 84.39 },
-        "vitnest2": { "exact": 77.14, "top5": 84.39 },
-        "ppocrv6": { "exact": 71.93, "top5": 73.98 }
+        "v0.13-zitools": {
+          "exact": 83.46,
+          "top5": 89.41
+        },
+        "v0.12-zitools": {
+          "exact": 79.93,
+          "top5": 84.94
+        },
+        "v0.11-zitools": {
+          "exact": 80.3,
+          "top5": 86.06
+        },
+        "v0.10": {
+          "exact": 80.3,
+          "top5": 86.25
+        },
+        "v0.9-clean": {
+          "exact": 81.04,
+          "top5": 86.99
+        },
+        "v0.8-clean": {
+          "exact": 82.9,
+          "top5": 86.62
+        },
+        "v0.7": {
+          "exact": 74.91,
+          "top5": 80.11
+        },
+        "idscribe": {
+          "exact": 81.23,
+          "top5": 84.39
+        },
+        "fang_ppocrv6": {
+          "exact": 71.93,
+          "top5": 73.98
+        },
+        "vitnest2": {
+          "exact": 77.14,
+          "top5": 84.39
+        }
       }
     },
     {
@@ -30,14 +124,46 @@
       "images": 1000,
       "dialect": "zitools",
       "rows": {
-        "v0.7": { "exact": 77.1, "top5": 83.0 },
-        "v0.8": { "exact": 76.6, "top5": 83.2 },
-        "v0.9": { "exact": 75.9, "top5": 82.9 },
-        "v0.10": { "exact": 74.0, "top5": 81.4 },
-        "v0.13-zitools": { "exact": 80.1, "top5": 86.3 },
-        "idscribe": { "exact": 68.7, "top5": 72.6 },
-        "vitnest2": { "exact": 69.6, "top5": 77.1 },
-        "ppocrv6": { "exact": 53.7, "top5": 56.9 }
+        "v0.13-zitools": {
+          "exact": 80.1,
+          "top5": 86.3
+        },
+        "v0.12-zitools": {
+          "exact": 74.8,
+          "top5": 81.1
+        },
+        "v0.11-zitools": {
+          "exact": 72.7,
+          "top5": 78.9
+        },
+        "v0.10": {
+          "exact": 74.0,
+          "top5": 81.4
+        },
+        "v0.9-clean": {
+          "exact": 75.9,
+          "top5": 82.9
+        },
+        "v0.8-clean": {
+          "exact": 76.6,
+          "top5": 83.2
+        },
+        "v0.7": {
+          "exact": 77.1,
+          "top5": 83.0
+        },
+        "idscribe": {
+          "exact": 68.7,
+          "top5": 72.6
+        },
+        "fang_ppocrv6": {
+          "exact": 53.7,
+          "top5": 56.9
+        },
+        "vitnest2": {
+          "exact": 69.6,
+          "top5": 77.1
+        }
       }
     },
     {
@@ -45,14 +171,175 @@
       "images": 300,
       "dialect": "zitools",
       "rows": {
-        "v0.7": { "exact": 74.0, "top5": 78.67 },
-        "v0.8": { "exact": 73.0, "top5": 80.0 },
-        "v0.9": { "exact": 72.0, "top5": 79.67 },
-        "v0.10": { "exact": 72.0, "top5": 79.0 },
-        "v0.13-zitools": { "exact": 76.0, "top5": 81.67 },
-        "idscribe": { "exact": 64.67, "top5": 67.33 },
-        "vitnest2": { "exact": 71.33, "top5": 79.0 },
-        "ppocrv6": { "exact": 50.33, "top5": 52.0 }
+        "v0.13-zitools": {
+          "exact": 76.0,
+          "top5": 81.67
+        },
+        "v0.12-zitools": {
+          "exact": 72.0,
+          "top5": 77.33
+        },
+        "v0.11-zitools": {
+          "exact": 72.0,
+          "top5": 77.33
+        },
+        "v0.10": {
+          "exact": 72.0,
+          "top5": 79.0
+        },
+        "v0.9-clean": {
+          "exact": 72.0,
+          "top5": 79.67
+        },
+        "v0.8-clean": {
+          "exact": 73.0,
+          "top5": 80.0
+        },
+        "v0.7": {
+          "exact": 74.0,
+          "top5": 78.67
+        },
+        "idscribe": {
+          "exact": 64.67,
+          "top5": 67.33
+        },
+        "fang_ppocrv6": {
+          "exact": 50.33,
+          "top5": 52.0
+        },
+        "vitnest2": {
+          "exact": 71.33,
+          "top5": 79.0
+        }
+      }
+    },
+    {
+      "id": "unencoded",
+      "images": 300,
+      "dialect": "zitools",
+      "rows": {
+        "v0.13-zitools": {
+          "exact": 11.0,
+          "top5": 13.33
+        },
+        "v0.12-zitools": {
+          "exact": 10.67,
+          "top5": 12.67
+        },
+        "v0.11-zitools": {
+          "exact": 10.33,
+          "top5": 12.67
+        },
+        "v0.10": {
+          "exact": 8.0,
+          "top5": 11.67
+        },
+        "v0.9-clean": {
+          "exact": 7.0,
+          "top5": 11.33
+        },
+        "v0.8-clean": {
+          "exact": 5.67,
+          "top5": 6.67
+        },
+        "v0.7": {
+          "exact": 5.33,
+          "top5": 6.67
+        },
+        "idscribe": {
+          "exact": 5.67,
+          "top5": 8.0
+        },
+        "fang_ppocrv6": {
+          "exact": 5.67,
+          "top5": 6.67
+        }
+      }
+    },
+    {
+      "id": "unencoded-crops",
+      "images": 300,
+      "dialect": "zitools",
+      "rows": {
+        "v0.13-zitools": {
+          "exact": 28.33,
+          "top5": 41.67
+        },
+        "v0.12-zitools": {
+          "exact": 27.33,
+          "top5": 39.0
+        },
+        "v0.11-zitools": {
+          "exact": 28.0,
+          "top5": 37.33
+        },
+        "v0.10": {
+          "exact": 26.0,
+          "top5": 36.33
+        },
+        "v0.9-clean": {
+          "exact": 23.67,
+          "top5": 34.33
+        },
+        "v0.8-clean": {
+          "exact": 13.33,
+          "top5": 20.0
+        },
+        "v0.7": {
+          "exact": 10.33,
+          "top5": 17.0
+        },
+        "idscribe": {
+          "exact": 23.0,
+          "top5": 26.67
+        },
+        "fang_ppocrv6": {
+          "exact": 15.33,
+          "top5": 19.0
+        }
+      }
+    },
+    {
+      "id": "unencoded-crops-fresh",
+      "images": 216,
+      "dialect": "zitools",
+      "rows": {
+        "v0.13-zitools": {
+          "exact": 39.35,
+          "top5": 49.07
+        },
+        "v0.12-zitools": {
+          "exact": 37.96,
+          "top5": 47.69
+        },
+        "v0.11-zitools": {
+          "exact": 37.5,
+          "top5": 44.91
+        },
+        "v0.10": {
+          "exact": 39.81,
+          "top5": 49.54
+        },
+        "v0.9-clean": {
+          "exact": 39.81,
+          "top5": 48.15
+        },
+        "v0.8-clean": {
+          "exact": 26.39,
+          "top5": 31.94
+        },
+        "v0.7": {
+          "exact": 25.0,
+          "top5": 29.17
+        },
+        "idscribe": {
+          "exact": 33.33,
+          "top5": 37.04
+        },
+        "fang_ppocrv6": {
+          "exact": 17.59,
+          "top5": 21.3
+        }
       }
     },
     {
@@ -60,14 +347,46 @@
       "images": 1000,
       "dialect": "zitools",
       "rows": {
-        "v0.7": { "exact": 19.0, "top5": 23.9 },
-        "v0.8": { "exact": 20.0, "top5": 26.1 },
-        "v0.9": { "exact": 31.4, "top5": 43.0 },
-        "v0.10": { "exact": 33.3, "top5": 45.5 },
-        "v0.13-zitools": { "exact": 41.1, "top5": 54.8 },
-        "idscribe": { "exact": 22.8, "top5": 28.5 },
-        "vitnest2": { "exact": 18.0, "top5": 21.8 },
-        "ppocrv6": { "exact": 19.7, "top5": 22.9 }
+        "v0.13-zitools": {
+          "exact": 41.1,
+          "top5": 54.8
+        },
+        "v0.12-zitools": {
+          "exact": 38.2,
+          "top5": 52.0
+        },
+        "v0.11-zitools": {
+          "exact": 37.7,
+          "top5": 51.1
+        },
+        "v0.10": {
+          "exact": 33.3,
+          "top5": 45.5
+        },
+        "v0.9-clean": {
+          "exact": 31.4,
+          "top5": 43.0
+        },
+        "v0.8-clean": {
+          "exact": 20.0,
+          "top5": 26.1
+        },
+        "v0.7": {
+          "exact": 19.0,
+          "top5": 23.9
+        },
+        "idscribe": {
+          "exact": 22.8,
+          "top5": 28.5
+        },
+        "fang_ppocrv6": {
+          "exact": 19.7,
+          "top5": 22.9
+        },
+        "vitnest2": {
+          "exact": 18.0,
+          "top5": 21.8
+        }
       }
     },
     {
@@ -75,12 +394,30 @@
       "images": 5000,
       "dialect": "babelstone",
       "rows": {
-        "v0.7": { "exact": 85.12, "top5": 91.28 },
-        "v0.8": { "exact": 84.16, "top5": 90.06 },
-        "v0.9": { "exact": 86.22, "top5": 92.22 },
-        "v0.10": { "exact": 88.24, "top5": 92.72 },
-        "idscribe": { "exact": 75.06, "top5": 78.0 },
-        "ppocrv6": { "exact": 66.68, "top5": 69.38 }
+        "v0.10": {
+          "exact": 88.24,
+          "top5": 92.72
+        },
+        "v0.9-clean": {
+          "exact": 86.22,
+          "top5": 92.22
+        },
+        "v0.8-clean": {
+          "exact": 84.16,
+          "top5": 90.06
+        },
+        "v0.7": {
+          "exact": 85.12,
+          "top5": 91.28
+        },
+        "idscribe": {
+          "exact": 75.06,
+          "top5": 78.0
+        },
+        "fang_ppocrv6": {
+          "exact": 66.68,
+          "top5": 69.38
+        }
       }
     },
     {
@@ -88,12 +425,61 @@
       "images": 3894,
       "dialect": "babelstone",
       "rows": {
-        "v0.7": { "exact": 80.1, "top5": 88.75 },
-        "v0.8": { "exact": 78.74, "top5": 86.95 },
-        "v0.9": { "exact": 93.17, "top5": 96.87 },
-        "v0.10": { "exact": 94.25, "top5": 96.66 },
-        "idscribe": { "exact": 80.07, "top5": 81.74 },
-        "ppocrv6": { "exact": 71.67, "top5": 73.78 }
+        "v0.10": {
+          "exact": 94.25,
+          "top5": 96.66
+        },
+        "v0.9-clean": {
+          "exact": 93.17,
+          "top5": 96.87
+        },
+        "v0.8-clean": {
+          "exact": 78.74,
+          "top5": 86.95
+        },
+        "v0.7": {
+          "exact": 80.1,
+          "top5": 88.75
+        },
+        "idscribe": {
+          "exact": 80.07,
+          "top5": 81.74
+        },
+        "fang_ppocrv6": {
+          "exact": 71.67,
+          "top5": 73.78
+        }
+      }
+    },
+    {
+      "id": "specialty-styles",
+      "images": 2400,
+      "dialect": "babelstone",
+      "rows": {
+        "v0.10": {
+          "exact": 89.0,
+          "top5": 94.0
+        },
+        "v0.9-clean": {
+          "exact": 81.75,
+          "top5": 90.54
+        },
+        "v0.8-clean": {
+          "exact": 71.38,
+          "top5": 79.21
+        },
+        "v0.7": {
+          "exact": 71.25,
+          "top5": 80.0
+        },
+        "idscribe": {
+          "exact": 67.46,
+          "top5": 72.92
+        },
+        "fang_ppocrv6": {
+          "exact": 70.71,
+          "top5": 73.25
+        }
       }
     },
     {
@@ -101,12 +487,123 @@
       "images": 792,
       "dialect": "babelstone",
       "rows": {
-        "v0.7": { "exact": 1.26, "top5": 2.4 },
-        "v0.8": { "exact": 1.14, "top5": 1.89 },
-        "v0.9": { "exact": 90.66, "top5": 93.43 },
-        "v0.10": { "exact": 75.25, "top5": 86.99 },
-        "idscribe": { "exact": 2.4, "top5": 4.42 },
-        "ppocrv6": { "exact": 2.53, "top5": 4.29 }
+        "v0.10": {
+          "exact": 75.25,
+          "top5": 86.99
+        },
+        "v0.9-clean": {
+          "exact": 90.66,
+          "top5": 93.43
+        },
+        "v0.8-clean": {
+          "exact": 1.14,
+          "top5": 1.89
+        },
+        "v0.7": {
+          "exact": 1.26,
+          "top5": 2.4
+        },
+        "idscribe": {
+          "exact": 2.4,
+          "top5": 4.42
+        },
+        "fang_ppocrv6": {
+          "exact": 2.53,
+          "top5": 4.29
+        }
+      }
+    },
+    {
+      "id": "hist-char-disjoint",
+      "images": 555,
+      "dialect": "babelstone",
+      "rows": {
+        "v0.10": {
+          "exact": 37.66,
+          "top5": 52.07
+        },
+        "v0.9-clean": {
+          "exact": 37.84,
+          "top5": 50.27
+        },
+        "v0.8-clean": {
+          "exact": 0.72,
+          "top5": 0.72
+        },
+        "v0.7": {
+          "exact": 0.54,
+          "top5": 1.26
+        },
+        "idscribe": {
+          "exact": 3.24,
+          "top5": 5.77
+        },
+        "fang_ppocrv6": {
+          "exact": 8.83,
+          "top5": 11.89
+        }
+      }
+    },
+    {
+      "id": "handwriting",
+      "images": 476,
+      "dialect": "babelstone",
+      "rows": {
+        "v0.10": {
+          "exact": 89.08,
+          "top5": 94.12
+        },
+        "v0.9-clean": {
+          "exact": 81.93,
+          "top5": 92.23
+        },
+        "v0.8-clean": {
+          "exact": 25.63,
+          "top5": 36.13
+        },
+        "v0.7": {
+          "exact": 24.37,
+          "top5": 34.24
+        },
+        "idscribe": {
+          "exact": 80.04,
+          "top5": 82.35
+        },
+        "fang_ppocrv6": {
+          "exact": 73.32,
+          "top5": 76.68
+        }
+      }
+    },
+    {
+      "id": "casia-hwdb11-test",
+      "images": 1000,
+      "dialect": "babelstone",
+      "rows": {
+        "v0.10": {
+          "exact": 16.4,
+          "top5": 30.1
+        },
+        "v0.9-clean": {
+          "exact": 11.5,
+          "top5": 22.1
+        },
+        "v0.8-clean": {
+          "exact": 0.8,
+          "top5": 1.5
+        },
+        "v0.7": {
+          "exact": 0.9,
+          "top5": 1.3
+        },
+        "idscribe": {
+          "exact": 0.3,
+          "top5": 0.6
+        },
+        "fang_ppocrv6": {
+          "exact": 2.2,
+          "top5": 4.4
+        }
       }
     },
     {
@@ -114,14 +611,31 @@
       "images": 600,
       "dialect": "babelstone",
       "rows": {
-        "v0.7": { "exact": 87.83, "top5": 94.83 },
-        "v0.8": { "exact": 89.5, "top5": 93.83 },
-        "v0.9": { "exact": 91.33, "top5": 94.83 },
-        "v0.10": { "exact": 91.83, "top5": 94.67 },
-        "idscribe": { "exact": 66.5, "top5": 67.83 },
-        "ppocrv6": { "exact": 60.0, "top5": 62.5 }
+        "v0.10": {
+          "exact": 91.83,
+          "top5": 94.67
+        },
+        "v0.9-clean": {
+          "exact": 91.33,
+          "top5": 94.83
+        },
+        "v0.8-clean": {
+          "exact": 89.5,
+          "top5": 93.83
+        },
+        "v0.7": {
+          "exact": 87.83,
+          "top5": 94.83
+        },
+        "idscribe": {
+          "exact": 66.5,
+          "top5": 67.83
+        },
+        "fang_ppocrv6": {
+          "exact": 60.0,
+          "top5": 62.5
+        }
       }
     }
-  ],
-  "faces": []
+  ]
 }

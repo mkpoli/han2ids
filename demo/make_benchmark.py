@@ -1,76 +1,92 @@
-#!/usr/bin/env python3
-"""Write the benchmark page's data from the published scores in benchmark/results."""
+"""Build the historical score matrix from the archived per-reader summaries."""
 from __future__ import annotations
 
-import gzip
 import json
-import re
+import math
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "benchmark" / "results"
-TARGET = ROOT / "demo" / "static" / "benchmark.json"
-TRACKS = ("clean", "reviewed", "styles", "candidates")
-MEASURES = {"exact": "raw_exact", "sameAxis": "structural_match", "family": "family_match",
-            "f1": "component_f1", "tree": "tree_edit_similarity"}
-# docs/leak.md: 89.9% of the test characters were in v0.1's training split.
-OVERLAP = {"v0.1"}
+RESULTS = ROOT / "benchmark/results/comparison"
+TARGET = ROOT / "demo/static/benchmark.json"
+EXTERNAL = {
+    "idscribe": ("IDScribe", "v1.0", "IDScribe v1.0 (Kushim-Jiang)"),
+    "fang_ppocrv6": ("PP-OCRv6", "fang718", "PP-OCRv6 Hanzi IDS (fang718)"),
+    "vitnest2": ("vitnest2", "vs_ids", "ids-ocr vitnest2 (Kushim-Jiang, vs_ids)"),
+}
 
 
-def load(track: str, pattern: str) -> dict:
-    path, = (RESULTS / track / "scores").glob(pattern)
-    with gzip.open(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle)
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate key: {key}")
+        result[key] = value
+    return result
 
 
-def reader(run: str) -> dict:
-    name = run.split("-", 1)[1]
-    version = re.fullmatch(r"han-v(\d)(\d+)", name)
-    if version:
-        label = f"v{version.group(1)}.{version.group(2)}"
-        return {"id": label, "name": f"han2ids {label}", "group": "han2ids", "overlap": label in OVERLAP}
-    if name == "han-pilot":
-        return {"id": "pilot", "name": "han2ids font pilot", "group": "han2ids", "overlap": False}
-    if name == "glyphstudio":
-        return {"id": "glyphstudio", "name": "GlyphStudio 0.1.0", "group": "external", "overlap": False}
-    raise ValueError(f"unknown run {run}")
+def version(model):
+    match = re.fullmatch(r"v(\d+)\.(\d+)(?:-[a-z0-9-]+)?", model)
+    if not match:
+        raise ValueError(f"Unknown han2ids version: {model}")
+    return tuple(map(int, match.groups()))
 
 
-def percent(value: float) -> float:
-    return round(value * 100, 2)
+def reader(model):
+    if model in EXTERNAL:
+        label, detail, name = EXTERNAL[model]
+        return dict(id=model, label=label, detail=detail, name=name, group="external")
+    label, _, suffix = model.partition("-")
+    detail = "zi.tools" if suffix == "zitools" else suffix
+    return dict(id=model, label=label, detail=detail, name=f"han2ids {model}", group="han2ids")
 
 
-def main() -> int:
-    readers: dict[str, dict] = {}
-    tracks = []
-    for track in TRACKS:
-        scores = load(track, "*-scores*.json.gz")
-        selective = load(track, "*-selective-summary.json.gz")
-        rows = {}
-        for run, body in scores["runs"].items():
-            who = reader(run)
-            readers.setdefault(who["id"], who)
-            aggregate = body["aggregate"]
-            sensitivity = selective["runs"][run]["aggregate"]["scores"]
-            low, high = ("selective_recall_at_5", "selective_recall_at_5_upper") if track == "candidates" \
-                else ("selective_hit", "selective_upper")
-            rows[who["id"]] = {
-                **{measure: percent(aggregate["scores"][key]["character_macro"]) for measure, key in MEASURES.items()},
-                **({"top5": percent(aggregate["scores"]["structural_recall_at_5"]["character_macro"])}
-                   if track == "candidates" else {}),
-                "expanded": [percent(sensitivity[low]["character_macro"]), percent(sensitivity[high]["character_macro"])],
-            }
-        counts = next(iter(scores["runs"].values()))["aggregate"]
-        tracks.append({"id": track, "images": counts["sample_count"], "characters": counts["character_count"],
-                       "reviewed": track == "reviewed", "rows": rows})
-    summary = json.loads((RESULTS / "faces" / "summary.json").read_text(encoding="utf-8"))
-    faces = [{"name": face["name"], "characters": face["characters"],
-              "scores": face["agreement"]} for face in summary["faces"]]
-    order = sorted(readers.values(), key=lambda who: (who["group"] != "han2ids", who["id"] != "pilot", who["id"]))
-    TARGET.write_text(json.dumps({"readers": order, "tracks": tracks, "faces": faces}, ensure_ascii=False, indent=1) + "\n")
-    print(f"{TARGET}\t{len(order)} readers, {len(tracks)} tracks")
-    return 0
+def build_matrix(archive, competitors):
+    tracks = {}
+    for track in archive["tracks"]:
+        key, count = track["name"], track["n"]
+        if not key or key in tracks or type(count) is not int or count < 1:
+            raise ValueError(f"Invalid or duplicate track: {key}")
+        if track["dialect"] not in ("babelstone", "zitools"):
+            raise ValueError(f"Unknown reference for {key}")
+        tracks[key] = dict(id=key, images=count, dialect=track["dialect"], rows={})
+
+    models = archive["models"]
+    if not tracks or not models or competitors.keys() - EXTERNAL.keys():
+        raise ValueError("Expected tracks, han2ids runs and known competitor IDs")
+    readers = []
+    for model in [*sorted(models, key=version, reverse=True), *competitors]:
+        runs = models[model] if model in models else competitors[model]
+        if not runs:
+            raise ValueError(f"No scores for {model}")
+        readers.append(reader(model))
+        for key, scores in runs.items():
+            if key not in tracks:
+                raise ValueError(f"Unknown track: {key}")
+            track = tracks[key]
+            n = scores.get("n", track["images"] if model in competitors else None)
+            if type(n) is not int or n != track["images"]:
+                raise ValueError(f"Sample count mismatch: {model} / {key}")
+            exact, top5 = scores["exact"], scores["top5"]
+            for value in (exact, top5):
+                if (type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 100
+                        or round(100 * round(value * n / 100) / n, 2) != value):
+                    raise ValueError(f"Invalid score: {model} / {key} / {value}")
+            if top5 < exact:
+                raise ValueError(f"Top 5 below exact: {model} / {key}")
+            track["rows"][model] = dict(exact=exact, top5=top5)
+    if any(not track["rows"] for track in tracks.values()):
+        raise ValueError("Track without results")
+    return dict(readers=readers, tracks=sorted(tracks.values(), key=lambda t: t["dialect"] != "zitools"))
+
+
+def generate():
+    def load(name):
+        return json.loads((RESULTS / name).read_bytes(), object_pairs_hook=unique)
+
+    data = build_matrix(load("han2ids.json"), load("competitors.json"))
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    TARGET.write_text(generate(), encoding="utf-8")
