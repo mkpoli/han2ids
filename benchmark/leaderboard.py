@@ -148,9 +148,11 @@ def table(board, *, v1=False):
         keys = ("either", "zitools", "babelstone")
     lines = [f"| Rank | Model · predictions | {columns} |",
              "| ---: | :--- |" + " ---: |" * len(keys)]
-    for entry in entries:
-        scores = entry["scores"] if v1 else entry["comparison"]["exact"]
-        cells = " | ".join(f"{scores[key]:.2f}%" for key in keys)
+    rows = [entry["scores"] if v1 else entry["comparison"]["exact"] for entry in entries]
+    best = {key: max(row[key] for row in rows) for key in keys}
+    for entry, scores in zip(entries, rows):
+        cells = " | ".join(f"**{scores[key]:.2f}%**" if scores[key] == best[key] else f"{scores[key]:.2f}%"
+                           for key in keys)
         lines.append(f"| {entry['rank']} | [{entry['model']}]({entry['path']}) | {cells} |")
     return "\n".join(lines)
 

@@ -339,7 +339,6 @@
 
 .board-active {
   background: linear-gradient(to right, var(--ui-color-accent-soft) var(--score), transparent var(--score));
-  font-weight: var(--ui-weight-bold);
   color: var(--ui-color-accent);
 }
 

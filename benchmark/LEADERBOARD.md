@@ -12,9 +12,9 @@
 
 | Rank | Model · predictions | Either source | zi.tools | BabelStone |
 | ---: | :--- | ---: | ---: | ---: |
-| 1 | [han2ids v0.7](entries/han2ids-v07.jsonl) | 87.50% | 76.17% | 86.33% |
-| 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | 87.50% | 76.17% | 86.33% |
-| 3 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 87.11% | 87.11% | 74.09% |
+| 1 | [han2ids v0.7](entries/han2ids-v07.jsonl) | **87.50%** | 76.17% | **86.33%** |
+| 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | **87.50%** | 76.17% | **86.33%** |
+| 3 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 87.11% | **87.11%** | 74.09% |
 | 4 | [han2ids v0.13 (reranked)](entries/han2ids-v013-babelstone.jsonl) | 86.98% | 82.68% | 78.39% |
 | 5 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 85.09% | 73.37% | 84.11% |
 | 6 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 85.03% | 85.03% | 70.70% |
@@ -26,8 +26,8 @@
 
 | Rank | Model · predictions | Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity |
 | ---: | :--- | ---: | ---: | ---: | ---: | ---: |
-| 1 | [han2ids v0.7](entries/han2ids-v07.jsonl) | 86.33% | 86.33% | 92.38% | 92.40% | 93.82% |
-| 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | 86.33% | 86.33% | 92.19% | 92.28% | 93.69% |
+| 1 | [han2ids v0.7](entries/han2ids-v07.jsonl) | **86.33%** | **86.33%** | **92.38%** | **92.40%** | **93.82%** |
+| 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | **86.33%** | **86.33%** | 92.19% | 92.28% | 93.69% |
 | 3 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 84.11% | 84.11% | 90.82% | 91.15% | 92.94% |
 | 4 | [han2ids v0.13 (reranked)](entries/han2ids-v013-babelstone.jsonl) | 78.39% | 78.78% | 86.91% | 87.46% | 89.64% |
 | 5 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 74.48% | 86.91% | 85.25% | 88.16% |
@@ -41,10 +41,10 @@
 
 | Rank | Model · predictions | Either source | zi.tools | BabelStone |
 | ---: | :--- | ---: | ---: | ---: |
-| 1 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 96.58% | 96.58% | 79.12% |
+| 1 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | **96.58%** | **96.58%** | 79.12% |
 | 2 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 94.65% | 94.28% | 79.05% |
 | 2 | [han2ids v0.13 (reranked)](entries/styles/han2ids-v013-babelstone.jsonl) | 94.65% | 85.96% | 87.37% |
-| 4 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | 93.09% | 77.79% | 92.35% |
+| 4 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | 93.09% | 77.79% | **92.35%** |
 | 5 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 93.02% | 77.86% | 92.05% |
 | 6 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 92.57% | 77.41% | 91.83% |
 | 7 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 86.33% | 85.81% | 70.73% |
@@ -55,7 +55,7 @@
 
 | Rank | Model · predictions | Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity |
 | ---: | :--- | ---: | ---: | ---: | ---: | ---: |
-| 1 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | 92.35% | 92.35% | 96.66% | 95.42% | 96.38% |
+| 1 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | **92.35%** | **92.35%** | **96.66%** | **95.42%** | **96.38%** |
 | 2 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 92.05% | 92.05% | 95.99% | 95.28% | 96.31% |
 | 3 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 91.83% | 91.83% | 96.51% | 95.23% | 96.28% |
 | 4 | [han2ids v0.13 (reranked)](entries/styles/han2ids-v013-babelstone.jsonl) | 87.37% | 87.37% | 91.08% | 92.87% | 94.44% |

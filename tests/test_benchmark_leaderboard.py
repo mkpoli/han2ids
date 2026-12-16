@@ -30,6 +30,15 @@ class LeaderboardTests(unittest.TestCase):
                         self.assertGreaterEqual(comparison["either"], max(comparison["zitools"], comparison["babelstone"]))
                 self.assertEqual(scores, sorted(scores, reverse=True))
 
+    def test_table_marks_best_scores_per_column_including_ties(self):
+        entries = [
+            dict(rank=1, model="A", path="a", comparison={"exact": dict(either=90, zitools=80, babelstone=70)}),
+            dict(rank=1, model="B", path="b", comparison={"exact": dict(either=90, zitools=75, babelstone=85)}),
+        ]
+        rows = table({"entries": entries}).splitlines()
+        self.assertEqual(rows[2], "| 1 | [A](a) | **90.00%** | **80.00%** | 70.00% |")
+        self.assertEqual(rows[3], "| 1 | [B](b) | **90.00%** | 75.00% | **85.00%** |")
+
     def test_source_union_is_per_image_before_character_averaging(self):
         refs = [dict(sample_id=i, char="璋", ids="⿰𤣩章") for i in ("a", "b")]
         refs.append(dict(sample_id="c", char="儈", ids="⿰亻會"))
