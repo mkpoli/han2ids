@@ -83,6 +83,104 @@
   white-space: nowrap;
 }
 
+.matrix-scroll th:has(> button.matrix-sort-btn) {
+  padding: 0;
+}
+
+.matrix-sort-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 28px;
+  padding: 6px 9px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.matrix-sort-btn:hover {
+  color: var(--ui-color-accent);
+}
+
+.matrix-sort-btn:focus-visible {
+  outline: 2px solid var(--ui-color-accent);
+  outline-offset: -2px;
+}
+
+.matrix-col-btn {
+  align-items: flex-end;
+}
+
+.matrix-col-btn > span::after,
+.matrix-n .matrix-sort-btn > span::after {
+  content: ' ↕';
+  opacity: 0.45;
+  font-size: 0.85em;
+}
+
+.matrix-row-btn > span::after {
+  content: ' ↕';
+  opacity: 0.35;
+  font-size: 0.85em;
+}
+
+.matrix-scroll th[aria-sort] > button {
+  color: var(--ui-color-accent);
+}
+
+.matrix-scroll th[aria-sort='descending'] > .matrix-col-btn > span::after,
+.matrix-scroll th.matrix-n[aria-sort='descending'] > .matrix-sort-btn > span::after {
+  content: ' ↓';
+  opacity: 1;
+}
+
+.matrix-scroll th[aria-sort='ascending'] > .matrix-col-btn > span::after,
+.matrix-scroll th.matrix-n[aria-sort='ascending'] > .matrix-sort-btn > span::after {
+  content: ' ↑';
+  opacity: 1;
+}
+
+.matrix-scroll th[aria-sort='descending'] > .matrix-row-btn > span::after {
+  content: ' →';
+  opacity: 1;
+}
+
+.matrix-scroll th[aria-sort='ascending'] > .matrix-row-btn > span::after {
+  content: ' ←';
+  opacity: 1;
+}
+
+.matrix-scroll td[data-sort-active='true'] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-color-accent) 28%, transparent);
+}
+
+.matrix-scroll tr[data-sort-active='true'] > :is(td, th[scope='row']) {
+  background-color: color-mix(in srgb, var(--ui-color-accent-soft) 55%, var(--ui-color-surface));
+}
+
+.matrix-scroll table[data-col-sorted='true'] th[scope='colgroup'] {
+  font-size: 0;
+  line-height: 0;
+  padding-block: 0;
+  border-block: 0;
+}
+
+.matrix-scroll table[data-col-sorted='true'] th[data-reader] {
+  border-block-start: 2px solid var(--bar);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
 .matrix-scroll th {
   font-weight: var(--ui-weight-semibold);
 }
@@ -317,7 +415,7 @@
 }
 
 .board-scroll button:hover,
-.board-scroll th[aria-sort='descending'],
+.board-scroll th[aria-sort],
 .board-scroll a:hover {
   color: var(--ui-color-accent);
 }
@@ -328,6 +426,10 @@
 
 .board-scroll [aria-sort='descending'] button::after {
   content: ' ↓';
+}
+
+.board-scroll [aria-sort='ascending'] button::after {
+  content: ' ↑';
 }
 
 .board-scroll a {
