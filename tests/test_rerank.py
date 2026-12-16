@@ -1,12 +1,14 @@
+import gzip
 import json
 from collections import Counter
+from hashlib import sha256
 
 import pytest
 from PIL import Image
 
 from benchmark.leaderboard import ROOT, manifest, parse_jsonl, score
 from benchmark.rerank import rerank
-from han2ids.rerank import _rules, _tree, rerank_babelstone
+from han2ids.rerank import RULE_TABLE, _rules, _tree, rerank_babelstone
 from scripts.build_babelstone_reranker import learn, partition
 
 
@@ -69,6 +71,38 @@ def test_jsonl_keeps_error_rows_and_metadata():
             rerank(malformed)
 
 
+@pytest.mark.parametrize("track", ["clean", "styles"])
+def test_v013_fresh_run(track):
+    from scripts.train_v9 import char_split
+
+    refs = parse_jsonl(manifest(track, "references"), "refs")
+    assert {char_split(row["char"]) for row in refs} == {"test"}
+
+    run = json.loads((ROOT / "entries/han2ids-v013-babelstone.run.json").read_bytes())
+    record = run["tracks"][track]
+    assert record["manifest_sha256"] == sha256(manifest(track, "inputs")).hexdigest()
+    assert run["files_sha256"]["src/han2ids/babelstone-rerank.tsv"] == sha256(RULE_TABLE.read_bytes()).hexdigest()
+    raw = gzip.decompress((ROOT / "results/v013-babelstone" / f"{track}.jsonl.gz").read_bytes())
+    assert record["inference_sha256"] == sha256(raw).hexdigest()
+    ordered = rerank(raw)
+    assert record["reranked_sha256"] == sha256(ordered).hexdigest()
+
+    rows = parse_jsonl(ordered, "ordered")
+    assert record["samples"] == len(rows) == len(refs)
+    compact = []
+    for row in rows:
+        assert row["execution"] == {"device": "cuda", "warnings": []}
+        assert row["status"] == "ok" and row["error"] is None
+        candidates = [dict(rank=c["rank"], text=c["text"]) for c in row["candidates"]]
+        assert len(candidates) == 5
+        entry = dict(sample_id=row["sample_id"], status=row["status"], candidates=candidates)
+        compact.append(json.dumps(entry, ensure_ascii=False, separators=(",", ":")) + "\n")
+    base = ROOT / "entries" if track == "clean" else ROOT / "entries/styles"
+    published = (base / "han2ids-v013-babelstone.jsonl").read_bytes()
+    assert "".join(compact).encode("utf-8") == published
+    assert record["predictions_sha256"] == sha256(published).hexdigest()
+
+
 @pytest.mark.parametrize("track,exact,fixed", [("clean", 78.39, 30), ("styles", 87.37, 112)])
 def test_v013_replay(track, exact, fixed, tmp_path):
     base = ROOT / "entries"
@@ -77,6 +111,8 @@ def test_v013_replay(track, exact, fixed, tmp_path):
     source = base / "han2ids-v013-zitools.jsonl"
     output = tmp_path / "reranked.jsonl"
     output.write_bytes(rerank(source.read_bytes()))
+    published = (base / "han2ids-v013-babelstone.jsonl").read_bytes()
+    assert published == output.read_bytes()
     before = parse_jsonl(source.read_bytes(), source)
     after = parse_jsonl(output.read_bytes(), output)
     refs = {r["sample_id"]: r["ids"] for r in parse_jsonl(manifest(track, "references"), "refs")}
