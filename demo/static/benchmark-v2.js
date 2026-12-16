@@ -52,6 +52,11 @@ async function loadBoard() {
   }
 }
 
+function scoreCell(value, best, props = {}) {
+  const text = value.toFixed(2) + '%';
+  return element('td', props, [value === best ? element('strong', { textContent: text }) : text]);
+}
+
 function renderBoard() {
   if (!boards) return;
   const selected = trackSelector.querySelector(':checked').value;
@@ -98,6 +103,7 @@ function renderBoard() {
     model: entry.model, path: entry.path,
     scores: mode === 'v1' ? entry.scores : entry.comparison[mode],
   })).sort((a, b) => b.scores[sortKey] - a.scores[sortKey]);
+  const best = Object.fromEntries(metrics.map(key => [key, Math.max(...entries.map(e => e.scores[key]))]));
   let rank = 1;
   const rows = entries.map(({ model, path, scores }, index) => {
     if (index && scores[sortKey] !== entries[index - 1].scores[sortKey]) rank = index + 1;
@@ -106,7 +112,7 @@ function renderBoard() {
       textContent: model, title: t('bench.predictions'),
     });
     const cells = metrics.map(key => {
-      const cell = element('td', { textContent: scores[key].toFixed(2) + '%' });
+      const cell = scoreCell(scores[key], best[key]);
       if (key === sortKey) {
         cell.className = 'board-active';
         cell.style.setProperty('--score', scores[key] + '%');
@@ -211,6 +217,7 @@ function renderTracks() {
   const bodies = ['zitools', 'babelstone'].map(dialect => {
     const rows = tracks.filter(track => track.dialect === dialect).map(track => {
       const name = track.id === 'casia-hwdb11-test' ? 'CASIA-HWDB1.1' : t(`bench.track.${track.id}`);
+      const best = Math.max(...Object.values(track.rows).map(scores => scores[measure]));
       const values = readers.map(reader => {
         const scores = track.rows[reader.id];
         if (!scores) return element('td', { className: 'matrix-empty', title: t('bench.missing') }, [
@@ -221,8 +228,8 @@ function renderTracks() {
         const raw = measure === 'exact' && scores.rawExact != null
           ? `${t('bench.report.raw')} ${scores.rawExact.toFixed(2)}%` : '';
         const title = [description(reader), name, t(`bench.report.${measure}`), value, raw].filter(Boolean).join(' · ');
-        const cell = element('td', {
-          textContent: value, dataset: { group: reader.group }, title, 'aria-label': title,
+        const cell = scoreCell(scores[measure], best, {
+          dataset: { group: reader.group }, title, 'aria-label': title,
         });
         if (raw && scores.rawExact !== scores.exact) cell.append(element('small', { textContent: raw }));
         cell.style.setProperty('--score', scores[measure] + '%');
