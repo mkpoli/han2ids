@@ -13,10 +13,10 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(TARGET.read_text(encoding="utf-8"), generate())
         data = build_matrix(self.archive, self.others)
         tracks = {t["id"]: t for t in data["tracks"]}
-        self.assertEqual(len(tracks), 18)
-        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 148)
-        self.assertEqual([r["label"] for r in data["readers"][:8]],
-                         ["v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7", "v0.6"])
+        self.assertEqual(len(tracks), 19)
+        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 160)
+        self.assertEqual([r["label"] for r in data["readers"][:9]],
+                         ["v0.14", "v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7", "v0.6"])
         for reader, results in {**self.archive["models"], **self.others}.items():
             for key, row in results.items():
                 result = {k: row[k] for k in ("exact", "top5")}
@@ -36,11 +36,11 @@ class CoverageTests(unittest.TestCase):
                     self.assertEqual(scores[key], round(100 * scores[key + "_hits"] / scores["n"], 2))
 
     def test_new_version_gets_its_own_column(self):
-        self.archive["models"]["v0.14"] = {"extj": {"n": 1000, "exact": 0, "top5": 0}}
+        self.archive["models"]["v0.15"] = {"extj": {"n": 1000, "exact": 0, "top5": 0}}
         matrix = build_matrix(self.archive, self.others)
-        self.assertEqual(matrix["readers"][0]["label"], "v0.14")
+        self.assertEqual(matrix["readers"][0]["label"], "v0.15")
         extj = next(t for t in matrix["tracks"] if t["id"] == "extj")
-        self.assertEqual(extj["rows"]["v0.14"]["exact"], 0)
+        self.assertEqual(extj["rows"]["v0.15"]["exact"], 0)
 
     def test_rejects_invalid_aggregates(self):
         row = self.archive["models"]["v0.7"]["extj"]

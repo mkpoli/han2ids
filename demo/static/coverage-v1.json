@@ -1,6 +1,14 @@
 {
   "readers": [
     {
+      "id": "v0.14-zitools",
+      "label": "v0.14",
+      "detail": "zi.tools",
+      "name": "han2ids v0.14-zitools",
+      "group": "han2ids",
+      "method": "zitools"
+    },
+    {
       "id": "v0.13-zitools",
       "label": "v0.13",
       "detail": "zi.tools",
@@ -442,6 +450,10 @@
       "images": 5266,
       "dialect": "zitools",
       "rows": {
+        "v0.14-zitools": {
+          "exact": 88.04,
+          "top5": 93.54
+        },
         "v0.13-zitools": {
           "exact": 85.34,
           "top5": 92.16
@@ -485,6 +497,10 @@
       "images": 640,
       "dialect": "zitools",
       "rows": {
+        "v0.14-zitools": {
+          "exact": 61.25,
+          "top5": 72.19
+        },
         "v0.13-zitools": {
           "exact": 57.5,
           "top5": 69.38
@@ -528,6 +544,10 @@
       "images": 1362,
       "dialect": "zitools",
       "rows": {
+        "v0.14-zitools": {
+          "exact": 84.73,
+          "top5": 91.63
+        },
         "v0.13-zitools": {
           "exact": 81.57,
           "top5": 89.79
@@ -563,6 +583,49 @@
         "vitnest2": {
           "exact": 77.09,
           "top5": 82.75
+        }
+      }
+    },
+    {
+      "id": "gongkui-woodblock",
+      "images": 4339,
+      "dialect": "zitools",
+      "rows": {
+        "v0.14-zitools": {
+          "exact": 32.86,
+          "top5": 43.67
+        },
+        "v0.13-zitools": {
+          "exact": 30.72,
+          "top5": 40.52
+        },
+        "v0.12-zitools": {
+          "exact": 32.84,
+          "top5": 42.24
+        },
+        "v0.11-zitools": {
+          "exact": 31.69,
+          "top5": 41.28
+        },
+        "v0.10": {
+          "exact": 26.11,
+          "top5": 35.79
+        },
+        "v0.9-clean": {
+          "exact": 24.54,
+          "top5": 33.92
+        },
+        "v0.7": {
+          "exact": 0.0,
+          "top5": 0.02
+        },
+        "fang_ppocrv6": {
+          "exact": 0.05,
+          "top5": 0.05
+        },
+        "vitnest2": {
+          "exact": 0.69,
+          "top5": 1.18
         }
       }
     },
