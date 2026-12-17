@@ -77,8 +77,28 @@ def test_distillation_kl_loss_ignores_pad_and_vanishes_on_match() -> None:
     pad_only = train_zi.distillation_kl_loss(perturbed_pad, logits, targets, temp=1.5)
     assert torch.isclose(pad_only, torch.tensor(0.0), atol=1e-5)
 
-    # Perturbing active tokens yields a positive finite loss.
+    # Perturbing an active token's distribution yields a positive finite loss.
     perturbed_active = logits.clone()
-    perturbed_active[0, 0, :] += 2.0
+    perturbed_active[0, 0, 0] += 2.0
     active = train_zi.distillation_kl_loss(perturbed_active, logits, targets, temp=1.5)
     assert torch.isfinite(active) and active.item() > 0.0
+
+
+def test_render_handwriting_medians_includes_gray_canvas_drawings() -> None:
+    train_v9 = _load("train_v9_hw_test", "scripts/train_v9.py")
+    medians = [[[200, 700], [820, 700]], [[512, 820], [512, 120]]]
+    saw_gray_canvas = False
+    saw_dark_ink = False
+    for seed in range(30):
+        out = np.asarray(train_v9.render_handwriting_medians(medians, random.Random(seed)))
+        assert out.shape == (224, 224)
+        assert out.dtype == np.uint8
+        lo = int(out.min())
+        hi = int(out.max())
+        assert hi >= 230
+        if 65 <= lo <= 155 and hi == 255:
+            saw_gray_canvas = True
+        if lo <= 55:
+            saw_dark_ink = True
+    assert saw_gray_canvas
+    assert saw_dark_ink
