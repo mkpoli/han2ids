@@ -7,6 +7,11 @@ const els = {
   tracks: document.querySelector('#tracks'),
   coverage: document.querySelector('#coverage-count'),
   coverageStatus: document.querySelector('#coverage-sort-status'),
+  coverageReset: document.querySelector('#coverage-reset'),
+  kpi: document.querySelector('#kpi-strip'),
+  viz: document.querySelector('#viz-panel'),
+  toolbar: document.querySelector('#arena-toolbar'),
+  search: document.querySelector('#board-search'),
 };
 let data = null;
 let measure = MEASURES[0];
@@ -26,12 +31,28 @@ const columns = () => viewSelector.querySelector(':checked').value === 'v1' ? v1
 let boards;
 let sortKey = columns().includes(params.get('sort')) ? params.get('sort') : columns()[0];
 let boardDir = params.get('dir') === 'ascending' ? 'ascending' : 'descending';
+let categoryFilter = 'all';
+let chartMode = 'bars';
+let searchQuery = '';
+let highlightedModel = null;
 
 // Two-way sort state for the Benchmark coverage matrix:
-// kind: 'default' | 'reader' (sort task rows by model) | 'images' (sort task rows by n) | 'track' (sort model cols by task)
+// kind: 'default' | 'reader' | 'images' | 'track'
 let matrixSort = { kind: 'default', id: null, dir: 'descending' };
 
 const SUPPORTS_INVOKER = 'commandForElement' in HTMLButtonElement.prototype;
+
+function classifyModel(name) {
+  if (/^han2ids\b/i.test(name)) return 'han2ids';
+  if (/^(Claude|DeepSeek|GPT|Gemini|Qwen|Grok)\b/i.test(name)) return 'vlm';
+  return 'ocr';
+}
+
+function categoryBadgeText(cat) {
+  if (cat === 'han2ids') return 'han2ids';
+  if (cat === 'vlm') return 'VLM';
+  return 'OCR';
+}
 
 function reorderNodes(container, orderedNodes) {
   const move = Object.hasOwn(Element.prototype, 'moveBefore')
@@ -47,6 +68,82 @@ function withTableTransition(table, update) {
     document.startViewTransition(update);
   } else {
     update();
+  }
+}
+
+// Feature-detected roving tabindex fallback for role="toolbar" when focusgroup is unsupported
+function initToolbarFallback(bar) {
+  if (!bar || 'focusGroup' in HTMLElement.prototype) return;
+  const items = () => [...bar.querySelectorAll('button:not([hidden])')];
+  const list = items();
+  list.forEach((b, i) => { b.tabIndex = i ? -1 : 0; });
+  bar.addEventListener('focusin', ({ target }) => {
+    const current = items();
+    if (current.includes(target)) current.forEach(b => { b.tabIndex = b === target ? 0 : -1; });
+  });
+  bar.addEventListener('keydown', event => {
+    const current = items();
+    const idx = current.indexOf(document.activeElement);
+    if (idx < 0) return;
+    const rtl = getComputedStyle(bar).direction === 'rtl';
+    let next = -1;
+    if (event.key === 'ArrowRight') next = (idx + (rtl ? -1 : 1) + current.length) % current.length;
+    else if (event.key === 'ArrowLeft') next = (idx + (rtl ? 1 : -1) + current.length) % current.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = current.length - 1;
+    if (next >= 0) {
+      event.preventDefault();
+      current[next].focus();
+    }
+  });
+}
+
+function syncToolbarState() {
+  if (!els.toolbar) return;
+  for (const btn of els.toolbar.querySelectorAll('button[data-filter]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.filter === categoryFilter));
+  }
+  for (const btn of els.toolbar.querySelectorAll('button[data-chart]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.chart === chartMode));
+  }
+}
+
+if (els.toolbar) {
+  initToolbarFallback(els.toolbar);
+  els.toolbar.addEventListener('click', event => {
+    const btn = event.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.filter) {
+      categoryFilter = btn.dataset.filter;
+      syncToolbarState();
+      renderBoard();
+    } else if (btn.dataset.chart) {
+      chartMode = btn.dataset.chart;
+      syncToolbarState();
+      renderBoard();
+    }
+  });
+}
+
+if (els.search) {
+  els.search.addEventListener('input', () => {
+    searchQuery = els.search.value.trim().toLowerCase();
+    renderBoard();
+  });
+}
+
+if (els.coverageReset) {
+  els.coverageReset.addEventListener('click', () => {
+    const table = document.querySelector('#coverage-table');
+    matrixSort = { kind: 'default', id: null, dir: 'descending' };
+    if (table) applyMatrixSortInPlace(table, t('bench.title'));
+  });
+}
+
+function setHighlight(modelName) {
+  highlightedModel = modelName;
+  for (const el of document.querySelectorAll('[data-model-row]')) {
+    el.dataset.highlighted = String(Boolean(modelName && el.dataset.modelRow === modelName));
   }
 }
 
@@ -89,6 +186,262 @@ function scoreCell(value, best, props = {}) {
   return element('td', props, [value === best ? element('strong', { textContent: text }) : text]);
 }
 
+function metricLabel(key) {
+  const labels = { either: t('bench.either'), zitools: 'zi.tools', babelstone: 'BabelStone' };
+  return labels[key] ?? t(`bench.measure.${key}`);
+}
+
+function renderKpiStrip(allEntries, mode) {
+  if (!els.kpi) return;
+  const pickBest = (list, fn) => list.reduce((best, cur) => (!best || fn(cur) > fn(best) ? cur : best), null);
+  const overall = pickBest(allEntries, e => e.scores[sortKey]);
+  const cards = [];
+
+  if (overall) {
+    cards.push({
+      eyebrow: t('bench.kpi.leader'),
+      sub: metricLabel(sortKey),
+      model: overall.model,
+      cat: overall.cat,
+      value: overall.scores[sortKey],
+    });
+  }
+
+  if (mode !== 'v1') {
+    const bestZi = pickBest(allEntries, e => e.scores.zitools);
+    const bestBs = pickBest(allEntries, e => e.scores.babelstone);
+    if (bestZi) cards.push({ eyebrow: 'zi.tools', sub: '#1', model: bestZi.model, cat: bestZi.cat, value: bestZi.scores.zitools });
+    if (bestBs) cards.push({ eyebrow: 'BabelStone', sub: '#1', model: bestBs.model, cat: bestBs.cat, value: bestBs.scores.babelstone });
+  } else {
+    const bestF1 = pickBest(allEntries, e => e.scores.f1);
+    const bestTree = pickBest(allEntries, e => e.scores.tree);
+    if (bestF1) cards.push({ eyebrow: t('bench.measure.f1'), sub: '#1', model: bestF1.model, cat: bestF1.cat, value: bestF1.scores.f1 });
+    if (bestTree) cards.push({ eyebrow: t('bench.measure.tree'), sub: '#1', model: bestTree.model, cat: bestTree.cat, value: bestTree.scores.tree });
+  }
+
+  const vlms = allEntries.filter(e => e.cat === 'vlm');
+  const bestVlm = pickBest(vlms, e => e.scores[sortKey]);
+  if (bestVlm) {
+    cards.push({
+      eyebrow: t('bench.kpi.vlm'),
+      sub: metricLabel(sortKey),
+      model: bestVlm.model,
+      cat: 'vlm',
+      value: bestVlm.scores[sortKey],
+    });
+  } else {
+    const ocrs = allEntries.filter(e => e.cat === 'ocr');
+    const bestOcr = pickBest(ocrs, e => e.scores[sortKey]);
+    if (bestOcr) {
+      cards.push({
+        eyebrow: t('bench.filter.ocr'),
+        sub: '#1',
+        model: bestOcr.model,
+        cat: 'ocr',
+        value: bestOcr.scores[sortKey],
+      });
+    }
+  }
+
+  els.kpi.replaceChildren(...cards.map(c => {
+    const btn = element('button', {
+      type: 'button',
+      className: 'kpi-card',
+      dataset: { cat: c.cat },
+    }, [
+      element('div', { className: 'kpi-top' }, [
+        element('span', { className: 'kpi-eyebrow', textContent: c.eyebrow }),
+        element('span', { className: 'kpi-sub', textContent: c.sub }),
+      ]),
+      element('div', { className: 'kpi-value', textContent: `${c.value.toFixed(2)}%` }),
+      element('div', { className: 'kpi-model' }, [
+        element('span', { className: 'cat-dot', dataset: { cat: c.cat }, ariaHidden: 'true' }),
+        element('span', { textContent: c.model }),
+      ]),
+    ]);
+    btn.addEventListener('pointerenter', () => setHighlight(c.model));
+    btn.addEventListener('pointerleave', () => setHighlight(null));
+    btn.addEventListener('click', () => {
+      setHighlight(c.model);
+      const row = board.querySelector(`tr[data-model-row="${CSS.escape(c.model)}"]`);
+      if (row) row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    return btn;
+  }));
+}
+
+function svgEl(tag, attrs = {}, children = []) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  node.append(...children);
+  return node;
+}
+
+function renderViz(entries, mode, bestScore) {
+  if (!els.viz) return;
+  if (chartMode === 'none' || !entries.length) {
+    els.viz.hidden = true;
+    els.viz.replaceChildren();
+    return;
+  }
+  els.viz.hidden = false;
+
+  if (chartMode === 'bars') {
+    const head = element('div', { className: 'viz-head' }, [
+      element('span', { className: 'viz-title', textContent: metricLabel(sortKey) }),
+      element('div', { className: 'viz-legend' }, [
+        element('span', {}, [element('span', { className: 'cat-dot', dataset: { cat: 'han2ids' } }), 'han2ids']),
+        element('span', {}, [element('span', { className: 'cat-dot', dataset: { cat: 'ocr' } }), t('bench.filter.ocr')]),
+        element('span', {}, [element('span', { className: 'cat-dot', dataset: { cat: 'vlm' } }), t('bench.filter.vlm')]),
+      ]),
+    ]);
+    let rank = 1;
+    const rows = entries.map((entry, idx) => {
+      if (idx && entry.scores[sortKey] !== entries[idx - 1].scores[sortKey]) rank = idx + 1;
+      const val = entry.scores[sortKey];
+      const delta = val - bestScore;
+      const row = element('div', {
+        className: 'viz-bar-row',
+        dataset: { cat: entry.cat, modelRow: entry.model },
+      }, [
+        element('span', { className: 'viz-rank', dataset: { rank: String(rank <= 3 ? rank : 0) }, textContent: String(rank) }),
+        element('span', { className: 'viz-name', textContent: entry.model, title: entry.model }),
+        element('div', { className: 'viz-track' }, [
+          element('div', { className: 'viz-fill', style: `inline-size:${Math.max(2, val)}%` }),
+        ]),
+        element('span', { className: 'viz-score', textContent: `${val.toFixed(2)}%` }),
+        element('span', { className: 'viz-delta', textContent: delta === 0 ? '—' : `${delta.toFixed(2)}` }),
+      ]);
+      row.addEventListener('pointerenter', () => setHighlight(entry.model));
+      row.addEventListener('pointerleave', () => setHighlight(null));
+      return row;
+    });
+    els.viz.replaceChildren(head, element('div', { className: 'viz-bars' }, rows));
+    return;
+  }
+
+  // Scatter mode: BabelStone vs zi.tools (or Exact vs Tree similarity in v1 view)
+  const xKey = mode === 'v1' ? 'exact' : 'babelstone';
+  const yKey = mode === 'v1' ? 'tree' : 'zitools';
+  const xLabel = mode === 'v1' ? t('bench.measure.exact') : 'BabelStone (%)';
+  const yLabel = mode === 'v1' ? t('bench.measure.tree') : 'zi.tools (%)';
+
+  const W = 720, H = 290, padL = 54, padR = 28, padT = 20, padB = 38;
+  const xs = entries.map(e => e.scores[xKey]);
+  const ys = entries.map(e => e.scores[yKey]);
+  const minVal = Math.max(0, Math.floor((Math.min(...xs, ...ys) - 5) / 10) * 10);
+  const maxVal = Math.min(100, Math.ceil((Math.max(...xs, ...ys) + 3) / 10) * 10);
+  const span = Math.max(10, maxVal - minVal);
+  const sx = v => padL + ((v - minVal) / span) * (W - padL - padR);
+  const sy = v => H - padB - ((v - minVal) / span) * (H - padT - padB);
+
+  const readout = element('span', { className: 'viz-readout', textContent: `${yLabel} vs ${xLabel}` });
+  const head = element('div', { className: 'viz-head' }, [
+    readout,
+    element('div', { className: 'viz-legend' }, [
+      element('span', {}, [element('span', { className: 'cat-dot', dataset: { cat: 'han2ids' } }), 'han2ids']),
+      element('span', {}, [element('span', { className: 'cat-dot', dataset: { cat: 'ocr' } }), t('bench.filter.ocr')]),
+      element('span', {}, [element('span', { className: 'cat-dot', dataset: { cat: 'vlm' } }), t('bench.filter.vlm')]),
+    ]),
+  ]);
+
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'viz-scatter', role: 'img', 'aria-label': `${yLabel} vs ${xLabel}` });
+  const step = span <= 30 ? 5 : 10;
+  for (let v = minVal; v <= maxVal; v += step) {
+    const gx = sx(v), gy = sy(v);
+    svg.append(
+      svgEl('line', { x1: padL, y1: gy, x2: W - padR, y2: gy, class: 'scatter-grid' }),
+      svgEl('line', { x1: gx, y1: padT, x2: gx, y2: H - padB, class: 'scatter-grid' }),
+      svgEl('text', { x: padL - 8, y: gy + 4, 'text-anchor': 'end', class: 'scatter-tick' }, [String(v)]),
+      svgEl('text', { x: gx, y: H - padB + 16, 'text-anchor': 'middle', class: 'scatter-tick' }, [String(v)]),
+    );
+  }
+  // Diagonal y=x parity line
+  svg.append(
+    svgEl('line', { x1: sx(minVal), y1: sy(minVal), x2: sx(maxVal), y2: sy(maxVal), class: 'scatter-parity' }),
+    svgEl('text', { x: (padL + W - padR) / 2, y: H - 6, 'text-anchor': 'middle', class: 'scatter-axis' }, [xLabel]),
+    svgEl('text', { x: 14, y: (padT + H - padB) / 2, 'text-anchor': 'middle', transform: `rotate(-90 14 ${(padT + H - padB) / 2})`, class: 'scatter-axis' }, [yLabel]),
+  );
+
+  // Plot points with bounding-box label collision avoidance
+  const compactName = name => name
+    .replace(/^han2ids\s+/i, '')
+    .replace(/\s*\(Kushim-Jiang\)/i, '')
+    .replace(/\s*\(Long20k\)/i, '')
+    .replace(/\s*\(fang718\)/i, '')
+    .replace(/Hanzi IDS/i, '')
+    .replace(/v1\.0\.0/i, 'v1')
+    .replace(/\(two views\)/i, '2v')
+    .replace(/\(reranked\)/i, 'rerank')
+    .replace(/DeepSeek-V4\.1-Flash-1214/i, 'DeepSeek-1214')
+    .replace(/Claude Opus 5\.5/i, 'Opus 5.5')
+    .trim();
+
+  const boxes = [];
+  const overlaps = b => boxes.some(a => !(b.x2 < a.x1 || b.x1 > a.x2 || b.y2 < a.y1 || b.y1 > a.y2));
+  const candidates = [
+    [10, -8, 'start'],
+    [10, 14, 'start'],
+    [-10, -8, 'end'],
+    [-10, 14, 'end'],
+    [10, -22, 'start'],
+    [-10, -22, 'end'],
+    [10, 26, 'start'],
+    [-10, 26, 'end'],
+    [0, -18, 'middle'],
+    [0, 24, 'middle'],
+  ];
+
+  // Deduplicate exact overlapping points' labels slightly
+  for (const entry of entries) {
+    const cx = sx(entry.scores[xKey]);
+    const cy = sy(entry.scores[yKey]);
+    const shortLabel = compactName(entry.model);
+    const lw = shortLabel.length * 6.4 + 6;
+    const lh = 13;
+    let chosen = null;
+    for (const [ox, oy, anchor] of candidates) {
+      const lx = cx + ox;
+      const ly = cy + oy;
+      const x1 = anchor === 'start' ? lx : anchor === 'end' ? lx - lw : lx - lw / 2;
+      const box = { x1, y1: ly - lh + 3, x2: x1 + lw, y2: ly + 3 };
+      if (box.x1 >= padL - 4 && box.x2 <= W - 4 && box.y1 >= 4 && box.y2 <= H - padB + 4 && !overlaps(box)) {
+        chosen = { lx, ly, anchor, box };
+        break;
+      }
+    }
+    if (!chosen) {
+      const lx = cx + 10, ly = cy - 10;
+      chosen = { lx, ly, anchor: 'start', box: { x1: lx, y1: ly - lh, x2: lx + lw, y2: ly } };
+    }
+    boxes.push(chosen.box);
+    const dist = Math.hypot(chosen.lx - cx, chosen.ly - cy);
+    const children = [];
+    if (dist > 18) {
+      children.push(svgEl('line', { x1: cx, y1: cy, x2: chosen.lx, y2: chosen.ly - 3, class: 'scatter-leader' }));
+    }
+    children.push(
+      svgEl('circle', { cx, cy, r: 6 }),
+      svgEl('text', { x: chosen.lx, y: chosen.ly, 'text-anchor': chosen.anchor, class: 'scatter-label' }, [shortLabel]),
+    );
+    const g = svgEl('g', { class: 'scatter-point', 'data-cat': entry.cat, 'data-model-row': entry.model, tabindex: '0', role: 'button', 'aria-label': `${entry.model}: ${xLabel} ${entry.scores[xKey].toFixed(2)}%, ${yLabel} ${entry.scores[yKey].toFixed(2)}%` }, children);
+    const show = () => {
+      setHighlight(entry.model);
+      readout.textContent = `${entry.model} · ${yLabel.replace(' (%)', '')} ${entry.scores[yKey].toFixed(2)}% · ${xLabel.replace(' (%)', '')} ${entry.scores[xKey].toFixed(2)}%`;
+    };
+    const hide = () => {
+      setHighlight(null);
+      readout.textContent = `${yLabel} vs ${xLabel}`;
+    };
+    g.addEventListener('pointerenter', show);
+    g.addEventListener('focus', show);
+    g.addEventListener('pointerleave', hide);
+    g.addEventListener('blur', hide);
+    svg.append(g);
+  }
+  els.viz.replaceChildren(head, svg);
+}
+
 function sortBoardInPlace(table, metric) {
   if (metric === sortKey) {
     boardDir = boardDir === 'descending' ? 'ascending' : 'descending';
@@ -107,29 +460,55 @@ function sortBoardInPlace(table, metric) {
     const vb = Number(b.cells[colIdx].dataset.value);
     return factor * (va - vb);
   });
+  const bestInCol = Math.max(...rows.map(tr => Number(tr.cells[colIdx].dataset.value)));
   withTableTransition(table, () => {
     reorderNodes(tbody, rows);
-    for (const th of table.tHead.rows[0].cells) {
-      th.removeAttribute('aria-sort');
-    }
-    const activeTh = table.tHead.rows[0].cells[colIdx];
-    activeTh.setAttribute('aria-sort', boardDir);
+    for (const th of table.tHead.rows[0].cells) th.removeAttribute('aria-sort');
+    table.tHead.rows[0].cells[colIdx].setAttribute('aria-sort', boardDir);
     let rank = 1;
     rows.forEach((tr, index) => {
       const val = Number(tr.cells[colIdx].dataset.value);
       if (index && val !== Number(rows[index - 1].cells[colIdx].dataset.value)) rank = index + 1;
-      tr.cells[0].textContent = String(rank);
+      const badge = tr.cells[0].querySelector('.rank-badge');
+      if (badge) {
+        badge.textContent = String(rank);
+        badge.dataset.rank = String(rank <= 3 ? rank : 0);
+      }
       for (let c = 2; c < tr.cells.length; c++) {
         const cell = tr.cells[c];
+        const deltaEl = cell.querySelector('.score-delta');
+        if (deltaEl) deltaEl.remove();
         if (c === colIdx) {
           cell.className = 'board-active';
           cell.style.setProperty('--score', cell.dataset.value + '%');
+          const d = Number(cell.dataset.value) - bestInCol;
+          if (d < 0) cell.append(element('small', { className: 'score-delta', textContent: d.toFixed(2) }));
         } else {
           cell.className = '';
           cell.style.removeProperty('--score');
         }
       }
     });
+  });
+  // Keep KPI strip and chart synced with new sortKey
+  if (boards) {
+    const selected = trackSelector.querySelector(':checked').value;
+    const mode = viewSelector.querySelector(':checked').value;
+    const allEntries = boards[selected].entries.map(entry => ({
+      model: entry.model, path: entry.path, cat: classifyModel(entry.model),
+      scores: mode === 'v1' ? entry.scores : entry.comparison[mode],
+    }));
+    const filtered = filterEntries(allEntries).sort((a, b) => factor * (a.scores[sortKey] - b.scores[sortKey]));
+    renderKpiStrip(allEntries, mode);
+    renderViz(filtered, mode, bestInCol);
+  }
+}
+
+function filterEntries(allEntries) {
+  return allEntries.filter(e => {
+    if (categoryFilter !== 'all' && e.cat !== categoryFilter) return false;
+    if (searchQuery && !e.model.toLowerCase().includes(searchQuery)) return false;
+    return true;
   });
 }
 
@@ -149,13 +528,24 @@ function renderBoard() {
     images: images.toLocaleString(locale), characters: characters.toLocaleString(locale),
   });
   if (count.textContent !== summary) count.textContent = summary;
+
+  const allEntries = leaderboard.entries.map(entry => ({
+    model: entry.model, path: entry.path, cat: classifyModel(entry.model),
+    scores: mode === 'v1' ? entry.scores : entry.comparison[mode],
+  }));
+  const factor = boardDir === 'ascending' ? 1 : -1;
+  const entries = filterEntries(allEntries).sort((a, b) => factor * (a.scores[sortKey] - b.scores[sortKey]));
+  const best = Object.fromEntries(metrics.map(key => [key, entries.length ? Math.max(...entries.map(e => e.scores[key])) : 0]));
+
+  renderKpiStrip(allEntries, mode);
+  renderViz(entries, mode, best[sortKey]);
+
   const headings = ['rank', 'model'].map(key =>
     element('th', { scope: 'col', textContent: t(`bench.${key}`) }));
-  const labels = { either: t('bench.either'), zitools: 'zi.tools', babelstone: 'BabelStone' };
   for (const key of metrics) {
     const button = element('button', {
       type: 'button',
-      textContent: labels[key] ?? t(`bench.measure.${key}`),
+      textContent: metricLabel(key),
       commandfor: 'board-table',
       command: '--sort',
       'aria-description': 'Sortable',
@@ -163,7 +553,6 @@ function renderBoard() {
       ...(key === 'either' && { title: mode === 'top5' ? t('bench.eitherTop5Tip') : t('bench.eitherTip') }),
     });
     button.addEventListener('focus', () => {
-      // Native keyboard scrolling cannot see the sticky model column.
       const left = headings[1].getBoundingClientRect().right + 6;
       const right = board.getBoundingClientRect().right - 6;
       const rect = button.getBoundingClientRect();
@@ -175,33 +564,34 @@ function renderBoard() {
     }, [button]));
   }
 
-  const factor = boardDir === 'ascending' ? 1 : -1;
-  const entries = leaderboard.entries.map(entry => ({
-    model: entry.model, path: entry.path,
-    scores: mode === 'v1' ? entry.scores : entry.comparison[mode],
-  })).sort((a, b) => factor * (a.scores[sortKey] - b.scores[sortKey]));
-  const best = Object.fromEntries(metrics.map(key => [key, Math.max(...entries.map(e => e.scores[key]))]));
   let rank = 1;
-  const rows = entries.map(({ model, path, scores }, index) => {
+  const rows = entries.map(({ model, path, cat, scores }, index) => {
     if (index && scores[sortKey] !== entries[index - 1].scores[sortKey]) rank = index + 1;
     const link = element('a', {
       href: `https://github.com/mkpoli/han2ids/blob/main/benchmark/${path}`,
       textContent: model, title: t('bench.predictions'),
     });
+    const catPill = element('span', { className: 'model-cat-pill', dataset: { cat }, textContent: categoryBadgeText(cat) });
     const cells = metrics.map(key => {
-      const cell = scoreCell(scores[key], best[key], { dataset: { value: String(scores[key]) } });
+      const cell = scoreCell(scores[key], best[key], { dataset: { value: String(scores[key]), cat } });
       if (key === sortKey) {
         cell.className = 'board-active';
         cell.style.setProperty('--score', scores[key] + '%');
+        const d = scores[key] - best[key];
+        if (d < 0) cell.append(element('small', { className: 'score-delta', textContent: d.toFixed(2) }));
       }
       return cell;
     });
-    return element('tr', {}, [
-      element('td', { textContent: rank }),
-      element('th', { scope: 'row' }, [link]),
+    const tr = element('tr', { dataset: { cat, modelRow: model } }, [
+      element('td', {}, [element('span', { className: 'rank-badge', dataset: { rank: String(rank <= 3 ? rank : 0) }, textContent: String(rank) })]),
+      element('th', { scope: 'row' }, [element('div', { className: 'model-cell' }, [link, catPill])]),
       ...cells,
     ]);
+    tr.addEventListener('pointerenter', () => setHighlight(model));
+    tr.addEventListener('pointerleave', () => setHighlight(null));
+    return tr;
   });
+
   const table = element('table', { id: 'board-table', 'aria-labelledby': labelledBy }, [
     element('thead', {}, [element('tr', {}, headings)]),
     element('tbody', {}, rows),
@@ -217,6 +607,7 @@ function renderBoard() {
     }
   }
   board.replaceChildren(table);
+  if (highlightedModel) setHighlight(highlightedModel);
 }
 
 initTheme();
@@ -234,7 +625,6 @@ const coverageReady = fetch(new URL('./coverage-v1.json', import.meta.url))
     els.tracks.textContent = t('bench.failed');
   });
 
-// Both tables change the position of the fragment after the initial navigation.
 if (location.hash === '#coverage') {
   Promise.all([boardReady, coverageReady, document.fonts.ready]).then(() => {
     if (location.hash === '#coverage') document.querySelector('#coverage').scrollIntoView();
@@ -290,7 +680,6 @@ function applyMatrixSortInPlace(table, announceLabel = null) {
   const trackIndex = new Map(tracks.map((tr, i) => [tr.id, i]));
   const trackById = new Map(tracks.map(tr => [tr.id, tr]));
 
-  // Compute desired reader column order
   let orderedReaderIds = readers.map(r => r.id);
   if (matrixSort.kind === 'track') {
     const activeTrack = trackById.get(matrixSort.id);
@@ -303,7 +692,6 @@ function applyMatrixSortInPlace(table, announceLabel = null) {
     }
   }
 
-  // Reorder model columns across thead[1], all tbody data rows, and tfoot[0]
   const headerRow = table.tHead.rows[1];
   const headerByReader = new Map([...headerRow.cells].map(th => [th.dataset.reader, th]));
   const footRow = table.tFoot.rows[0];
@@ -341,7 +729,6 @@ function applyMatrixSortInPlace(table, announceLabel = null) {
       reorderNodes(tbody, [sourceRow, ...dataRows]);
     }
 
-    // Update aria-sort and active highlights
     for (const th of table.querySelectorAll('th[aria-sort]')) th.removeAttribute('aria-sort');
     for (const el of table.querySelectorAll('[data-sort-active]')) el.removeAttribute('data-sort-active');
 
@@ -363,6 +750,7 @@ function applyMatrixSortInPlace(table, announceLabel = null) {
     }
   });
 
+  if (els.coverageReset) els.coverageReset.hidden = matrixSort.kind === 'default';
   if (announceLabel && els.coverageStatus) {
     els.coverageStatus.textContent = matrixSort.kind === 'default'
       ? `${t('bench.coverage')}: default order`
@@ -520,5 +908,6 @@ function renderTracks() {
   }
   els.tracks.replaceChildren(table);
   if (matrixSort.kind !== 'default') applyMatrixSortInPlace(table);
+  else if (els.coverageReset) els.coverageReset.hidden = true;
   els.tracks.scrollTo(left, top);
 }

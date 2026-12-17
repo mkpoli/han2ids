@@ -137,6 +137,31 @@
         <span data-i18n="bench.mean">Mean per character</span>
         <span data-i18n="bench.unreviewed">Unreviewed labels</span>
       </div>
+      <div id="kpi-strip" class="kpi-strip" aria-label="Leaderboard highlights"></div>
+      <div class="arena-toolbar-row">
+        <div id="arena-toolbar" class="arena-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Filter and chart controls" aria-controls="board">
+          <div class="arena-group" role="group" aria-label="Model category">
+            <button type="button" class="arena-pill" data-filter="all" aria-pressed="true" data-i18n="bench.filter.all">All</button>
+            <button type="button" class="arena-pill" data-filter="han2ids" aria-pressed="false"><span class="cat-dot" data-cat="han2ids" aria-hidden="true"></span><span>han2ids</span></button>
+            <button type="button" class="arena-pill" data-filter="ocr" aria-pressed="false"><span class="cat-dot" data-cat="ocr" aria-hidden="true"></span><span data-i18n="bench.filter.ocr">External OCR</span></button>
+            <button type="button" class="arena-pill" data-filter="vlm" aria-pressed="false"><span class="cat-dot" data-cat="vlm" aria-hidden="true"></span><span data-i18n="bench.filter.vlm">General VLM</span></button>
+          </div>
+          <span class="arena-sep" role="separator" aria-orientation="vertical"></span>
+          <div class="arena-group" role="group" aria-label="Chart view">
+            <button type="button" class="arena-pill" data-chart="bars" aria-pressed="true" data-i18n="bench.chart.bars">Bars</button>
+            <button type="button" class="arena-pill" data-chart="scatter" aria-pressed="false" data-i18n="bench.chart.scatter">Scatter</button>
+            <button type="button" class="arena-pill" data-chart="none" aria-pressed="false" data-i18n="bench.chart.hide">Table only</button>
+          </div>
+        </div>
+        <div class="arena-search-wrap">
+          <svg class="arena-search-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <input type="search" id="board-search" class="arena-search" placeholder="Filter models" data-i18n-placeholder="bench.search" aria-label="Filter models" data-i18n-aria="bench.search">
+        </div>
+      </div>
+      <div id="viz-panel" class="viz-panel" aria-live="polite"></div>
       <div id="board" class="board-scroll" role="region" tabindex="0" aria-labelledby="board-heading"></div>
     </section>
 
@@ -150,6 +175,7 @@
       <div class="bench-controls matrix-meta">
         <span id="coverage-count"></span>
         <span><span aria-hidden="true">— </span><span data-i18n="bench.missing">No result</span></span>
+        <button type="button" id="coverage-reset" class="matrix-reset-pill" hidden data-i18n="bench.resetSort">Reset sort</button>
         <a href="https://github.com/mkpoli/han2ids/blob/main/benchmark/results/comparison/README.md" data-i18n="bench.methods">Different scoring methods</a>
       </div>
       <p id="coverage-sort-status" role="status" class="ui-visually-hidden"></p>
