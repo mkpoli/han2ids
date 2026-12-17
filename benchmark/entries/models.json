@@ -9,5 +9,7 @@
   "han2ids v0.13 (reranked)": "entries/han2ids-v013-babelstone.jsonl",
   "han2ids v0.6": "entries/han2ids-v06.jsonl",
   "Claude Opus 5.5": "entries/claude-opus-5-5.jsonl",
-  "DeepSeek-V4.1-Flash-1214": "entries/deepseek-v4.1-flash-1214.jsonl"
+  "DeepSeek-V4.1-Flash-1214": "entries/deepseek-v4.1-flash-1214.jsonl",
+  "han2ids v0.14-zitools": "entries/han2ids-v014-zitools.jsonl",
+  "han2ids v0.14 (reranked)": "entries/han2ids-v014-babelstone.jsonl"
 }
