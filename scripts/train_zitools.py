@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from han2ids.forms import unify
 from han2ids.grammar import valid_ids
 from han2ids.model import GlyphIDS
+from han2ids.onnx_cleanup import OnnxCleanup
 from han2ids.tokenizer import BOS, EOS, PAD, UNK, Vocabulary, split as tok_split
 
 from train_v9 import (
@@ -44,12 +45,29 @@ from train_v9 import (
     SharpRenderer,
     char_split,
     degrade_scan,
+    fixed_noisy_degrade,
     fixed_scan_degrade,
     han,
     load_yibai_lv1,
     render_handwriting_medians,
     to_tensor,
 )
+
+
+def distillation_kl_loss(
+    student_logits: torch.Tensor,
+    teacher_logits: torch.Tensor,
+    targets: torch.Tensor,
+    *,
+    temp: float = 1.5,
+) -> torch.Tensor:
+    """Token-level KL(student || teacher) over non-PAD target positions."""
+    mask = targets.ne(PAD)
+    if not mask.any():
+        return student_logits.new_zeros(())
+    s_logp = F.log_softmax(student_logits[mask].float() / temp, dim=-1)
+    t_prob = F.softmax(teacher_logits[mask].float() / temp, dim=-1)
+    return F.kl_div(s_logp, t_prob, reduction="batchmean") * (temp * temp)
 
 
 def expand_vocab_from_yibai(base_itos: list[str], yibai_map: dict[str, str]) -> list[str]:
@@ -165,6 +183,7 @@ class ZiToolsDataset(Dataset):
         held_out: set[str] | None = None,
         corrupt_prob: float = 0.25,
         crop_jitter_prob: float = 0.60,
+        return_clean: bool = False,
         seed: int = 42,
     ):
         self.font_items = font_items
@@ -179,6 +198,7 @@ class ZiToolsDataset(Dataset):
         self.held_out = held_out or set()
         self.corrupt_prob = corrupt_prob
         self.crop_jitter_prob = crop_jitter_prob
+        self.return_clean = return_clean
         self.seed = seed
         self.epoch = 0
         self.n_font = len(font_items)
@@ -194,7 +214,12 @@ class ZiToolsDataset(Dataset):
         ids = [BOS, pid] + [self.vocab.stoi.get(t, UNK) for t in tok_split(label)] + [EOS]
         return torch.tensor(ids[:48], dtype=torch.long)
 
-    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
+    def _pack(self, noisy_arr: np.ndarray, clean_arr: np.ndarray, lbl: str):
+        if self.return_clean:
+            return to_tensor(noisy_arr), to_tensor(clean_arr), self._encode(lbl)
+        return to_tensor(noisy_arr), self._encode(lbl)
+
+    def __getitem__(self, idx: int):
         rng = random.Random(self.seed + self.epoch * 1_000_003 + idx)
         if idx < self.n_font:
             ch, face, lbl = self.font_items[idx]
@@ -204,10 +229,11 @@ class ZiToolsDataset(Dataset):
             arr = self.renderer.render(face, ch, fitted=fitted, padding=pad, shift=shift)
             if arr is None:
                 arr = np.full((SIZE, SIZE), 255, dtype=np.uint8)
+            clean_arr = arr
             if rng.random() < self.corrupt_prob:
                 img = degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=False)
                 arr = np.asarray(img, dtype=np.uint8)
-            return to_tensor(arr), self._encode(lbl)
+            return self._pack(arr, clean_arr, lbl)
 
         idx -= self.n_font
         if idx < self.n_crop:
@@ -226,20 +252,23 @@ class ZiToolsDataset(Dataset):
                         g = ImageOps.invert(g)
                     if g.size != (SIZE, SIZE):
                         g = ImageOps.pad(g, (SIZE, SIZE), method=Image.Resampling.LANCZOS, color=255)
+                    clean_arr = np.asarray(g, dtype=np.uint8)
                     if rng.random() < self.crop_jitter_prob:
                         g = degrade_scan(g, rng, mild=True)
                     arr = np.asarray(g, dtype=np.uint8)
             except Exception:
                 arr = np.full((SIZE, SIZE), 255, dtype=np.uint8)
-            return to_tensor(arr), self._encode(lbl)
+                clean_arr = arr
+            return self._pack(arr, clean_arr, lbl)
 
         idx -= self.n_crop
         if idx < self.n_hw:
             medians, lbl = self.hw_items[idx]
             img = render_handwriting_medians(medians, rng)
+            clean_arr = np.asarray(img, dtype=np.uint8)
             if rng.random() < 0.55:
                 img = degrade_scan(img, rng, mild=True)
-            return to_tensor(np.asarray(img, dtype=np.uint8)), self._encode(lbl)
+            return self._pack(np.asarray(img, dtype=np.uint8), clean_arr, lbl)
 
         idx -= self.n_hw
         if idx < self.n_synth:
@@ -256,9 +285,12 @@ class ZiToolsDataset(Dataset):
                         arr = _compose_pair(op, ca, cb, rng)
             if arr is None:
                 arr = np.full((SIZE, SIZE), 255, dtype=np.uint8)
-            elif rng.random() < self.corrupt_prob:
-                arr = np.asarray(degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=False), dtype=np.uint8)
-            return to_tensor(arr), self._encode(lbl)
+                clean_arr = arr
+            else:
+                clean_arr = arr
+                if rng.random() < self.corrupt_prob:
+                    arr = np.asarray(degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=False), dtype=np.uint8)
+            return self._pack(arr, clean_arr, lbl)
 
         # General online binary/ternary structural composition (v0.7-style Ext J / WS2024 boost)
         for _ in range(8):
@@ -278,9 +310,10 @@ class ZiToolsDataset(Dataset):
                     imgs.append(c)
                 if len(imgs) == 3:
                     arr = _compose_three(op, imgs, rng)
+                    clean_arr = arr
                     if rng.random() < self.corrupt_prob:
                         arr = np.asarray(degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=True), dtype=np.uint8)
-                    return to_tensor(arr), self._encode(lbl)
+                    return self._pack(arr, clean_arr, lbl)
             else:
                 op = rng.choice("⿰⿰⿱⿱")
                 a, b = rng.choice(self.compose_leaves), rng.choice(self.compose_leaves)
@@ -293,18 +326,26 @@ class ZiToolsDataset(Dataset):
                     ca, cb = _crop_tight(ra), _crop_tight(rb)
                     if ca is not None and cb is not None:
                         arr = _compose_pair(op, ca, cb, rng)
+                        clean_arr = arr
                         if rng.random() < self.corrupt_prob:
                             arr = np.asarray(degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=True), dtype=np.uint8)
-                        return to_tensor(arr), self._encode(lbl)
+                        return self._pack(arr, clean_arr, lbl)
         # Fallback to first font item if sampling failed
         ch, face, lbl = self.font_items[idx % self.n_font]
         arr = self.renderer.render(face, ch, fitted=True, padding=12)
         if arr is None:
             arr = np.full((SIZE, SIZE), 255, dtype=np.uint8)
-        return to_tensor(arr), self._encode(lbl)
+        return self._pack(arr, arr, lbl)
 
 
-def collate(batch: list[tuple[torch.Tensor, torch.Tensor]]) -> tuple[torch.Tensor, torch.Tensor]:
+def collate(batch):
+    if len(batch[0]) == 3:
+        xs, xcs, ys = zip(*batch)
+        max_t = max(y.numel() for y in ys)
+        padded = torch.full((len(ys), max_t), PAD, dtype=torch.long)
+        for i, y in enumerate(ys):
+            padded[i, : y.numel()] = y
+        return torch.stack(xs), torch.stack(xcs), padded
     xs, ys = zip(*batch)
     max_t = max(y.numel() for y in ys)
     padded = torch.full((len(ys), max_t), PAD, dtype=torch.long)
@@ -371,6 +412,9 @@ def main() -> None:
     p.add_argument("--crop-repeat", type=int, default=8)
     p.add_argument("--hist-repeat", type=int, default=2)
     p.add_argument("--corrupt", type=float, default=0.25)
+    p.add_argument("--cleanup-prob", type=float, default=0.0, help="probability of applying OnnxCleanup to training inputs")
+    p.add_argument("--kl-weight", type=float, default=0.0, help="clean-view KL distillation weight against frozen base teacher")
+    p.add_argument("--kl-temp", type=float, default=1.5)
     p.add_argument("--general-compose", type=int, default=45000)
     p.add_argument("--val-limit", type=int, default=800)
     p.add_argument("--seed", type=int, default=42)
@@ -518,6 +562,7 @@ def main() -> None:
         if (arr := renderer.render(face, ch, fitted=True, padding=12)) is not None
     ]
     val_scan = [(fixed_scan_degrade(arr, args.seed + i), lbl) for i, (arr, lbl) in enumerate(val_clean)]
+    val_noisy = [(fixed_noisy_degrade(arr, args.seed + 10_000 + i), lbl) for i, (arr, lbl) in enumerate(val_clean)]
     val_special = [
         (arr, lbl)
         for ch, face, lbl in val_special_rows
@@ -558,8 +603,17 @@ def main() -> None:
         compose_leaves=compose_leaves,
         held_out=held_out,
         corrupt_prob=args.corrupt,
+        return_clean=args.kl_weight > 0.0,
         seed=args.seed,
     )
+    teacher: GlyphIDS | None = None
+    if args.kl_weight > 0.0:
+        teacher = GlyphIDS(len(new_itos), cargs["encoder"], max_len=cargs.get("max_len", 48))
+        warm_start_expanded(teacher, base_ckpt["model"], len(base_itos))
+        teacher.cuda().eval()
+        for param in teacher.parameters():
+            param.requires_grad_(False)
+    cleanup_mod = OnnxCleanup().cuda().eval() if args.cleanup_prob > 0.0 else None
     print(
         f"Train total={len(ds):,} (fonts+styles+12xSpecial+reg[{reg_count}]={len(font_items):,}, crops={len(crop_items):,} [extra={extra_crop_count}], hw={len(hw_items):,}, synth={len(synth_recipes):,}, gen_compose={args.general_compose:,} [leaves={len(compose_leaves)}], corrupt={args.corrupt}) "
         f"| val_clean={len(val_clean)} val_special={len(val_special)} val_hist={len(val_hist)}",
@@ -572,15 +626,17 @@ def main() -> None:
     def evaluate_all(epoch: int, loss_val: float | None, elapsed: float) -> float:
         c_ex, c_uni = eval_zitools(model, val_clean, vocab)
         s_ex, s_uni = eval_zitools(model, val_scan, vocab)
+        n_ex, n_uni = eval_zitools(model, val_noisy, vocab)
         sp_ex, sp_uni = eval_zitools(model, val_special, vocab)
         h_ex, h_uni = eval_zitools(model, val_hist, vocab) if val_hist else (0.0, 0.0)
-        score = 0.25 * c_ex + 0.25 * s_ex + 0.30 * sp_ex + 0.20 * h_ex
+        score = 0.22 * c_ex + 0.18 * s_ex + 0.20 * n_ex + 0.20 * sp_ex + 0.20 * h_ex
         rec = {
             "epoch": epoch,
             "loss": round(loss_val, 4) if loss_val is not None else None,
             "elapsed_s": round(elapsed, 1),
             "zi_clean_ex": round(c_ex, 4),
             "zi_scan_ex": round(s_ex, 4),
+            "zi_noisy_ex": round(n_ex, 4),
             "zi_special_ex": round(sp_ex, 4),
             "zi_hist_ex": round(h_ex, 4),
             "score": round(score, 4),
@@ -589,7 +645,7 @@ def main() -> None:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(
             f"Epoch {epoch}/{args.epochs} ({elapsed:.0f}s) | loss={loss_val or 0:.4f} "
-            f"| clean={c_ex*100:.1f}% scan={s_ex*100:.1f}% special(#/[])={sp_ex*100:.1f}% hist={h_ex*100:.1f}% "
+            f"| clean={c_ex*100:.1f}% scan={s_ex*100:.1f}% noisy={n_ex*100:.1f}% special(#/[])={sp_ex*100:.1f}% hist={h_ex*100:.1f}% "
             f"| score={score*100:.2f}%",
             flush=True,
         )
@@ -629,8 +685,18 @@ def main() -> None:
         loader = DataLoader(ds, batch_size=args.batch_size, shuffle=True, num_workers=0, collate_fn=collate, drop_last=True)
         model.train()
         running = 0.0
-        for step, (x, y) in enumerate(loader):
+        for step, batch in enumerate(loader):
+            if teacher is not None:
+                x, x_clean, y = batch
+                x_clean = x_clean.cuda(non_blocking=True)
+            else:
+                x, y = batch
+                x_clean = None
             x, y = x.cuda(non_blocking=True), y.cuda(non_blocking=True)
+            if cleanup_mod is not None:
+                with torch.no_grad():
+                    apply_mask = (torch.rand(x.size(0), 1, 1, 1, device=x.device) < args.cleanup_prob)
+                    x = torch.where(apply_mask, cleanup_mod(x), x)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 logits = model(x, y[:, :-1])
                 loss = F.cross_entropy(
@@ -639,6 +705,12 @@ def main() -> None:
                     ignore_index=PAD,
                     label_smoothing=0.05,
                 )
+                if teacher is not None and x_clean is not None:
+                    with torch.no_grad():
+                        t_logits = teacher(x_clean, y[:, :-1])
+                    loss = loss + args.kl_weight * distillation_kl_loss(
+                        logits, t_logits, y[:, 1:], temp=args.kl_temp
+                    )
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)

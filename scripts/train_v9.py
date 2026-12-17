@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import math
 import random
@@ -131,19 +132,27 @@ def degrade_scan(img: Image.Image, rng: random.Random, *, mild: bool = False) ->
     """Realistic historical/woodblock scan degradation (downscale, broken strokes, paper tone, grain)."""
     np_rng = np.random.default_rng(rng.randrange(1 << 30))
 
-    # Geometric jitter (rotation + slight aspect squeeze)
+    # Geometric jitter (rotation + aspect squeeze + occasional 0-8% edge cut-off / off-center shift)
     if rng.random() < (0.45 if mild else 0.55):
         angle = rng.uniform(-3.0, 3.0) if mild else rng.uniform(-4.5, 4.5)
         img = img.rotate(angle, resample=Image.Resampling.BILINEAR, fillcolor=255)
-    if not mild and rng.random() < 0.35:
-        sx = rng.uniform(0.90, 1.12)
-        sy = rng.uniform(0.90, 1.12)
+    if not mild and rng.random() < 0.25:
+        left = rng.randint(0, int(SIZE * 0.08))
+        right = SIZE - rng.randint(0, int(SIZE * 0.08))
+        top = rng.randint(0, int(SIZE * 0.08))
+        bottom = SIZE - rng.randint(0, int(SIZE * 0.08))
+        img = img.crop((left, top, max(left + 32, right), max(top + 32, bottom))).resize(
+            (SIZE, SIZE), Image.Resampling.BILINEAR
+        )
+    if not mild and rng.random() < 0.40:
+        sx = rng.uniform(0.84, 1.18)
+        sy = rng.uniform(0.84, 1.18)
         nw = max(16, round(SIZE * sx))
         nh = max(16, round(SIZE * sy))
         scaled = img.resize((nw, nh), Image.Resampling.BILINEAR)
         canvas = Image.new("L", (SIZE, SIZE), 255)
-        ox = (SIZE - nw) // 2
-        oy = (SIZE - nh) // 2
+        ox = (SIZE - nw) // 2 + rng.randint(-14, 14)
+        oy = (SIZE - nh) // 2 + rng.randint(-14, 14)
         canvas.paste(scaled, (ox, oy))
         img = canvas
 
@@ -168,11 +177,60 @@ def degrade_scan(img: Image.Image, rng: random.Random, *, mild: bool = False) ->
             img = img.filter(ImageFilter.MaxFilter(3))  # thinner / broken strokes
             eroded = True
 
-    # Low-resolution scan downscale + upsample (skip if already eroded to avoid erasing thin horizontals)
-    if not eroded and rng.random() < (0.20 if mild else 0.42):
-        low = rng.randint(48, 84) if mild else rng.randint(36, 72)
-        resample = Image.Resampling.BILINEAR if rng.random() < 0.6 else Image.Resampling.LANCZOS
-        img = img.resize((low, low), resample).resize((SIZE, SIZE), Image.Resampling.BILINEAR)
+    # Low-resolution scan downscale + upsample + occasional JPEG compression (24-64 px)
+    if not eroded and rng.random() < (0.25 if mild else 0.48):
+        low = rng.randint(40, 84) if mild else rng.randint(24, 64)
+        down_resample = rng.choice((Image.Resampling.BILINEAR, Image.Resampling.BICUBIC, Image.Resampling.BOX))
+        up_resample = Image.Resampling.BILINEAR if rng.random() < 0.6 else Image.Resampling.BICUBIC
+        img = img.resize((low, low), down_resample).resize((SIZE, SIZE), up_resample)
+        if not mild and rng.random() < 0.40:
+            buf = io.BytesIO()
+            img.save(buf, format="JPEG", quality=rng.randint(35, 75))
+            buf.seek(0)
+            img = Image.open(buf).convert("L")
+
+    # Border rule bars (界欄) and cropped neighboring-glyph intrusions along 1-2 edges
+    if rng.random() < (0.12 if mild else 0.28):
+        draw = ImageDraw.Draw(img)
+        for side in rng.sample(("left", "right", "top", "bottom"), k=rng.randint(1, 2)):
+            shade = rng.randint(0, 85)
+            if rng.random() < 0.45:
+                thickness = rng.randint(2, 6)
+                inset = rng.randint(0, 6)
+                if side == "left":
+                    draw.rectangle((inset, 0, inset + thickness, SIZE), fill=shade)
+                elif side == "right":
+                    draw.rectangle((SIZE - inset - thickness, 0, SIZE - inset, SIZE), fill=shade)
+                elif side == "top":
+                    draw.rectangle((0, inset, SIZE, inset + thickness), fill=shade)
+                else:
+                    draw.rectangle((0, SIZE - inset - thickness, SIZE, SIZE - inset), fill=shade)
+            else:
+                for _ in range(rng.randint(1, 3)):
+                    w = rng.randint(3, 7)
+                    if side == "left":
+                        y0 = rng.randint(0, SIZE - 32)
+                        draw.line((0, y0, rng.randint(8, 24), y0 + rng.randint(-12, 20)), fill=shade, width=w)
+                    elif side == "right":
+                        y0 = rng.randint(0, SIZE - 32)
+                        draw.line((SIZE - 1, y0, SIZE - rng.randint(8, 24), y0 + rng.randint(-12, 20)), fill=shade, width=w)
+                    elif side == "top":
+                        x0 = rng.randint(0, SIZE - 32)
+                        draw.line((x0, 0, x0 + rng.randint(-12, 20), rng.randint(8, 24)), fill=shade, width=w)
+                    else:
+                        x0 = rng.randint(0, SIZE - 32)
+                        draw.line((x0, SIZE - 1, x0 + rng.randint(-12, 20), SIZE - rng.randint(8, 24)), fill=shade, width=w)
+
+    # Dark background speckles / woodblock dust / foxing blobs (1-7 px)
+    if rng.random() < (0.20 if mild else 0.42):
+        draw = ImageDraw.Draw(img)
+        n_dark = rng.randint(8, 25) if mild else rng.randint(16, 55)
+        for _ in range(n_dark):
+            cx = rng.randint(2, SIZE - 3)
+            cy = rng.randint(2, SIZE - 3)
+            rx = rng.randint(1, 4)
+            ry = rng.randint(1, 4)
+            draw.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=rng.randint(0, 100))
 
     # Optical blur
     if rng.random() < (0.25 if mild else 0.45):
@@ -203,18 +261,60 @@ def degrade_scan(img: Image.Image, rng: random.Random, *, mild: bool = False) ->
             gy = np.linspace(rng.uniform(-14, 14), rng.uniform(-14, 14), SIZE, dtype=np.float32)[:, None]
             arr = arr + gx + gy
 
-    # Paper grain / scan sensor noise
+    # Paper grain / scan sensor noise + occasional fine pepper dust
     if rng.random() < (0.35 if mild else 0.55):
         sigma = rng.uniform(2.0, 7.0) if mild else rng.uniform(3.0, 12.0)
         arr = arr + np_rng.normal(0.0, sigma, arr.shape).astype(np.float32)
+    if not mild and rng.random() < 0.30:
+        pepper = np_rng.random(arr.shape) < rng.uniform(0.002, 0.012)
+        arr[pepper] = np.minimum(arr[pepper], np_rng.uniform(0.0, 110.0, size=int(pepper.sum())))
 
     out = np.clip(arr, 0, 255).astype(np.uint8)
 
-    # Random Otsu binarization so the model is equally strong on Otsu-preprocessed browser crops
-    if not mild and rng.random() < 0.15:
+    # Random Otsu binarization (including noisy mottled paper before thresholding)
+    if not mild and rng.random() < 0.22:
+        if rng.random() < 0.5:
+            coarse = np_rng.normal(0.0, rng.uniform(12.0, 22.0), (SIZE // 4, SIZE // 4)).astype(np.float32)
+            mottle = np.asarray(
+                Image.fromarray(np.clip(coarse + 128.0, 0, 255).astype(np.uint8), mode="L").resize(
+                    (SIZE, SIZE), Image.Resampling.BILINEAR
+                ),
+                dtype=np.float32,
+            ) - 128.0
+            out = np.clip(out.astype(np.float32) + mottle, 0, 255).astype(np.uint8)
         out = otsu_binarize(out)
 
     return Image.fromarray(out, mode="L")
+
+
+def fixed_noisy_degrade(arr: np.ndarray, seed: int) -> np.ndarray:
+    """Deterministic unpreprocessed woodblock/speckle/edge-intrusion degradation for validation."""
+    rng = random.Random(seed)
+    np_rng = np.random.default_rng(seed)
+    img = Image.fromarray(arr, mode="L")
+    img = img.resize((34, 34), Image.Resampling.BILINEAR).resize((SIZE, SIZE), Image.Resampling.BILINEAR)
+    draw = ImageDraw.Draw(img)
+    # Border intrusion on one edge
+    side = rng.choice(("left", "right", "top", "bottom"))
+    if side == "left":
+        draw.rectangle((0, 0, 4, SIZE), fill=20)
+    elif side == "right":
+        draw.rectangle((SIZE - 5, 0, SIZE - 1, SIZE), fill=20)
+    elif side == "top":
+        draw.rectangle((0, 0, SIZE, 4), fill=20)
+    else:
+        draw.rectangle((0, SIZE - 5, SIZE, SIZE - 1), fill=20)
+    # Dark speckles
+    for _ in range(32):
+        cx = rng.randint(4, SIZE - 5)
+        cy = rng.randint(4, SIZE - 5)
+        rx = rng.randint(1, 3)
+        ry = rng.randint(1, 3)
+        draw.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=rng.randint(0, 80))
+    a = np.asarray(img, dtype=np.float32) * 0.85 + 18.0
+    pepper = np_rng.random(a.shape) < 0.005
+    a[pepper] = np.minimum(a[pepper], 40.0)
+    return np.clip(a, 0, 255).astype(np.uint8)
 
 
 def fixed_scan_degrade(arr: np.ndarray, seed: int) -> np.ndarray:
