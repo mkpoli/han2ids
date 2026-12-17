@@ -13,6 +13,6 @@
   },
   "dependencies": {
     "@han-compose/composer": "github:mkpoli/han-compose#0d6ce68944b42de0e64d1f0fbafb427d66cf355e",
-    "ids-input": "github:mkpoli/ids-input#1dfdbd112ab8783e9f63e6e7d01937a647bb525e"
+    "ids-input": "github:mkpoli/ids-input#0f950201799ee53230caf35cbcb1bfe06acaab11"
   }
 }
