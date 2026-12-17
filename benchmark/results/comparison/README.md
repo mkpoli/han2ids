@@ -33,12 +33,12 @@ The local training input manifest has SHA-256 `aa61676700bfc60057203996d60e0ca1c
 
 ## Sources and reproduction
 
-The project’s December 2026 aggregate snapshots cover 15 tracks and 18,371 image entries. The [han2ids summary](han2ids.json) records counts and versions. The [external summary](competitors.json) references tracks by name and omits per-run counts.
+The project’s December 2026 aggregate snapshots cover 18 tracks and 25,639 image entries. The [han2ids summary](han2ids.json) records counts and versions. The [external summary](competitors.json) references tracks by name and omits per-run counts.
 
 | Snapshot | SHA-256 |
 | --- | --- |
-| han2ids | `4dea335a2240c1d402de6743a49373218e20203a008725c079e9924b907f494c` |
-| External readers | `05023c492ac5a51cb2bce7a432db8e62d13b835d03ff0d7ead78f006035ac0f3` |
+| han2ids | `1461e4505980fd4893638ea48899a317b20e83594fda396c42e47cfcb055e64c` |
+| External readers | `57843d8ee9a26c01a6b2212d0a12055efa5a958e5a5fa3391091e6265ecb519b` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 

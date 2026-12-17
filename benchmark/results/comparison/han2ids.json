@@ -73,6 +73,24 @@
       "dialect": "zitools"
     },
     {
+      "name": "tongjia-crops",
+      "group": "Real-World Evidence Cuts",
+      "n": 5266,
+      "dialect": "zitools"
+    },
+    {
+      "name": "tongjia-unencoded",
+      "group": "Real-World Evidence Cuts",
+      "n": 640,
+      "dialect": "zitools"
+    },
+    {
+      "name": "chuanchao-crops",
+      "group": "Real-World Evidence Cuts",
+      "n": 1362,
+      "dialect": "zitools"
+    },
+    {
       "name": "handwriting",
       "group": "Handwriting & Camera Stress",
       "n": 476,
@@ -353,6 +371,21 @@
             "top5": 96.0
           }
         }
+      },
+      "tongjia-crops": {
+        "n": 5266,
+        "exact": 37.9,
+        "top5": 51.69
+      },
+      "tongjia-unencoded": {
+        "n": 640,
+        "exact": 26.56,
+        "top5": 37.66
+      },
+      "chuanchao-crops": {
+        "n": 1362,
+        "exact": 41.41,
+        "top5": 56.09
       }
     },
     "v0.8-clean": {
@@ -1063,6 +1096,21 @@
         "exact": 41.1,
         "raw_exact": 40.9,
         "top5": 54.8
+      },
+      "tongjia-crops": {
+        "n": 5266,
+        "exact": 85.34,
+        "top5": 92.16
+      },
+      "tongjia-unencoded": {
+        "n": 640,
+        "exact": 57.5,
+        "top5": 69.38
+      },
+      "chuanchao-crops": {
+        "n": 1362,
+        "exact": 81.57,
+        "top5": 89.79
       }
     }
   }

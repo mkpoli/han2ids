@@ -438,6 +438,63 @@
       }
     },
     {
+      "id": "tongjia-crops",
+      "images": 5266,
+      "dialect": "zitools",
+      "rows": {
+        "v0.13-zitools": {
+          "exact": 85.34,
+          "top5": 92.16
+        },
+        "v0.7": {
+          "exact": 37.9,
+          "top5": 51.69
+        },
+        "fang_ppocrv6": {
+          "exact": 64.3,
+          "top5": 75.83
+        }
+      }
+    },
+    {
+      "id": "tongjia-unencoded",
+      "images": 640,
+      "dialect": "zitools",
+      "rows": {
+        "v0.13-zitools": {
+          "exact": 57.5,
+          "top5": 69.38
+        },
+        "v0.7": {
+          "exact": 26.56,
+          "top5": 37.66
+        },
+        "fang_ppocrv6": {
+          "exact": 48.59,
+          "top5": 60.47
+        }
+      }
+    },
+    {
+      "id": "chuanchao-crops",
+      "images": 1362,
+      "dialect": "zitools",
+      "rows": {
+        "v0.13-zitools": {
+          "exact": 81.57,
+          "top5": 89.79
+        },
+        "v0.7": {
+          "exact": 41.41,
+          "top5": 56.09
+        },
+        "fang_ppocrv6": {
+          "exact": 71.37,
+          "top5": 80.98
+        }
+      }
+    },
+    {
       "id": "big-fonts",
       "images": 5000,
       "dialect": "babelstone",
