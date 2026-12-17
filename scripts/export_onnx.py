@@ -15,15 +15,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from han2ids.forms import UNIFIED
 from han2ids.model import GlyphIDS
+from han2ids.onnx_cleanup import OnnxCleanup
 from han2ids.tokenizer import BOS
 
 
 class Encoder(nn.Module):
-    def __init__(self, model: GlyphIDS):
+    def __init__(self, model: GlyphIDS, *, cleanup: bool = False):
         super().__init__()
+        self.cleanup = OnnxCleanup() if cleanup else None
         self.model = model
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
+        if self.cleanup is not None:
+            images = self.cleanup(images)
         memory = self.model.encoder.forward_features(images)
         if memory.dim() == 4:
             memory = memory.flatten(2).transpose(1, 2)
@@ -58,6 +62,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--checkpoint", type=Path, default=ROOT / "models" / "han2ids-v0.7.pt")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "onnx")
     parser.add_argument("--max-len", type=int, default=0, help="decoder length; the checkpoint value by default")
+    parser.add_argument(
+        "--cleanup",
+        action="store_true",
+        help="embed in-graph polarity, paper flattening, contrast stretch, and despeckle inside encoder.onnx",
+    )
     args = parser.parse_args(argv)
 
     if not args.checkpoint.exists():
@@ -71,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     max_len = args.max_len or payload["args"].get("max_len", 48)
 
     args.out.mkdir(parents=True, exist_ok=True)
-    encoder = Encoder(model).eval()
+    encoder = Encoder(model, cleanup=args.cleanup).eval()
     decoder = Decoder(model).eval()
     images = torch.zeros(1, 3, 224, 224)
     with torch.no_grad():
@@ -108,9 +117,10 @@ def main(argv: list[str] | None = None) -> int:
     for path in sorted(args.out.glob("*.onnx")):
         files[path.name] = {"bytes": path.stat().st_size, "sha256": digest(path)}
     manifest = {
-        "source": str(args.checkpoint),
+        "source": args.checkpoint.name,
         "image_size": 224,
         "max_len": max_len,
+        "cleanup": bool(args.cleanup),
         "files": files,
     }
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
