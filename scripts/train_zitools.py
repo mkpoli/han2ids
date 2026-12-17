@@ -167,6 +167,49 @@ REGIONAL_FACES = {
 }
 
 
+SYNTH_RADICALS = list("亻氵木口土艹火日月的金竹女心手讠钅石目禾米糸王虫足車馬言鳥魚門广厂宀穴尸戶皿山石田")
+
+
+def build_auto_synth_recipes(
+    yibai_map: dict[str, str],
+    *,
+    count: int,
+    held_out: set[str],
+    fits_vocab_fn,
+    seed: int = 42,
+) -> list[tuple[str, str, str, str]]:
+    """Build train-only binary composition recipes pairing common radicals with #()/[...] bases."""
+    bases = [
+        (ch, lbl)
+        for ch, lbl in yibai_map.items()
+        if char_split(ch) == "train"
+        and (("#(" in lbl) or ("[" in lbl))
+        and fits_vocab_fn(lbl)
+        and unify(lbl) not in held_out
+    ]
+    if not bases or count <= 0:
+        return []
+    rng = random.Random(seed)
+    recipes: list[tuple[str, str, str, str]] = []
+    seen: set[str] = set()
+    ops = ("⿰", "⿰", "⿱", "⿱")
+    for _ in range(count * 4):
+        if len(recipes) >= count:
+            break
+        base_ch, base_lbl = rng.choice(bases)
+        rad = rng.choice(SYNTH_RADICALS)
+        op = rng.choice(ops)
+        if rng.random() < 0.75:
+            a, b, full = rad, base_ch, f"{op}{rad}{base_lbl}"
+        else:
+            a, b, full = base_ch, rad, f"{op}{base_lbl}{rad}"
+        if full in seen or not fits_vocab_fn(full) or unify(full) in held_out:
+            continue
+        seen.add(full)
+        recipes.append((op, a, b, full))
+    return recipes
+
+
 class ZiToolsDataset(Dataset):
     def __init__(
         self,
@@ -182,6 +225,7 @@ class ZiToolsDataset(Dataset):
         compose_leaves: list[str] | None = None,
         held_out: set[str] | None = None,
         corrupt_prob: float = 0.25,
+        special_corrupt_prob: float | None = None,
         crop_jitter_prob: float = 0.60,
         return_clean: bool = False,
         seed: int = 42,
@@ -197,6 +241,7 @@ class ZiToolsDataset(Dataset):
         self.compose_leaves = compose_leaves or []
         self.held_out = held_out or set()
         self.corrupt_prob = corrupt_prob
+        self.special_corrupt_prob = corrupt_prob if special_corrupt_prob is None else special_corrupt_prob
         self.crop_jitter_prob = crop_jitter_prob
         self.return_clean = return_clean
         self.seed = seed
@@ -230,7 +275,8 @@ class ZiToolsDataset(Dataset):
             if arr is None:
                 arr = np.full((SIZE, SIZE), 255, dtype=np.uint8)
             clean_arr = arr
-            if rng.random() < self.corrupt_prob:
+            p_corrupt = self.special_corrupt_prob if (("#(" in lbl) or ("[" in lbl)) else self.corrupt_prob
+            if rng.random() < p_corrupt:
                 img = degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=False)
                 arr = np.asarray(img, dtype=np.uint8)
             return self._pack(arr, clean_arr, lbl)
@@ -288,7 +334,8 @@ class ZiToolsDataset(Dataset):
                 clean_arr = arr
             else:
                 clean_arr = arr
-                if rng.random() < self.corrupt_prob:
+                p_corrupt = self.special_corrupt_prob if (("#(" in lbl) or ("[" in lbl)) else self.corrupt_prob
+                if rng.random() < p_corrupt:
                     arr = np.asarray(degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=False), dtype=np.uint8)
             return self._pack(arr, clean_arr, lbl)
 
@@ -412,6 +459,10 @@ def main() -> None:
     p.add_argument("--crop-repeat", type=int, default=8)
     p.add_argument("--hist-repeat", type=int, default=2)
     p.add_argument("--corrupt", type=float, default=0.25)
+    p.add_argument("--special-corrupt", type=float, default=None, help="override corruption probability for #()/[] items")
+    p.add_argument("--auto-synth-recipes", type=int, default=0, help="auto-generate N train-only #()/[] binary recipes when --synth-recipes is omitted")
+    p.add_argument("--save-every", type=int, default=0, help="save resumable mid-epoch checkpoint every N steps")
+    p.add_argument("--resume", type=Path, default=None, help="resume model/optimizer/scheduler state from a mid-epoch checkpoint")
     p.add_argument("--cleanup-prob", type=float, default=0.0, help="probability of applying OnnxCleanup to training inputs")
     p.add_argument("--kl-weight", type=float, default=0.0, help="clean-view KL distillation weight against frozen base teacher")
     p.add_argument("--kl-temp", type=float, default=1.5)
@@ -590,6 +641,14 @@ def main() -> None:
                 rep = 2 if r.get("kind") == "unenc" else 1
                 for _ in range(rep):
                     synth_recipes.append((r["op"], r["a"], r["b"], lbl))
+    elif args.auto_synth_recipes > 0:
+        synth_recipes = build_auto_synth_recipes(
+            yibai_map,
+            count=args.auto_synth_recipes,
+            held_out=held_out,
+            fits_vocab_fn=fits_vocab,
+            seed=args.seed,
+        )
 
     # Leaf pool for general online composition (renderable in core_faces, in vocab, single Han char)
     compose_leaves = [
@@ -603,6 +662,7 @@ def main() -> None:
         compose_leaves=compose_leaves,
         held_out=held_out,
         corrupt_prob=args.corrupt,
+        special_corrupt_prob=args.special_corrupt,
         return_clean=args.kl_weight > 0.0,
         seed=args.seed,
     )
@@ -679,13 +739,28 @@ def main() -> None:
         else 0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * (s - warmup) / max(1, total_steps - warmup))),
     )
 
-    for epoch in range(1, args.epochs + 1):
+    start_epoch = 1
+    resume_step = 0
+    if args.resume and args.resume.exists():
+        state = torch.load(args.resume, map_location="cpu", weights_only=False)
+        model.load_state_dict(state["model"])
+        opt.load_state_dict(state["opt"])
+        sched.load_state_dict(state["sched"])
+        start_epoch = int(state.get("epoch", 1))
+        resume_step = int(state.get("step", 0))
+        best_score = float(state.get("best_score", best_score))
+        print(f"Resumed from {args.resume} at epoch={start_epoch} step={resume_step} best_score={best_score:.4f}", flush=True)
+
+    state_path = args.out.with_name(f"{args.out.stem}-state.pt")
+    for epoch in range(start_epoch, args.epochs + 1):
         t0 = time.time()
         ds.epoch = epoch
         loader = DataLoader(ds, batch_size=args.batch_size, shuffle=True, num_workers=0, collate_fn=collate, drop_last=True)
         model.train()
         running = 0.0
         for step, batch in enumerate(loader):
+            if epoch == start_epoch and step < resume_step:
+                continue
             if teacher is not None:
                 x, x_clean, y = batch
                 x_clean = x_clean.cuda(non_blocking=True)
@@ -719,6 +794,21 @@ def main() -> None:
             running += loss.item()
             if (step + 1) % 1000 == 0:
                 print(f"  epoch {epoch} step {step+1}/{len(loader)} loss={running/(step+1):.4f} ({time.time()-t0:.0f}s)", flush=True)
+            if args.save_every > 0 and (step + 1) % args.save_every == 0:
+                tmp_state = state_path.with_suffix(".pt.tmp")
+                torch.save(
+                    {
+                        "model": model.state_dict(),
+                        "opt": opt.state_dict(),
+                        "sched": sched.state_dict(),
+                        "epoch": epoch,
+                        "step": step + 1,
+                        "best_score": best_score,
+                    },
+                    tmp_state,
+                )
+                tmp_state.replace(state_path)
+        resume_step = 0
 
         avg_loss = running / max(1, len(loader))
         score = evaluate_all(epoch, avg_loss, time.time() - t0)
