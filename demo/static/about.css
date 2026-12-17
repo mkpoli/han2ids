@@ -228,6 +228,10 @@
   white-space: nowrap;
 }
 
+.table-stack td code:has(wbr) {
+  white-space: normal;
+}
+
 .table-compare sup {
   line-height: 0;
 }

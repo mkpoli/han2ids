@@ -40,7 +40,7 @@
       <a class="ui-button nav-link" data-variant="quiet" data-size="sm" href="./benchmark.html" data-i18n="nav.benchmark">Benchmark</a>
       <a class="ui-button nav-link workshop-link" data-variant="quiet" data-size="sm" href="https://ids.mkpo.li/">IDS Workshop</a>
       <a class="ui-button version-link" data-variant="quiet" data-size="sm" href="https://github.com/mkpoli/han2ids" target="_blank" rel="noreferrer">
-        <span class="version-number">v0.13-zitools · int8 ONNX</span>
+        <span class="version-number">v0.14-zitools · int8 ONNX</span>
         <span class="github-label">GitHub</span>
         <span class="build-mark">int8 ONNX</span>
       </a>
@@ -139,7 +139,7 @@
         <li class="pipeline-node">
           <span class="pipeline-step-num" aria-hidden="true">5</span>
           <strong data-i18n="about.pipeline.grammar.title">Grammar-constrained search</strong>
-          <span class="pipeline-detail" data-i18n="about.pipeline.grammar.detail">Operand-slot mask guarantees valid IDS trees and unified forms</span>
+          <span class="pipeline-detail" data-i18n="about.pipeline.grammar.detail">Operand-slot mask keeps IDS trees well formed; unified forms are added after decoding</span>
         </li>
       </ol>
     </section>
@@ -186,7 +186,7 @@
             <tr>
               <th scope="row" data-i18n="about.specs.row.decoding">Decoding</th>
               <td data-i18n="about.specs.row.decoding.spec">Grammar-masked beam search</td>
-              <td data-i18n="about.specs.row.decoding.detail">Cached encoder memory · operand-slot budget mask · 4 beams in browser, configurable in CLI</td>
+              <td data-i18n="about.specs.row.decoding.detail">Cached encoder memory · operand-slot mask, with a length budget in the CLI · 4 beams in browser, configurable in CLI</td>
             </tr>
             <tr>
               <th scope="row" data-i18n="about.specs.row.browser">Browser runtime</th>
@@ -230,7 +230,7 @@
             <tr>
               <th scope="row" data-i18n="about.training.labels">Labels</th>
               <td><code>yi-bai/ids lv1</code></td>
-              <td data-i18n="about.training.labels.detail">BabelStone IDS through v0.8 · both conventions in v0.10 · yi-bai/ids from v0.11</td>
+              <td data-i18n="about.training.labels.detail">BabelStone IDS through v0.8 · both conventions in v0.8-superset and v0.10 · yi-bai/ids from v0.11</td>
             </tr>
             <tr>
               <th scope="row" data-i18n="about.training.heldout">Held out</th>
