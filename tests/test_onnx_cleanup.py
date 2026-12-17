@@ -97,9 +97,9 @@ def test_woodblock_border_rules_intrusions_and_grain_are_cleaned() -> None:
     arr[56:168, 148:160] = 20
     # Left vertical 界欄 inset at x=34..38 (letterboxed portrait crop)
     arr[12:212, 34:38] = 15
-    # Bottom dashed horizontal 界欄 at y=210..214
-    arr[210:214, 40:68] = 20
-    arr[210:214, 96:124] = 20
+    # Bottom dashed horizontal 界欄 in outer 10 px edge at y=216..220
+    arr[216:220, 40:68] = 20
+    arr[216:220, 96:124] = 20
     # Right border-clipped neighbor intrusion at x=212..224
     arr[90:120, 212:224] = 15
 
@@ -109,10 +109,18 @@ def test_woodblock_border_rules_intrusions_and_grain_are_cleaned() -> None:
     assert out[112, 70] < 45
     # Vertical 界欄, dashed bottom 界欄, and right intrusion erased
     assert out[112, 36] > 240
-    assert out[212, 54] > 240
+    assert out[218, 54] > 240
     assert out[105, 218] > 240
     # Grained background cleaned to white
     assert float((out[10:40, 80:140] > 240).mean()) > 0.95
+
+    # Clean Song-style top/bottom horizontal stroke (y=14..20, y=204..210) must NOT be erased
+    song = np.full((224, 224), 255, dtype=np.uint8)
+    song[14:20, 56:168] = 0
+    song[204:210, 48:176] = 0
+    out_song = _to_u8(mod(_to_tensor(song)))
+    assert out_song[17, 112] < 10
+    assert out_song[207, 112] < 10
 
     # Connected glyph stroke touching x=0 must NOT be clipped by border intrusion removal
     tight = np.full((224, 224), 255, dtype=np.uint8)
