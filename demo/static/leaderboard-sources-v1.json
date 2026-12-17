@@ -1147,6 +1147,131 @@
         "rank": 5
       },
       {
+        "model": "DeepSeek-V4.1-Flash-1214",
+        "path": "entries/stroke-chain/deepseek-v4.1-flash-1214.jsonl",
+        "sha256": "75b8528b08fd2fcfbc7b72c358cdb13b218d36740ac17ec9b010619fc37c631a",
+        "scores": {
+          "exact": 6.67,
+          "pure": 14.44,
+          "embedded": 0.83,
+          "attested": 11.11,
+          "synthetic": 1.96,
+          "normalized": 6.67,
+          "top5": 6.67,
+          "chainSim": 25.98,
+          "editSim": 31.08,
+          "chainValid": 37.14
+        },
+        "breakdown": {
+          "overall": {
+            "images": 210,
+            "glyphs": 105,
+            "exact": 6.67,
+            "top5": 6.67,
+            "normalized_exact": 6.67,
+            "normalized_top5": 6.67,
+            "chain_similarity": 25.98,
+            "edit_similarity": 31.08,
+            "chain_valid": 37.14
+          },
+          "splits": {
+            "pure": {
+              "images": 90,
+              "glyphs": 45,
+              "exact": 14.44,
+              "top5": 14.44,
+              "normalized_exact": 14.44,
+              "normalized_top5": 14.44,
+              "chain_similarity": 48.37,
+              "edit_similarity": 48.37,
+              "chain_valid": 66.67
+            },
+            "embedded": {
+              "images": 120,
+              "glyphs": 60,
+              "exact": 0.83,
+              "top5": 0.83,
+              "normalized_exact": 0.83,
+              "normalized_top5": 0.83,
+              "chain_similarity": 9.18,
+              "edit_similarity": 18.11,
+              "chain_valid": 15.0
+            }
+          },
+          "origins": {
+            "attested": {
+              "images": 108,
+              "glyphs": 54,
+              "exact": 11.11,
+              "top5": 11.11,
+              "normalized_exact": 11.11,
+              "normalized_top5": 11.11,
+              "chain_similarity": 30.03,
+              "edit_similarity": 34.35,
+              "chain_valid": 41.67
+            },
+            "synthetic": {
+              "images": 102,
+              "glyphs": 51,
+              "exact": 1.96,
+              "top5": 1.96,
+              "normalized_exact": 1.96,
+              "normalized_top5": 1.96,
+              "chain_similarity": 21.69,
+              "edit_similarity": 27.62,
+              "chain_valid": 32.35
+            }
+          },
+          "cells": {
+            "pure_attested": {
+              "images": 48,
+              "glyphs": 24,
+              "exact": 25.0,
+              "top5": 25.0,
+              "normalized_exact": 25.0,
+              "normalized_top5": 25.0,
+              "chain_similarity": 58.03,
+              "edit_similarity": 58.03,
+              "chain_valid": 75.0
+            },
+            "pure_synthetic": {
+              "images": 42,
+              "glyphs": 21,
+              "exact": 2.38,
+              "top5": 2.38,
+              "normalized_exact": 2.38,
+              "normalized_top5": 2.38,
+              "chain_similarity": 37.34,
+              "edit_similarity": 37.34,
+              "chain_valid": 57.14
+            },
+            "embedded_attested": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 7.64,
+              "edit_similarity": 15.4,
+              "chain_valid": 15.0
+            },
+            "embedded_synthetic": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 1.67,
+              "top5": 1.67,
+              "normalized_exact": 1.67,
+              "normalized_top5": 1.67,
+              "chain_similarity": 10.73,
+              "edit_similarity": 20.82,
+              "chain_valid": 15.0
+            }
+          }
+        },
+        "rank": 6
+      },
+      {
         "model": "OpenGlyph-Omni (Long20k)",
         "path": "entries/stroke-chain/openglyph-omni.jsonl",
         "sha256": "14dd73cb7760b1dbbb1ea1272fc81a5f66d405218a9973089b871a31f742518a",
@@ -1269,7 +1394,7 @@
             }
           }
         },
-        "rank": 6
+        "rank": 7
       },
       {
         "model": "han2ids v0.7",
@@ -1394,7 +1519,7 @@
             }
           }
         },
-        "rank": 6
+        "rank": 7
       }
     ]
   }
