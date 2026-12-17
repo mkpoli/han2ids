@@ -61,7 +61,7 @@ def distillation_kl_loss(
     *,
     temp: float = 1.5,
 ) -> torch.Tensor:
-    """Token-level KL(student || teacher) over non-PAD target positions."""
+    """Token-level KL(teacher || student) over non-PAD target positions."""
     mask = targets.ne(PAD)
     if not mask.any():
         return student_logits.new_zeros(())

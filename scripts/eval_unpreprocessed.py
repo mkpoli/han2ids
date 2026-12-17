@@ -343,13 +343,16 @@ class OnnxReader:
         )
 
 
-def load_track(track_dir: Path, *, limit: int = 0) -> list[tuple[Path, dict]]:
+def load_track(track_dir: Path, *, limit: int = 0, seed: int | None = None) -> list[tuple[Path, dict]]:
     inps = [json.loads(line) for line in (track_dir / "inputs.jsonl").open(encoding="utf-8")]
     refs = {
         r["sample_id"]: r
         for r in (json.loads(line) for line in (track_dir / "references.jsonl").open(encoding="utf-8"))
     }
     rows = [(track_dir / item["image"], refs[item["sample_id"]]) for item in inps if item["sample_id"] in refs]
+    if seed is not None:
+        rng = random.Random(seed)
+        rng.shuffle(rows)
     if limit > 0:
         rows = rows[:limit]
     return rows
@@ -363,11 +366,14 @@ def evaluate_rows(
     seed: int = 42,
     beam: int = 1,
     max_len: int = 28,
+    track_name: str = "",
+    pred_records: list[dict] | None = None,
 ) -> dict:
     t0 = time.perf_counter()
     exact_zi = 0
     exact_raw = 0
     top5_zi = 0
+    gen_n = gen_zi = sp_n = sp_zi = 0
     for idx, (path, ref) in enumerate(rows):
         with Image.open(path) as im:
             img = apply_degradation(im, degradation, seed + idx) if degradation != "clean" else im
@@ -377,21 +383,44 @@ def evaluate_rows(
         g_zi = convert_dialect(ref["ids"], "zitools")
         p_raw = [unify(text) for text, _ in preds]
         p_zi = [convert_dialect(text, "zitools") for text, _ in preds]
-        if p_raw and p_raw[0] == g_raw:
-            exact_raw += 1
-        if p_zi and p_zi[0] == g_zi:
-            exact_zi += 1
-        if g_zi in p_zi:
-            top5_zi += 1
+        is_raw = int(bool(p_raw) and p_raw[0] == g_raw)
+        is_zi = int(bool(p_zi) and p_zi[0] == g_zi)
+        is_topk = int(g_zi in p_zi)
+        exact_raw += is_raw
+        exact_zi += is_zi
+        top5_zi += is_topk
+        is_special = ("#(" in ref["ids"]) or ("[" in ref["ids"])
+        if is_special:
+            sp_n += 1
+            sp_zi += is_zi
+        else:
+            gen_n += 1
+            gen_zi += is_zi
+        if pred_records is not None:
+            pred_records.append({
+                "track": track_name,
+                "degradation": degradation,
+                "sample_id": ref.get("sample_id", path.stem),
+                "gold": g_zi,
+                "pred": p_zi[0] if p_zi else "",
+                "special": is_special,
+                "exact_zi": bool(is_zi),
+                "top_k": bool(is_topk),
+            })
     elapsed = time.perf_counter() - t0
     n = len(rows)
-    return {
+    out = {
         "n": n,
         "zi_exact": round(100.0 * exact_zi / max(1, n), 2),
         "raw_exact": round(100.0 * exact_raw / max(1, n), 2),
         "top_k": round(100.0 * top5_zi / max(1, n), 2),
+        "general_n": gen_n,
+        "general_zi_exact": round(100.0 * gen_zi / max(1, gen_n), 2) if gen_n else None,
+        "special_n": sp_n,
+        "special_zi_exact": round(100.0 * sp_zi / max(1, sp_n), 2) if sp_n else None,
         "ms_per_img": round(1000.0 * elapsed / max(1, n), 1),
     }
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -417,29 +446,38 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--beam", type=int, default=1)
     parser.add_argument("--max-len", type=int, default=28)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--no-shuffle", action="store_true", help="disable seeded shuffling before applying --synthetic-limit / --real-limit")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--predictions-out", type=Path, default=None, help="optional JSONL file of per-image predictions")
     args = parser.parse_args(argv)
 
     reader = OnnxReader(args.onnx_dir, quant=args.quant, intra_threads=args.threads)
+    shuffle_seed = None if args.no_shuffle else args.seed
+    pred_records: list[dict] | None = [] if args.predictions_out is not None else None
     report: dict = {
         "onnx_dir": args.onnx_dir.name,
         "quant": args.quant,
         "beam": args.beam,
+        "shuffled": shuffle_seed is not None,
         "synthetic": {},
         "dot_safety": {},
         "real": {},
     }
 
     if args.synthetic_dir is not None:
-        all_rows = load_track(args.synthetic_dir, limit=0)
+        all_rows = load_track(args.synthetic_dir, limit=0, seed=shuffle_seed)
         syn_rows = all_rows[: args.synthetic_limit] if args.synthetic_limit > 0 else all_rows
         kinds = [k.strip() for k in args.degradations.split(",") if k.strip()]
         print(f"=== Synthetic unpreprocessed ({args.synthetic_dir.name}, n={len(syn_rows)}, {args.quant}, beam={args.beam}) ===")
         for kind in kinds:
-            res = evaluate_rows(reader, syn_rows, degradation=kind, seed=args.seed, beam=args.beam, max_len=args.max_len)
+            res = evaluate_rows(
+                reader, syn_rows, degradation=kind, seed=args.seed, beam=args.beam, max_len=args.max_len,
+                track_name=args.synthetic_dir.name, pred_records=pred_records,
+            )
             report["synthetic"][kind] = res
-            print(f"  {kind:18s}: zi_exact={res['zi_exact']:6.2f}%  raw={res['raw_exact']:6.2f}%  top{args.beam}={res['top_k']:6.2f}%  ({res['ms_per_img']} ms/img)", flush=True)
+            sp_str = f" (gen={res['general_zi_exact']}% sp={res['special_zi_exact']}%)" if res["special_n"] else ""
+            print(f"  {kind:18s}: zi_exact={res['zi_exact']:6.2f}%{sp_str}  raw={res['raw_exact']:6.2f}%  top{args.beam}={res['top_k']:6.2f}%  ({res['ms_per_img']} ms/img)", flush=True)
 
         dot_rows = [row for row in all_rows if any(ch in row[1]["ids"] for ch in DOT_SAFETY_CHARS)]
         if args.dot_safety_limit > 0:
@@ -447,7 +485,10 @@ def main(argv: list[str] | None = None) -> int:
         if dot_rows:
             print(f"=== Dot-stroke safety slice (n={len(dot_rows)}) ===")
             for kind in ("clean", "specks"):
-                res = evaluate_rows(reader, dot_rows, degradation=kind, seed=args.seed + 7000, beam=args.beam, max_len=args.max_len)
+                res = evaluate_rows(
+                    reader, dot_rows, degradation=kind, seed=args.seed + 7000, beam=args.beam, max_len=args.max_len,
+                    track_name="dot_safety", pred_records=pred_records,
+                )
                 report["dot_safety"][kind] = res
                 print(f"  dot_{kind:14s}: zi_exact={res['zi_exact']:6.2f}%  raw={res['raw_exact']:6.2f}%  ({res['ms_per_img']} ms/img)", flush=True)
 
@@ -458,14 +499,22 @@ def main(argv: list[str] | None = None) -> int:
         else:
             path = Path(spec)
             name = path.name
-        rows = load_track(path, limit=args.real_limit)
-        res = evaluate_rows(reader, rows, degradation="clean", seed=args.seed, beam=args.beam, max_len=args.max_len)
+        rows = load_track(path, limit=args.real_limit, seed=shuffle_seed)
+        res = evaluate_rows(
+            reader, rows, degradation="clean", seed=args.seed, beam=args.beam, max_len=args.max_len,
+            track_name=f"real:{name}", pred_records=pred_records,
+        )
         report["real"][name] = res
         print(f"  real:{name:18s} (n={res['n']:4d}): zi_exact={res['zi_exact']:6.2f}%  raw={res['raw_exact']:6.2f}%  top{args.beam}={res['top_k']:6.2f}%  ({res['ms_per_img']} ms/img)", flush=True)
 
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.predictions_out is not None and pred_records is not None:
+        args.predictions_out.parent.mkdir(parents=True, exist_ok=True)
+        with args.predictions_out.open("w", encoding="utf-8") as fh:
+            for rec in pred_records:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
     return 0
 
 

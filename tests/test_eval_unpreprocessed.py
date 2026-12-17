@@ -86,3 +86,21 @@ def test_decode_from_logits_respects_grammar() -> None:
     calls["i"] = 0
     beamed = MOD.decode_from_logits(logits_fn, itos, prefix_token=4, max_len=10, beam=2)
     assert beamed[0][0] == "⿰日月"
+
+
+def test_load_track_seeded_shuffle_is_deterministic(tmp_path) -> None:
+    (tmp_path / "inputs.jsonl").write_text(
+        "\n".join(f'{{"sample_id": "s{i}", "image": "img{i}.png"}}' for i in range(12)) + "\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "references.jsonl").write_text(
+        "\n".join(f'{{"sample_id": "s{i}", "ids": "⿰日月"}}' for i in range(12)) + "\n",
+        encoding="utf-8",
+    )
+    unshuffled = [r["sample_id"] for _, r in MOD.load_track(tmp_path, limit=6, seed=None)]
+    shuf_a = [r["sample_id"] for _, r in MOD.load_track(tmp_path, limit=6, seed=42)]
+    shuf_b = [r["sample_id"] for _, r in MOD.load_track(tmp_path, limit=6, seed=42)]
+    assert unshuffled == [f"s{i}" for i in range(6)]
+    assert shuf_a == shuf_b
+    assert shuf_a != unshuffled
+
