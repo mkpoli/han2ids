@@ -1523,23 +1523,41 @@ body {
   }
 }
 
+@media (max-width: 850px) {
+  .topbar,
+  .topbar-actions {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 760px) {
   .workshop-link {
     display: none;
   }
 }
 
+@media (max-width: 620px) {
+  .topbar .ui-button.nav-link {
+    padding-inline: var(--ui-space-xs);
+  }
+
+  .topbar .nav-link[aria-current='page'] {
+    display: none;
+  }
+}
+
 @media (max-width: 520px) {
-  .version-link {
+  .topbar .ui-button.nav-link {
+    padding-inline: var(--ui-space-2xs);
+  }
+
+  .version-link,
+  .brand-name {
     display: none;
   }
 }
 
 @media (max-width: 380px) {
-  .brand-name {
-    display: none;
-  }
-
   .language-code {
     display: none;
   }

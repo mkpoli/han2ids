@@ -489,22 +489,9 @@
   .matrix-meta a {
     margin-inline-start: 0;
   }
-
-  .topbar,
-  .topbar-actions {
-    flex-wrap: wrap;
-  }
 }
 
 @media (max-width: 620px) {
-  .topbar .nav-link[aria-current='page'] {
-    display: none;
-  }
-
-  .nav-link {
-    padding-inline: var(--ui-space-xs);
-  }
-
   .bench-actions {
     gap: var(--ui-space-sm);
   }

@@ -59,6 +59,30 @@ $ uv run han2ids --variants samples/葛.png
 samples/葛.png	⿱艹曷	⿱艹曷	0.948	ambiguous	U+845B U+E0100 (Adobe-Japan1 CID+1481); U+845B U+E0102 (Hanyo-Denshi JA1975, Moji_Joho MJ022335); U+845B U+E0107 (Hanyo-Denshi KS352870, Moji_Joho MJ022337)
 ```
 
+## Architecture
+
+`han2ids` is an encoder–decoder model (`GlyphIDS`, 35.3M parameters) that maps a single 224×224 grayscale glyph image to an ideographic description sequence (IDS).
+
+```mermaid
+flowchart LR
+  I["224x224 glyph image"] --> E["ViT-Small encoder (12 blocks, 16x16 patches, d=384)"]
+  E --> R["DomainRouter MLP on CLS + mean patch"]
+  R --> L["Optional LoRA adapters (print-style / historical)"]
+  E --> M["197 encoder tokens (d=384)"]
+  L -.-> E
+  L -.-> D
+  M --> D["4-layer Transformer decoder (6 heads, d=384, tied embeddings)"]
+  D --> G["Grammar-constrained beam search (operand-slot mask)"]
+  G --> O["Valid IDS + unified form"]
+```
+
+- **Vision encoder (`src/han2ids/model.py`)**: A `timm` `vit_small_patch16_224.augreg_in21k_ft_in1k` backbone (21.7M parameters, 12 Transformer blocks). It splits the 224×224 grayscale image (replicated to 3 channels, normalized to `[-1, 1]`) into a 14×14 grid of 16×16 patches, yielding 197 memory tokens (1 CLS + 196 spatial patches) at `d_model = 384`.
+- **Autoregressive Transformer decoder (`src/han2ids/model.py`)**: Four pre-norm `TransformerDecoderLayer` blocks (6 heads, `d_model = 384`, FFN width 1536, GELU, max length 48; 13.6M parameters). Token embeddings are tied to the output vocabulary projection.
+- **Tokenizer and vocabulary (`src/han2ids/tokenizer.py`)**: Character- and component-level vocabulary (~10.8k tokens in the current export) covering special tokens (`<pad>`, `<bos>`, `<eos>`, `<unk>`), dialect control prefixes (`<babel>`, `<zitools>`), Ideographic Description Characters (including parameterized operators such as `⿻[1:]`), Unicode Han characters with optional variation selectors, and unencoded components (`{53}`, `&CDP-…;`, `#(…)` stroke chains).
+- **Domain routing and LoRA adapters (`src/han2ids/router.py`, `src/han2ids/lora.py`)**: An optional `DomainRouter` (a 2-layer MLP on `[CLS, mean(spatial)]`, ~100K parameters) classifies frozen encoder features into `print-mincho`, `print-style`, or `historical`. When confidence reaches the routing threshold (0.65) for a non-Mincho domain, a rank-16 LoRA adapter activates on encoder attention/MLP and decoder FFN layers; otherwise adapters stay off so clean Mincho/Song inputs run the exact frozen base weights.
+- **Grammar-constrained decoding (`src/han2ids/grammar.py`)**: The encoder runs once per view and its memory is cached across decoding steps. At every step, a budget-aware mask tracks open operand slots: step 0 permits only IDC operators, subsequent steps mask tokens whose arity would exceed the remaining length budget, and `<eos>` is allowed only when all slots are filled. Beam search supports multi-view probability averaging, same-axis tree pooling, and optional BabelStone candidate reranking (`src/han2ids/rerank.py`).
+- **Browser ONNX pipeline (`scripts/export_onnx.py`, `demo/static/`)**: For client-side inference, the model splits into dynamically quantized int8 `encoder-int8.onnx` (~22 MB) and `decoder-int8.onnx` (~18 MB) running inside a Web Worker on ONNX Runtime Web (WASM + SIMD) with 4-beam grammar-constrained decoding. An optional opset-17 in-graph clean-up module (`src/han2ids/onnx_cleanup.py`) can be folded into `encoder.onnx` for polarity normalization, local paper flattening, contrast stretching, and despeckling.
+
 ## Demo
 
 ```sh
@@ -108,11 +132,57 @@ mirrors it with the ONNX exports.
 
 ## Training
 
-`scripts/build_dataset.py` renders a font-mixed set from the BabelStone labels.
-`scripts/train_v5.py` trains v0.5 from v0.4; `scripts/train_fonts_v4.py` trains v0.4 from v0.3; `scripts/train_fonts_v3.py` trains the full v0.3 model; `scripts/train.py` trains from image/label JSONL
-directories. `scripts/pilot_fonts.py` is the held-out-font experiment. Nothing uses Kai.
+The encoder starts from timm's [`vit_small_patch16_224.augreg_in21k_ft_in1k`](https://huggingface.co/timm/vit_small_patch16_224.augreg_in21k_ft_in1k) ([Steiner et al. 2021](https://arxiv.org/abs/2106.10270)), a ViT-Small pretrained on ImageNet-21k and fine-tuned on ImageNet-1k. v0.3 trained the decoder from scratch; every later release continues an earlier checkpoint with the whole model unfrozen.
 
-The full v0.3 run used 176,965 images over 95,927 Han characters with a common em-box renderer, four epochs, and evaluated on 8,730 mixed-font rows. See `docs/training.md` for the numbers and the pilot comparison.
+### Method
+
+- **Objective:** next-token cross-entropy with teacher forcing and label smoothing 0.05.
+- **Optimizer:** AdamW with weight decay 0.05, gradient clipping at 1.0 and bfloat16 autocast. The encoder has a lower learning rate than the decoder.
+- **Schedule:** linear warm-up over the first 1/15 of the steps (at least 150), then cosine decay to 5% of the peak rate.
+- **Split:** a SHA-256 hash of the character assigns 90% to training, 5% to validation and 5% to test. Extension J and HNG sources 15, 25 and 26 stay out of training.
+
+| | `v0.13-zitools` | `v0.14-zitools` |
+| --- | ---: | ---: |
+| Starting checkpoint | v0.12 | v0.13 |
+| Epochs | 2 | 2 |
+| Batch size | 64 | 48 |
+| Optimizer steps | 10,722 | 13,978 |
+| Encoder / decoder learning rate | 1e-5 / 6e-5 | 1.5e-5 / 4e-5 |
+| Renders with simulated scan damage | 25% | 50%; 25% for stroke chains and parameterized operators |
+| Distillation from the starting checkpoint | none | KL on clean views, weight 0.5, temperature 1.5 |
+| Released weights | epoch 2 | average of epochs 1 and 2 |
+
+### Training set
+
+Images per epoch, repeats included. Labels are [yi-bai/ids](https://github.com/yi-bai/ids) `lv1`.
+
+| Source | v0.13 | v0.14 |
+| --- | ---: | ---: |
+| Font renders: Noto Serif CJK, IPAmj Mincho, Jigmo and 16 style faces | 223,227 | 217,977 |
+| Randomly composed glyphs of two or three components | 45,000 | 45,000 |
+| Handwriting drawn from [MakeMeAHanzi](https://github.com/skishore/makemeahanzi) strokes (Arphic Public License) | 25,695 | 25,695 |
+| Historical glyphs from the [HNG basic dataset](https://github.com/chise/hng-basic-data) (CC BY-SA 4.0) | 21,818 | 21,818 |
+| Composed glyphs with `#(…)` stroke chains or `[…]` operators | 17,465 | 25,000 |
+| Real-world crops | 9,930 | 0 |
+| **Total** | **343,135** | **335,490** |
+
+### Version history
+
+| Version | Continues | Epochs | Change | Script |
+| --- | --- | ---: | --- | --- |
+| v0.3 | ImageNet encoder | 4 | Decoder trained from scratch on Noto, IPAmj and Jigmo | `train_fonts_v3.py` |
+| v0.4 | v0.3 | 6 | Per-font label corrections | `train_fonts_v4.py` |
+| v0.5 | v0.4 | 3 | Ink-fitted renders and composed glyphs | `train_v5.py` |
+| v0.7 | v0.5 | 3 | Regional serif fonts, ternary and enclosing layouts | `train_v7.py` |
+| v0.8 | v0.7 | 2 | Nested compositions; averaged 50/50 with v0.7 | `train_v8.py` |
+| v0.8-superset | v0.8 | 2 | yi-bai/ids labels alongside BabelStone, selected by a prefix token | `train_v8_superset.py` |
+| v0.10 | v0.8-superset | 2 | Style fonts, handwriting, historical glyphs and scan damage | `train_v9.py` |
+| v0.11-zitools | v0.10 | 2 | yi-bai/ids labels only; vocabulary extended for stroke chains and parameterized operators | `train_zitools.py` |
+| v0.12-zitools | v0.11 | 2 | Composed glyphs with special syntax, regional forms | `train_zitools.py` |
+| v0.13-zitools | v0.12 | 2 | Randomly composed glyphs, more real-world crops | `train_zitools.py` |
+| v0.14-zitools | v0.13 | 2 | Heavier scan damage, distillation, averaged epochs | `train_zitools.py` |
+
+v0.6 and v0.9 are side branches that no later release continues. The LoRA adapters train on the frozen v0.7 base at rank 16 with AdamW at 5e-4: 8 epochs for `print-style` and 10 for `historical`. Earlier measurements are in [`docs/training.md`](docs/training.md).
 
 ## Licence
 

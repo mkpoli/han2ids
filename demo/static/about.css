@@ -1,0 +1,305 @@
+.nav-link[aria-current='page'] {
+  color: var(--ui-color-ink);
+  background: var(--ui-color-surface-active);
+}
+
+.about-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3xl);
+  padding-block-end: 64px;
+}
+
+.about-head {
+  margin-block-start: 22px;
+}
+
+.about-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ui-space-xl);
+}
+
+.about-heading h1 {
+  margin: 0;
+  font-size: clamp(28px, 3.5vw, 40px);
+  font-weight: var(--ui-weight-bold);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.about-lead {
+  margin: var(--ui-space-md) 0 0;
+  max-inline-size: 68ch;
+  color: var(--ui-color-ink-soft);
+  font-size: var(--ui-text-lg);
+  line-height: var(--ui-leading-normal);
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-sm);
+}
+
+.about-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-md);
+}
+
+.about-section-head h2 {
+  margin: 0;
+  font-size: var(--ui-text-xl);
+  font-weight: var(--ui-weight-bold);
+  letter-spacing: -0.015em;
+}
+
+.about-pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-xl);
+  padding: var(--ui-space-2xl);
+}
+
+.pipeline-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--ui-space-md);
+}
+
+.pipeline-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-xs);
+  padding: var(--ui-space-lg);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-sunken);
+}
+
+.pipeline-node-optional {
+  border-style: dashed;
+  border-color: var(--ui-color-border-strong);
+}
+
+.pipeline-step-num {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 999px;
+  background: var(--ui-color-accent-soft);
+  color: var(--ui-color-accent);
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-semibold);
+}
+
+.pipeline-node strong {
+  font-size: var(--ui-text-md);
+  font-weight: var(--ui-weight-semibold);
+  color: var(--ui-color-ink);
+}
+
+.pipeline-detail {
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-normal);
+  color: var(--ui-color-ink-soft);
+}
+
+.about-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--ui-space-3xl) var(--ui-space-xl);
+}
+
+.about-specs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-lg);
+}
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface);
+  container-type: inline-size;
+}
+
+.table-wrapper:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 2px;
+}
+
+.table-wrapper table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--ui-text-sm);
+  line-height: var(--ui-leading-normal);
+  --label-1: "Component";
+  --label-2: "Specification";
+  --label-3: "Details";
+}
+
+.table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--ui-color-surface-sunken);
+}
+
+.table-wrapper :is(th, td) {
+  padding: 12px 16px;
+  text-align: start;
+  border-block-end: 1px solid var(--ui-color-border);
+  vertical-align: top;
+}
+
+.table-wrapper thead th {
+  font-weight: var(--ui-weight-semibold);
+  color: var(--ui-color-ink-soft);
+}
+
+.table-wrapper tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--ui-color-surface);
+  font-weight: var(--ui-weight-semibold);
+  color: var(--ui-color-ink);
+  white-space: nowrap;
+}
+
+.table-wrapper tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+
+.table-wrapper code {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  padding: 2px 6px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface-sunken);
+  color: var(--ui-color-ink);
+  white-space: nowrap;
+}
+
+.table-wrapper th small {
+  display: block;
+  color: var(--ui-color-ink-soft);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-normal);
+}
+
+.table-compare :is(th, td):first-child {
+  inline-size: 44%;
+}
+
+.table-compare tbody th,
+.table-lineage tbody td:last-child {
+  white-space: normal;
+}
+
+.table-numeric :is(td, thead th:not(:first-child)),
+.table-lineage :is(td, th):nth-child(2) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-lineage :is(td, th):last-child {
+  inline-size: 100%;
+}
+
+.table-compare :is(th, td):nth-child(2),
+.table-lineage :is(th, td):nth-child(2) {
+  white-space: nowrap;
+}
+
+.table-compare sup {
+  line-height: 0;
+}
+
+.table-wrapper .table-total :is(th, td) {
+  font-weight: var(--ui-weight-semibold);
+  background: var(--ui-color-surface-sunken);
+}
+
+@media (max-width: 960px) {
+  .pipeline-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .pipeline-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container (width < 600px) {
+  .table-stack,
+  .table-stack thead,
+  .table-stack tbody,
+  .table-stack tr,
+  .table-stack th,
+  .table-stack td {
+    display: block;
+  }
+
+  .table-stack thead {
+    display: none;
+  }
+
+  .table-stack tbody tr {
+    margin-block-end: var(--ui-space-md);
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-color-surface);
+    overflow: hidden;
+  }
+
+  .table-stack tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--ui-color-surface-sunken);
+    border-block-end: 1px solid var(--ui-color-border);
+  }
+
+  .table-stack tbody td {
+    border-block-end: 1px solid var(--ui-color-border);
+  }
+
+  .table-stack tbody td:last-child {
+    border-block-end: 0;
+  }
+
+  .table-stack td:nth-child(2)::before {
+    content: var(--label-2) ": ";
+    font-weight: var(--ui-weight-semibold);
+    color: var(--ui-color-ink-soft);
+  }
+
+  .table-stack td:nth-child(3)::before {
+    content: var(--label-3) ": ";
+    font-weight: var(--ui-weight-semibold);
+    color: var(--ui-color-ink-soft);
+  }
+}
