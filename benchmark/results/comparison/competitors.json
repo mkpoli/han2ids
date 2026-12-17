@@ -141,6 +141,18 @@
     "scan-camera-stress": {
       "exact": 60.0,
       "top5": 62.5
+    },
+    "tongjia-crops": {
+      "exact": 64.3,
+      "top5": 75.83
+    },
+    "tongjia-unencoded": {
+      "exact": 48.59,
+      "top5": 60.47
+    },
+    "chuanchao-crops": {
+      "exact": 71.37,
+      "top5": 80.98
     }
   },
   "vitnest2": {
