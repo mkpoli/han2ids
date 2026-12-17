@@ -254,6 +254,31 @@
           }
         },
         "rank": 10
+      },
+      {
+        "model": "DeepSeek-V4.1-Flash-1214",
+        "path": "entries/deepseek-v4.1-flash-1214.jsonl",
+        "sha256": "6b19b71b671b95ff555f05e00128e8cd0f0b4222c8512416c2a4db2620831c11",
+        "scores": {
+          "exact": 38.28,
+          "sameAxis": 38.67,
+          "top5": 38.28,
+          "f1": 62.03,
+          "tree": 72.01
+        },
+        "comparison": {
+          "exact": {
+            "either": 42.45,
+            "zitools": 41.54,
+            "babelstone": 38.28
+          },
+          "top5": {
+            "either": 42.45,
+            "zitools": 41.54,
+            "babelstone": 38.28
+          }
+        },
+        "rank": 11
       }
     ]
   },
