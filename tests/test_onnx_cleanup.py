@@ -70,6 +70,21 @@ def test_shaded_and_inverted_inputs_are_normalized() -> None:
     assert out_inv[87, 110] < 40
 
 
+def test_gray_canvas_strokes_stretch_to_black_and_blank_stays_white() -> None:
+    mod = OnnxCleanup().eval()
+    for stroke_val in (102, 153):  # #666 and #999 drawing canvas strokes on white
+        arr = np.full((224, 224), 255, dtype=np.uint8)
+        arr[60:76, 50:174] = stroke_val
+        arr[60:170, 104:120] = stroke_val
+        out = _to_u8(mod(_to_tensor(arr)))
+        assert out[68, 112] < 25, f"stroke {stroke_val} stayed too light: {out[68, 112]}"
+        assert out[10, 10] > 248
+
+    blank = np.full((224, 224), 255, dtype=np.uint8)
+    out_blank = _to_u8(mod(_to_tensor(blank)))
+    assert out_blank.min() > 250
+
+
 def test_onnx_export_roundtrip(tmp_path) -> None:
     import onnxruntime as ort
 

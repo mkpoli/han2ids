@@ -411,27 +411,31 @@ class SharpRenderer:
 
 
 def render_handwriting_medians(medians: list, rng: random.Random) -> Image.Image:
-    """Render MakeMeAHanzi stroke-median polylines with ballpoint, felt-tip, or brush strokes."""
-    bg_val = rng.randint(235, 255)
+    """Render MakeMeAHanzi stroke-median polylines with pen, brush, or canvas-drawing strokes."""
+    canvas_style = rng.random() < 0.35
+    bg_val = 255 if canvas_style else rng.randint(235, 255)
     canvas = Image.new("L", (256, 256), bg_val)
     draw = ImageDraw.Draw(canvas)
-    base_w = rng.randint(4, 16)
-    vary = base_w >= 9
-    jitter = rng.uniform(0.8, 3.0)
-    scale = rng.uniform(195.0, 220.0)
-    ox = (256.0 - scale) / 2.0 + rng.uniform(-6.0, 6.0)
-    oy = (256.0 - scale) / 2.0 + rng.uniform(-6.0, 6.0)
+    base_w = rng.randint(10, 22) if canvas_style else rng.randint(4, 16)
+    vary = (not canvas_style) and base_w >= 9
+    jitter = rng.uniform(1.2, 4.2) if canvas_style else rng.uniform(0.8, 3.0)
+    scale_x = rng.uniform(165.0, 232.0)
+    scale_y = scale_x * rng.uniform(0.84, 1.18) if canvas_style else scale_x
+    scale_y = min(236.0, max(150.0, scale_y))
+    ox = (256.0 - scale_x) / 2.0 + rng.uniform(-16.0, 16.0)
+    oy = (256.0 - scale_y) / 2.0 + rng.uniform(-16.0, 16.0)
+    shared_ink = rng.randint(75, 145) if canvas_style else None
     for stroke in medians:
         if len(stroke) < 2:
             continue
         pts = [
             (
-                (x / 1024.0) * scale + ox + rng.uniform(-jitter, jitter),
-                ((900.0 - y) / 1024.0) * scale + oy + rng.uniform(-jitter, jitter),
+                (x / 1024.0) * scale_x + ox + rng.uniform(-jitter, jitter),
+                ((900.0 - y) / 1024.0) * scale_y + oy + rng.uniform(-jitter, jitter),
             )
             for x, y in stroke
         ]
-        ink = rng.randint(0, 45)
+        ink = shared_ink if shared_ink is not None else rng.randint(0, 45)
         for i in range(len(pts) - 1):
             w = max(3, base_w + (rng.randint(-2, 2) if vary else 0))
             draw.line([pts[i], pts[i + 1]], fill=ink, width=w, joint="curve")
@@ -439,8 +443,18 @@ def render_handwriting_medians(medians: list, rng: random.Random) -> Image.Image
             draw.ellipse([pts[i][0] - r, pts[i][1] - r, pts[i][0] + r, pts[i][1] + r], fill=ink)
         r = base_w / 2.0
         draw.ellipse([pts[-1][0] - r, pts[-1][1] - r, pts[-1][0] + r, pts[-1][1] + r], fill=ink)
-    canvas = canvas.rotate(rng.uniform(-4.5, 4.5), resample=Image.Resampling.BILINEAR, fillcolor=bg_val)
-    if rng.random() < 0.7:
+    if canvas_style and rng.random() < 0.45:
+        shear = rng.uniform(-0.18, 0.18)
+        canvas = canvas.transform(
+            (256, 256),
+            Image.Transform.AFFINE,
+            (1.0, shear, -shear * 128.0, 0.0, 1.0, 0.0),
+            resample=Image.Resampling.BILINEAR,
+            fillcolor=bg_val,
+        )
+    max_tilt = 15.0 if canvas_style else 7.5
+    canvas = canvas.rotate(rng.uniform(-max_tilt, max_tilt), resample=Image.Resampling.BILINEAR, fillcolor=bg_val)
+    if not canvas_style and rng.random() < 0.7:
         canvas = canvas.filter(ImageFilter.GaussianBlur(radius=rng.uniform(0.3, 0.8)))
     return canvas.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
 

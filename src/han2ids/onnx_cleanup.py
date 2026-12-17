@@ -55,11 +55,15 @@ class OnnxCleanup(nn.Module):
         return (g / paper.clamp(min=0.15)).clamp(0.0, 1.0)
 
     def _stretch_levels(self, g: torch.Tensor) -> torch.Tensor:
-        # Two-step iterative 2-means threshold approximating Otsu without histogram loops.
-        thresh = torch.full((g.size(0), 1, 1, 1), 0.55, dtype=g.dtype, device=g.device)
+        # Three-step iterative 2-means threshold initialized at the image's own [min, max] midpoint
+        # so light-gray strokes (#666-#999 on white) split cleanly without histogram loops.
+        g_min = g.amin(dim=(2, 3), keepdim=True)
+        g_max = g.amax(dim=(2, 3), keepdim=True)
+        has_contrast = (g_max - g_min) > 0.05
+        thresh = 0.5 * (g_min + g_max)
         mu_ink = torch.zeros_like(thresh)
         mu_paper = torch.ones_like(thresh)
-        for _ in range(2):
+        for _ in range(3):
             ink_m = (g <= thresh).to(g.dtype)
             paper_m = 1.0 - ink_m
             ink_cnt = ink_m.sum(dim=(2, 3), keepdim=True).clamp(min=1.0)
@@ -67,12 +71,14 @@ class OnnxCleanup(nn.Module):
             mu_ink = (g * ink_m).sum(dim=(2, 3), keepdim=True) / ink_cnt
             mu_paper = (g * paper_m).sum(dim=(2, 3), keepdim=True) / paper_cnt
             thresh = 0.5 * (mu_ink + mu_paper)
-        # Gentle levels stretch: exact identity on clean black-on-white fonts (mu_ink <= 0.10, mu_paper >= 0.95),
-        # while lifting faded/gray scans without eroding thin anti-aliased strokes on low-res crops.
-        low = (mu_ink - 0.10).clamp(0.0, 0.35)
-        high = (mu_paper + 0.05).clamp(0.65, 1.0)
+        # Smooth levels stretch: exact identity on clean black-on-white fonts (mu_ink <= 0.10, mu_paper >= 0.96),
+        # gentle on anti-aliased low-res fonts, and full black-point stretch on gray canvas strokes (#666-#999).
+        ramp = ((mu_ink - 0.10) / 0.15).clamp(0.0, 1.0)
+        low = (ramp * (mu_ink - 0.02)).clamp(0.0, 0.75)
+        high = torch.where(mu_paper >= 0.96, torch.ones_like(mu_paper), (mu_paper + 0.03).clamp(0.65, 1.0))
         denom = (high - low).clamp(min=0.15)
-        return ((g - low) / denom).clamp(0.0, 1.0)
+        stretched = ((g - low) / denom).clamp(0.0, 1.0)
+        return torch.where(has_contrast, stretched, g)
 
     def _despeckle(self, g: torch.Tensor) -> torch.Tensor:
         ink = g < self.ink_cut
