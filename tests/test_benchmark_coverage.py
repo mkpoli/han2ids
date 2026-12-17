@@ -14,7 +14,7 @@ class CoverageTests(unittest.TestCase):
         data = build_matrix(self.archive, self.others)
         tracks = {t["id"]: t for t in data["tracks"]}
         self.assertEqual(len(tracks), 19)
-        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 160)
+        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 167)
         self.assertEqual([r["label"] for r in data["readers"][:9]],
                          ["v0.14", "v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7", "v0.6"])
         for reader, results in {**self.archive["models"], **self.others}.items():

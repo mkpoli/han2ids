@@ -1225,6 +1225,48 @@
       }
     },
     "v0.14-zitools": {
+      "yibai-lv1-test": {
+        "n": 538,
+        "exact": 84.39,
+        "raw_exact": 84.39,
+        "top5": 89.96
+      },
+      "extj": {
+        "n": 1000,
+        "exact": 80.4,
+        "raw_exact": 78.1,
+        "top5": 86.9
+      },
+      "ws2024": {
+        "n": 300,
+        "exact": 77.33,
+        "raw_exact": 77.33,
+        "top5": 83.33
+      },
+      "unencoded": {
+        "n": 300,
+        "exact": 10.67,
+        "raw_exact": 10.67,
+        "top5": 13.0
+      },
+      "unencoded-crops": {
+        "n": 300,
+        "exact": 32.33,
+        "raw_exact": 32.0,
+        "top5": 43.0
+      },
+      "unencoded-crops-fresh": {
+        "n": 216,
+        "exact": 40.74,
+        "raw_exact": 39.81,
+        "top5": 49.54
+      },
+      "evidence-crops-1000": {
+        "n": 1000,
+        "exact": 41.5,
+        "raw_exact": 41.2,
+        "top5": 54.3
+      },
       "tongjia-crops": {
         "n": 5266,
         "exact": 88.04,

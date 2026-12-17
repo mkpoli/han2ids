@@ -103,6 +103,11 @@
       "images": 538,
       "dialect": "zitools",
       "rows": {
+        "v0.14-zitools": {
+          "exact": 84.39,
+          "top5": 89.96,
+          "rawExact": 84.39
+        },
         "v0.13-zitools": {
           "exact": 83.46,
           "top5": 89.41,
@@ -152,6 +157,11 @@
       "images": 1000,
       "dialect": "zitools",
       "rows": {
+        "v0.14-zitools": {
+          "exact": 80.4,
+          "top5": 86.9,
+          "rawExact": 78.1
+        },
         "v0.13-zitools": {
           "exact": 80.1,
           "top5": 86.3,
@@ -205,6 +215,11 @@
       "images": 300,
       "dialect": "zitools",
       "rows": {
+        "v0.14-zitools": {
+          "exact": 77.33,
+          "top5": 83.33,
+          "rawExact": 77.33
+        },
         "v0.13-zitools": {
           "exact": 76.0,
           "top5": 81.67,
@@ -258,6 +273,11 @@
       "images": 300,
       "dialect": "zitools",
       "rows": {
+        "v0.14-zitools": {
+          "exact": 10.67,
+          "top5": 13.0,
+          "rawExact": 10.67
+        },
         "v0.13-zitools": {
           "exact": 11.0,
           "top5": 13.33,
@@ -307,6 +327,11 @@
       "images": 300,
       "dialect": "zitools",
       "rows": {
+        "v0.14-zitools": {
+          "exact": 32.33,
+          "top5": 43.0,
+          "rawExact": 32.0
+        },
         "v0.13-zitools": {
           "exact": 28.33,
           "top5": 41.67,
@@ -356,6 +381,11 @@
       "images": 216,
       "dialect": "zitools",
       "rows": {
+        "v0.14-zitools": {
+          "exact": 40.74,
+          "top5": 49.54,
+          "rawExact": 39.81
+        },
         "v0.13-zitools": {
           "exact": 39.35,
           "top5": 49.07,
@@ -401,6 +431,11 @@
       "images": 1000,
       "dialect": "zitools",
       "rows": {
+        "v0.14-zitools": {
+          "exact": 41.5,
+          "top5": 54.3,
+          "rawExact": 41.2
+        },
         "v0.13-zitools": {
           "exact": 41.1,
           "top5": 54.8,

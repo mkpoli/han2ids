@@ -103,15 +103,18 @@ def test_v013_fresh_run(track):
     assert record["predictions_sha256"] == sha256(published).hexdigest()
 
 
-@pytest.mark.parametrize("track,exact,fixed", [("clean", 78.39, 30), ("styles", 87.37, 112)])
-def test_v013_replay(track, exact, fixed, tmp_path):
+@pytest.mark.parametrize("version,track,exact,fixed", [
+    ("v013", "clean", 78.39, 30), ("v013", "styles", 87.37, 112),
+    ("v014", "clean", 80.86, 30), ("v014", "styles", 87.89, 114),
+])
+def test_published_replay(version, track, exact, fixed, tmp_path):
     base = ROOT / "entries"
     if track == "styles":
         base /= track
-    source = base / "han2ids-v013-zitools.jsonl"
+    source = base / f"han2ids-{version}-zitools.jsonl"
     output = tmp_path / "reranked.jsonl"
     output.write_bytes(rerank(source.read_bytes()))
-    published = (base / "han2ids-v013-babelstone.jsonl").read_bytes()
+    published = (base / f"han2ids-{version}-babelstone.jsonl").read_bytes()
     assert published == output.read_bytes()
     before = parse_jsonl(source.read_bytes(), source)
     after = parse_jsonl(output.read_bytes(), output)
