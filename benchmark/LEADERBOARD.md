@@ -83,8 +83,9 @@
 | 2 | [han2ids v0.12-zitools](entries/stroke-chain/han2ids-v012-zitools.jsonl) | 26.19% | 0.00% | **45.83%** | **50.93%** | 0.00% | 26.19% | 30.19% | 31.90% |
 | 2 | [ids-ocr vitnest2 (Kushim-Jiang)](entries/stroke-chain/vitnest2.jsonl) | 26.19% | **47.78%** | 10.00% | 47.22% | **3.92%** | **27.14%** | **59.53%** | **89.52%** |
 | 5 | [han2ids v0.11-zitools](entries/stroke-chain/han2ids-v011-zitools.jsonl) | 25.71% | 0.00% | 45.00% | 50.00% | 0.00% | 25.71% | 26.15% | 26.67% |
-| 6 | [OpenGlyph-Omni (Long20k)](entries/stroke-chain/openglyph-omni.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
-| 6 | [han2ids v0.7](entries/stroke-chain/han2ids-v07.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 6 | [DeepSeek-V4.1-Flash-1214](entries/stroke-chain/deepseek-v4.1-flash-1214.jsonl) | 6.67% | 14.44% | 0.83% | 11.11% | 1.96% | 6.67% | 25.98% | 37.14% |
+| 7 | [OpenGlyph-Omni (Long20k)](entries/stroke-chain/openglyph-omni.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 7 | [han2ids v0.7](entries/stroke-chain/han2ids-v07.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
 
 <!-- /standings -->
 
@@ -262,7 +263,7 @@ Evaluated zero-shot on the 477-image clean track via `claude -p --model claude-o
 
 ### DeepSeek-V4.1-Flash-1214
 
-Evaluated zero-shot on the 477-image clean track via `https://api.deepseek.com/chat/completions` (`model: "deepseek-flash"`, DeepSeek-V4.1-Flash badge `1214`, `reasoning_effort: "low"`, `temperature: 0`). Each 224 px PNG was sent directly as a base64 data URL with the same shallow-IDS prompt as Claude Opus 5.5 (rank 1 only; exact match and top-five recall coincide). Training exposure to public CJK fonts and IDS tables is unknown.
+Evaluated zero-shot on the 477-image clean track via `https://api.deepseek.com/chat/completions` (`model: "deepseek-flash"`, DeepSeek-V4.1-Flash badge `1214`, `reasoning_effort: "low"`, `temperature: 0`). Each 224 px PNG was sent directly as a base64 data URL with the same shallow-IDS prompt as Claude Opus 5.5 (rank 1 only; exact match and top-five recall coincide). On the 210-image stroke-chain track, evaluated with a held-out few-shot `yi-bai/ids` `lv1` stroke-chain syntax prompt (5 examples disjoint from the 105 test glyphs) and `max_tokens: 16384`; 104/210 images emitted an answer and 106/210 exhausted the 16,384-token reasoning budget (counted as misses). Training exposure to public CJK fonts and IDS tables is unknown.
 
 ## Unranked pipeline diagnostics
 
