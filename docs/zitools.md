@@ -61,7 +61,7 @@ han2ids glyph.png --checkpoint han2ids-v0.14-zitools-soup.pt --dialect zitools
 For BabelStone output, the optional reranker selects the zi.tools decoder prefix and preserves raw spellings. It moves an existing alternative to first place only when it matches the preferred spelling after [form unification](../src/han2ids/forms.py). Otherwise the order stays unchanged.
 
 ```sh
-han2ids glyph.png --checkpoint han2ids-v0.13-zitools.pt --no-tta --top-k 5 --rerank-babelstone
+han2ids glyph.png --checkpoint han2ids-v0.14-zitools-soup.pt --no-tta --top-k 5 --rerank-babelstone
 ```
 
 ```python
@@ -74,19 +74,21 @@ Use raw output and unmerged beams with at least two candidates. Original confide
 
 ### Replay on public predictions
 
-| v0.13 track | Exact | Reranked exact | Top 5, both orders | Newly correct images | Lost correct images |
+| Track | Exact | Reranked exact | Top 5, both orders | Newly correct images | Lost correct images |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Clean renders](../benchmark/entries/han2ids-v013-zitools.jsonl) | 74.09% | 78.39% | 86.91% | 30 | 0 |
-| [Other styles](../benchmark/entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 87.37% | 91.08% | 112 | 0 |
+| [v0.14 clean renders](../benchmark/entries/han2ids-v014-zitools.jsonl) | 76.82% | 80.86% | 87.43% | 30 | 0 |
+| [v0.14 other styles](../benchmark/entries/styles/han2ids-v014-zitools.jsonl) | 79.42% | 87.89% | 91.23% | 114 | 0 |
+| [v0.13 clean renders](../benchmark/entries/han2ids-v013-zitools.jsonl) | 74.09% | 78.39% | 86.91% | 30 | 0 |
+| [v0.13 other styles](../benchmark/entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 87.37% | 91.08% | 112 | 0 |
 
 These offline replays use the [published unified beams](../benchmark/LEADERBOARD.md#run-notes) and stay outside the [competition ranking](../benchmark/LEADERBOARD.md#ranking-rules). Percentages average by character, while the last two columns count images. Agreement with these unreviewed labels measures a particular spelling convention.
 
 Supply raw or unified beams before zi.tools conversion collapses alternative spellings. From the repository root with the package installed, choose fresh output paths for each replay. The command prints the SHA-256 digests of the original predictions, rule table and output.
 
 ```sh
-python -m benchmark.rerank benchmark/entries/han2ids-v013-zitools.jsonl --out clean-reranked.jsonl
+python -m benchmark.rerank benchmark/entries/han2ids-v014-zitools.jsonl --out clean-reranked.jsonl
 python -m benchmark.leaderboard score clean-reranked.jsonl
-python -m benchmark.rerank benchmark/entries/styles/han2ids-v013-zitools.jsonl --out styles-reranked.jsonl
+python -m benchmark.rerank benchmark/entries/styles/han2ids-v014-zitools.jsonl --out styles-reranked.jsonl
 python -m benchmark.leaderboard score --track styles styles-reranked.jsonl
 ```
 

@@ -12,17 +12,19 @@
 
 | Rank | Model · predictions | Either source | zi.tools | BabelStone |
 | ---: | :--- | ---: | ---: | ---: |
-| 1 | [han2ids v0.7](entries/han2ids-v07.jsonl) | **87.50%** | 76.17% | **86.33%** |
-| 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | **87.50%** | 76.17% | **86.33%** |
-| 3 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 87.11% | **87.11%** | 74.09% |
-| 4 | [han2ids v0.13 (reranked)](entries/han2ids-v013-babelstone.jsonl) | 86.98% | 82.68% | 78.39% |
-| 5 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 85.09% | 73.37% | 84.11% |
-| 6 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 85.03% | 85.03% | 70.70% |
-| 7 | [han2ids v0.6](entries/han2ids-v06.jsonl) | 83.01% | 72.27% | 81.84% |
-| 8 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 76.89% | 75.39% | 69.01% |
-| 9 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 72.07% | 72.07% | 59.57% |
-| 10 | [Claude Opus 5.5](entries/claude-opus-5-5.jsonl) | 48.83% | 47.92% | 42.84% |
-| 11 | [DeepSeek-V4.1-Flash-1214](entries/deepseek-v4.1-flash-1214.jsonl) | 42.45% | 41.54% | 38.28% |
+| 1 | [han2ids v0.14-zitools](entries/han2ids-v014-zitools.jsonl) | **89.45%** | **89.45%** | 76.82% |
+| 2 | [han2ids v0.14 (reranked)](entries/han2ids-v014-babelstone.jsonl) | 89.32% | 85.29% | 80.86% |
+| 3 | [han2ids v0.7](entries/han2ids-v07.jsonl) | 87.50% | 76.17% | **86.33%** |
+| 3 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | 87.50% | 76.17% | **86.33%** |
+| 5 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 87.11% | 87.11% | 74.09% |
+| 6 | [han2ids v0.13 (reranked)](entries/han2ids-v013-babelstone.jsonl) | 86.98% | 82.68% | 78.39% |
+| 7 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 85.09% | 73.37% | 84.11% |
+| 8 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 85.03% | 85.03% | 70.70% |
+| 9 | [han2ids v0.6](entries/han2ids-v06.jsonl) | 83.01% | 72.27% | 81.84% |
+| 10 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 76.89% | 75.39% | 69.01% |
+| 11 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 72.07% | 72.07% | 59.57% |
+| 12 | [Claude Opus 5.5](entries/claude-opus-5-5.jsonl) | 48.83% | 47.92% | 42.84% |
+| 13 | [DeepSeek-V4.1-Flash-1214](entries/deepseek-v4.1-flash-1214.jsonl) | 42.45% | 41.54% | 38.28% |
 
 <details>
 <summary>BabelStone v1</summary>
@@ -33,13 +35,15 @@
 | 1 | [han2ids v0.7 (two views)](entries/han2ids-v07-pooled.jsonl) | **86.33%** | **86.33%** | 92.19% | 92.28% | 93.69% |
 | 3 | [han2ids v0.5](results/candidates/runs/candidates-han-v05/predictions.jsonl) | 84.11% | 84.11% | 90.82% | 91.15% | 92.94% |
 | 4 | [han2ids v0.6](entries/han2ids-v06.jsonl) | 81.84% | 81.97% | 87.50% | 90.56% | 92.32% |
-| 5 | [han2ids v0.13 (reranked)](entries/han2ids-v013-babelstone.jsonl) | 78.39% | 78.78% | 86.91% | 87.46% | 89.64% |
-| 6 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 74.48% | 86.91% | 85.25% | 88.16% |
-| 7 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 71.48% | 74.35% | 84.08% | 86.95% |
-| 8 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 69.01% | 69.01% | 69.01% | 82.06% | 86.39% |
-| 9 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 60.35% | 63.48% | 76.11% | 80.39% |
-| 10 | [Claude Opus 5.5](entries/claude-opus-5-5.jsonl) | 42.84% | 42.84% | 42.84% | 64.01% | 72.39% |
-| 11 | [DeepSeek-V4.1-Flash-1214](entries/deepseek-v4.1-flash-1214.jsonl) | 38.28% | 38.67% | 38.28% | 62.03% | 72.01% |
+| 5 | [han2ids v0.14 (reranked)](entries/han2ids-v014-babelstone.jsonl) | 80.86% | 81.25% | 87.43% | 88.86% | 90.68% |
+| 6 | [han2ids v0.13 (reranked)](entries/han2ids-v013-babelstone.jsonl) | 78.39% | 78.78% | 86.91% | 87.46% | 89.64% |
+| 7 | [han2ids v0.14-zitools](entries/han2ids-v014-zitools.jsonl) | 76.82% | 77.21% | 87.43% | 86.78% | 89.28% |
+| 8 | [han2ids v0.13-zitools](entries/han2ids-v013-zitools.jsonl) | 74.09% | 74.48% | 86.91% | 85.25% | 88.16% |
+| 9 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/idscribe-v1.jsonl) | 70.70% | 71.48% | 74.35% | 84.08% | 86.95% |
+| 10 | [OpenGlyph-Omni (Long20k)](entries/openglyph-omni.jsonl) | 69.01% | 69.01% | 69.01% | 82.06% | 86.39% |
+| 11 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 60.35% | 63.48% | 76.11% | 80.39% |
+| 12 | [Claude Opus 5.5](entries/claude-opus-5-5.jsonl) | 42.84% | 42.84% | 42.84% | 64.01% | 72.39% |
+| 13 | [DeepSeek-V4.1-Flash-1214](entries/deepseek-v4.1-flash-1214.jsonl) | 38.28% | 38.67% | 38.28% | 62.03% | 72.01% |
 
 </details>
 
@@ -48,14 +52,16 @@
 | Rank | Model · predictions | Either source | zi.tools | BabelStone |
 | ---: | :--- | ---: | ---: | ---: |
 | 1 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | **96.58%** | **96.58%** | 79.12% |
-| 2 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 94.65% | 94.28% | 79.05% |
-| 2 | [han2ids v0.13 (reranked)](entries/styles/han2ids-v013-babelstone.jsonl) | 94.65% | 85.96% | 87.37% |
-| 4 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | 93.09% | 77.79% | **92.35%** |
-| 5 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 93.02% | 77.86% | 92.05% |
-| 6 | [han2ids v0.6](entries/styles/han2ids-v06.jsonl) | 92.79% | 77.56% | 91.98% |
-| 7 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 92.57% | 77.41% | 91.83% |
-| 8 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 86.33% | 85.81% | 70.73% |
-| 9 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 83.66% | 80.98% | 72.07% |
+| 2 | [han2ids v0.14-zitools](entries/styles/han2ids-v014-zitools.jsonl) | 95.25% | 94.87% | 79.42% |
+| 2 | [han2ids v0.14 (reranked)](entries/styles/han2ids-v014-babelstone.jsonl) | 95.25% | 86.40% | 87.89% |
+| 4 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 94.65% | 94.28% | 79.05% |
+| 4 | [han2ids v0.13 (reranked)](entries/styles/han2ids-v013-babelstone.jsonl) | 94.65% | 85.96% | 87.37% |
+| 6 | [han2ids v0.7 (two views)](entries/styles/han2ids-v07-pooled.jsonl) | 93.09% | 77.79% | **92.35%** |
+| 7 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 93.02% | 77.86% | 92.05% |
+| 8 | [han2ids v0.6](entries/styles/han2ids-v06.jsonl) | 92.79% | 77.56% | 91.98% |
+| 9 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 92.57% | 77.41% | 91.83% |
+| 10 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 86.33% | 85.81% | 70.73% |
+| 11 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 83.66% | 80.98% | 72.07% |
 
 <details>
 <summary>BabelStone v1</summary>
@@ -66,11 +72,13 @@
 | 2 | [han2ids v0.5](entries/styles/han2ids-v05.jsonl) | 92.05% | 92.05% | 95.99% | 95.28% | 96.31% |
 | 3 | [han2ids v0.6](entries/styles/han2ids-v06.jsonl) | 91.98% | 91.98% | 96.29% | **95.51%** | **96.43%** |
 | 4 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 91.83% | 91.83% | 96.51% | 95.23% | 96.28% |
-| 5 | [han2ids v0.13 (reranked)](entries/styles/han2ids-v013-babelstone.jsonl) | 87.37% | 87.37% | 91.08% | 92.87% | 94.44% |
-| 6 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 79.12% | 79.27% | 81.05% | 88.87% | 91.58% |
-| 7 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 79.05% | 91.08% | 88.59% | 91.55% |
-| 8 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 72.07% | 72.07% | 72.07% | 84.58% | 88.59% |
-| 9 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 70.73% | 72.88% | 82.99% | 86.56% |
+| 5 | [han2ids v0.14 (reranked)](entries/styles/han2ids-v014-babelstone.jsonl) | 87.89% | 87.89% | 91.23% | 93.12% | 94.62% |
+| 6 | [han2ids v0.13 (reranked)](entries/styles/han2ids-v013-babelstone.jsonl) | 87.37% | 87.37% | 91.08% | 92.87% | 94.44% |
+| 7 | [han2ids v0.14-zitools](entries/styles/han2ids-v014-zitools.jsonl) | 79.42% | 79.42% | 91.23% | 88.84% | 91.73% |
+| 8 | [IDScribe v1.0.0 (Kushim-Jiang)](entries/styles/idscribe-v1.jsonl) | 79.12% | 79.27% | 81.05% | 88.87% | 91.58% |
+| 9 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 79.05% | 91.08% | 88.59% | 91.55% |
+| 10 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 72.07% | 72.07% | 72.07% | 84.58% | 88.59% |
+| 11 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 70.73% | 72.88% | 82.99% | 86.56% |
 
 </details>
 
@@ -83,9 +91,10 @@
 | 2 | [han2ids v0.12-zitools](entries/stroke-chain/han2ids-v012-zitools.jsonl) | 26.19% | 0.00% | **45.83%** | **50.93%** | 0.00% | 26.19% | 30.19% | 31.90% |
 | 2 | [ids-ocr vitnest2 (Kushim-Jiang)](entries/stroke-chain/vitnest2.jsonl) | 26.19% | **47.78%** | 10.00% | 47.22% | **3.92%** | **27.14%** | **59.53%** | **89.52%** |
 | 5 | [han2ids v0.11-zitools](entries/stroke-chain/han2ids-v011-zitools.jsonl) | 25.71% | 0.00% | 45.00% | 50.00% | 0.00% | 25.71% | 26.15% | 26.67% |
-| 6 | [DeepSeek-V4.1-Flash-1214](entries/stroke-chain/deepseek-v4.1-flash-1214.jsonl) | 6.67% | 14.44% | 0.83% | 11.11% | 1.96% | 6.67% | 25.98% | 37.14% |
-| 7 | [OpenGlyph-Omni (Long20k)](entries/stroke-chain/openglyph-omni.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
-| 7 | [han2ids v0.7](entries/stroke-chain/han2ids-v07.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 5 | [han2ids v0.14-zitools](entries/stroke-chain/han2ids-v014-zitools.jsonl) | 25.71% | 0.00% | 45.00% | 50.00% | 0.00% | 25.71% | 28.53% | 30.00% |
+| 7 | [DeepSeek-V4.1-Flash-1214](entries/stroke-chain/deepseek-v4.1-flash-1214.jsonl) | 6.67% | 14.44% | 0.83% | 11.11% | 1.96% | 6.67% | 25.98% | 37.14% |
+| 8 | [OpenGlyph-Omni (Long20k)](entries/stroke-chain/openglyph-omni.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 8 | [han2ids v0.7](entries/stroke-chain/han2ids-v07.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
 
 <!-- /standings -->
 
@@ -162,6 +171,7 @@ cmp rebuilt.tsv benchmark/zitools-lv1.tsv
 ## Run notes
 
 - **han2ids v0.7 and v0.13-zitools** · [v0.7 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.7.0) and [v0.13 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.13.0-zitools). Single padded view, unified readings, no adapters. The models share training font families with this set. Character overlap across all training stages is uncertain. The [v0.13 trainer](../scripts/train_zitools.py) assigns all 887 benchmark characters to the test split and builds its token vocabulary from lv1, including held-out labels.
+- **han2ids v0.14-zitools and v0.14 (reranked)** · The [recorded runs](entries/han2ids-v014-zitools.run.json) used the [v0.14 soup weights](https://github.com/mkpoli/han2ids/releases/tag/v0.14.0-zitools), a single padded view, the zi.tools prefix, unified readings and no adapters. The reranked entry applies the [BabelStone reranker](../docs/zitools.md#babelstone-reranking) to the same beams. The [trainer](../scripts/train_zitools.py) holds out the test characters and their unified spellings. Training font overlap and uncertainty about earlier training apply as for v0.13-zitools. Use the [v0.13 reranking commands](#han2ids-v013-reranked) with `--checkpoint models/han2ids-v0.14-zitools-soup.pt`, `--batch-size 64` and `--threads 4`.
 - **han2ids v0.7 (two views)** · The [recorded runs](entries/han2ids-v07-pooled.run.json) with [v0.7 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.7.0) average token probabilities across the original view and an ink crop with an 8% margin when available. The search keeps up to five active beams and sums the probabilities of completed beams with equivalent same-axis trees after unification. Each group retains one spelling, so fewer than five candidates can remain and an exact spelling can disappear. Use the v0.7 command below with `--decode beam5-pooled` in place of `--no-tta --decode beam5-batched` and a new output directory.
 - **han2ids v0.5 and PP-OCRv6** · Original [candidate runs](results/candidates/runs/) with [settings and exposure notes](RESULTS.md#ranked-candidates). The [v0.5 checkpoint](https://github.com/mkpoli/han2ids/releases/tag/v0.5.0) uses five beams on one view for the style competition. The [archived greedy run](results/styles/runs/styles-han-v05/run.json) has a separate score. [PP-OCRv6](results/styles/runs/styles-glyphstudio/) uses the GlyphStudio 0.1.0 ensemble. Its training overlap is unknown.
 - **IDScribe v1.0.0** · Kushim-Jiang's [archived distribution and evaluation details](RESULTS.md), checkpoint `compactStruct_best.pt`, shipped grammar beam 8, first five outputs. The clean submission uses the matching rows of the larger clean run. The styles submission uses the paired style run. Training overlap is unknown.

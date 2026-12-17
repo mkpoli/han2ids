@@ -1,0 +1,74 @@
+{
+  "revision": "d631af9405c8982d8bcd9a5b8ee1f07cf18d85bd",
+  "system": "han2ids",
+  "runner_sha256": "a28a59b93b626e7750077268e24a0cd5cc1dd2260b14d1879be986dbb7bc7157",
+  "software": {
+    "python": "3.14.0",
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "Pillow": "13.0.0",
+    "timm": "1.0.31",
+    "onnxruntime": "1.31.1",
+    "torchvision": "0.29.2",
+    "safetensors": "0.8.0"
+  },
+  "settings": {
+    "device_requested": "cuda",
+    "gpu_index": 0,
+    "batch_size": 64,
+    "threads": 4,
+    "decode": "beam5-batched",
+    "tta": false,
+    "dialect": "zitools",
+    "reading": "unified",
+    "concurrency": "single-process, serial batches"
+  },
+  "files_sha256": {
+    "models/han2ids-v0.14-zitools-soup.pt": "8fe443e54bb41828d3431cf4f31016109616dbf4af9f64407ac606fc235c5287",
+    "src/han2ids/infer.py": "b0206ea6aafeb0b4c8a385ec2aae3c64bde3cc7d18b0fd57b2bdd4ddad64196e",
+    "src/han2ids/model.py": "666cd9e3c9288b218599506a907adf462d0acdb668b954ee3b5aa01571e4d5ad",
+    "src/han2ids/grammar.py": "e92b42068857a760f8712e0b934cd864ebf93dc4d4cfa630b9a5f166a03853a4",
+    "src/han2ids/tokenizer.py": "3492fd2df5076f2530e6d8aee38f4be2a0f45f3851305a0c46228b747d87aa4d",
+    "src/han2ids/tree.py": "1ec01bc79575963217b35d51f8e108df0ea0aac637d2346edf059ed12f1d118e",
+    "src/han2ids/dialects.py": "e7d7a0683df7e6743a65b808306f9ce5438e4912ed028786b562c569f34ca2c8",
+    "src/han2ids/forms.py": "7c7fef0a77e05444ee8ece29d83908bbd8d0636f5788bc128080da4213e2618e",
+    "src/han2ids/unified-forms.tsv": "8f489ea57b17177863bcf7a2d64577c43528237458c750ef710948d4a353cb34",
+    "benchmark/rerank.py": "4e5cd698f62d30870ffc5a0269fa880641fa4f7c70759a67a79091c4dc2b0111",
+    "src/han2ids/rerank.py": "853aa6edaf910ca3e75715cf9da1409b45945e17081136ec35514bd055efe1be",
+    "src/han2ids/babelstone-rerank.tsv": "1fdd16ffc53cb8abf53212729c689a7f99d6d74d56054be32bfd78ec066fee0a"
+  },
+  "tracks": {
+    "clean": {
+      "samples": 477,
+      "manifest_sha256": "e93587b92dd0af5870e06f7dbec4921ba11e37ce2ab0226ff462c43974455d87",
+      "inference_sha256": "84d294a3ef7118af8587921d4ca1c53f1ded22f8529917ed79a1c675acc1e247",
+      "predictions_sha256": "e70da72cbb0a295c5d7a974e7f692270b5f70430569492f1c91e193087acd6b7",
+      "reranked_predictions_sha256": "8a07f21a9ae8d98ea14c5064400eda5c7c050801cea50d7b4a6a40ad9d81d4d3",
+      "final_execution": {
+        "device": "cuda",
+        "warnings": []
+      }
+    },
+    "styles": {
+      "samples": 1346,
+      "manifest_sha256": "92320e61b3df88bbaa8d7641db8f59753b17870b451410af04758035ce269dd7",
+      "inference_sha256": "c8147efc73248a4e67a396a6e4463d5c265548733bad092586c42e25dc8a232a",
+      "predictions_sha256": "ddae881dbf882433ba5b39513e58f4303904c1866613be401be1e274627ea930",
+      "reranked_predictions_sha256": "986548d489061580ce718565704600aa23ee59b07510186a8baf0ef41a4a5315",
+      "final_execution": {
+        "device": "cuda",
+        "warnings": []
+      }
+    },
+    "stroke-chain": {
+      "samples": 210,
+      "manifest_sha256": "f7d6309334afe1e7e324750d8ec1112a828eb1fa21bc2a56b0ac0294abe26eb7",
+      "inference_sha256": "13e3d117744a50e3078b3e0169a9a8cc273f38ad3f98d71fa54bfca6863a3a73",
+      "predictions_sha256": "9151fe6081babe191699da61242f20328bc78a86f9ef3343ff8eddbe2a14c108",
+      "final_execution": {
+        "device": "cuda",
+        "warnings": []
+      }
+    }
+  }
+}

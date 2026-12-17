@@ -6,5 +6,6 @@
   "ids-ocr vitnest2 (Kushim-Jiang)": "entries/stroke-chain/vitnest2.jsonl",
   "OpenGlyph-Omni (Long20k)": "entries/stroke-chain/openglyph-omni.jsonl",
   "DeepSeek-V4.1-Flash-1214": "entries/stroke-chain/deepseek-v4.1-flash-1214.jsonl",
-  "han2ids v0.7": "entries/stroke-chain/han2ids-v07.jsonl"
+  "han2ids v0.7": "entries/stroke-chain/han2ids-v07.jsonl",
+  "han2ids v0.14-zitools": "entries/stroke-chain/han2ids-v014-zitools.jsonl"
 }

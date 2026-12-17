@@ -7,5 +7,7 @@
   "han2ids v0.7 (two views)": "entries/styles/han2ids-v07-pooled.jsonl",
   "OpenGlyph-Omni (Long20k)": "entries/styles/openglyph-omni.jsonl",
   "han2ids v0.13 (reranked)": "entries/styles/han2ids-v013-babelstone.jsonl",
-  "han2ids v0.6": "entries/styles/han2ids-v06.jsonl"
+  "han2ids v0.6": "entries/styles/han2ids-v06.jsonl",
+  "han2ids v0.14-zitools": "entries/styles/han2ids-v014-zitools.jsonl",
+  "han2ids v0.14 (reranked)": "entries/styles/han2ids-v014-babelstone.jsonl"
 }

@@ -10,11 +10,11 @@ The row groups identify the reference convention. Normalization, decoder setting
 | --- | --- |
 | han2ids v0.6 | Six [v0.6](../../LEADERBOARD.md#han2ids-v06) runs with five beams on one padded view. Both references and predictions use [unified forms](../../../src/han2ids/forms.py). |
 | han2ids v0.7 through v0.10 | Five beams, unified readings, up to 24 tokens. The v0.8 and v0.9 columns use the clean checkpoints. |
-| han2ids v0.11 through v0.13 | Seven zi.tools tracks each. v0.12 and v0.13 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. |
+| han2ids v0.11 through v0.14 | Seven zi.tools tracks and four book-crop tracks each. On the zi.tools tracks, v0.12 through v0.14 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 column uses the soup checkpoint. |
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
 | ids-ocr vitnest2 | Four tracks scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
 
-For example, v0.13 scores 80.10% normalized and 77.80% raw on CJK Extension J. The table shows the reported result with the archive’s raw value below it when the numbers differ. For v0.13, raw means unified component forms before zi.tools conversion. The [zi.tools guide](../../../docs/zitools.md) describes the output notation.
+For example, v0.13 scores 80.10% normalized and 77.80% raw on CJK Extension J. The table shows the reported result with the archive’s raw value below it when the numbers differ. For v0.13 and v0.14, raw means unified component forms before zi.tools conversion. The [zi.tools guide](../../../docs/zitools.md) describes the output notation.
 
 ## v0.6 image overlap
 
@@ -37,7 +37,7 @@ The project’s December 2026 aggregate snapshots cover 19 tracks and 29,978 ima
 
 | Snapshot | SHA-256 |
 | --- | --- |
-| han2ids | `acedeb3983e572eebfe7316587783c66d8651aef26c5f80525e8c5fa766709f3` |
+| han2ids | `04a0a9e2f897bb96a91c6a97a4a30465625dcc3b75e7877bda12889342b67277` |
 | External readers | `482ee0a4ee65b7478e581dd7cca03cb2ffe16183b1f89c28dcc8a15530b0010b` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
