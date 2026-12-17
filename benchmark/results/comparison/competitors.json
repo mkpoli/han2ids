@@ -173,6 +173,18 @@
     "evidence-crops-1000": {
       "exact": 18.0,
       "top5": 21.8
+    },
+    "tongjia-crops": {
+      "exact": 20.93,
+      "top5": 27.52
+    },
+    "tongjia-unencoded": {
+      "exact": 14.84,
+      "top5": 20.78
+    },
+    "chuanchao-crops": {
+      "exact": 77.09,
+      "top5": 82.75
     }
   }
 }

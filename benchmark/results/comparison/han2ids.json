@@ -581,6 +581,21 @@
             "top5": 95.0
           }
         }
+      },
+      "tongjia-crops": {
+        "n": 5266,
+        "exact": 48.39,
+        "top5": 61.45
+      },
+      "tongjia-unencoded": {
+        "n": 640,
+        "exact": 35.47,
+        "top5": 44.53
+      },
+      "chuanchao-crops": {
+        "n": 1362,
+        "exact": 50.29,
+        "top5": 64.76
       }
     },
     "v0.9-clean": {
@@ -776,6 +791,21 @@
             "top5": 95.0
           }
         }
+      },
+      "tongjia-crops": {
+        "n": 5266,
+        "exact": 78.47,
+        "top5": 88.11
+      },
+      "tongjia-unencoded": {
+        "n": 640,
+        "exact": 48.28,
+        "top5": 62.03
+      },
+      "chuanchao-crops": {
+        "n": 1362,
+        "exact": 71.73,
+        "top5": 83.26
       }
     },
     "v0.10": {
@@ -971,6 +1001,21 @@
             "top5": 95.0
           }
         }
+      },
+      "tongjia-crops": {
+        "n": 5266,
+        "exact": 81.83,
+        "top5": 90.07
+      },
+      "tongjia-unencoded": {
+        "n": 640,
+        "exact": 52.34,
+        "top5": 63.91
+      },
+      "chuanchao-crops": {
+        "n": 1362,
+        "exact": 77.68,
+        "top5": 86.93
       }
     },
     "v0.11-zitools": {
@@ -1008,6 +1053,21 @@
         "n": 1000,
         "exact": 37.7,
         "top5": 51.1
+      },
+      "tongjia-crops": {
+        "n": 5266,
+        "exact": 84.49,
+        "top5": 91.44
+      },
+      "tongjia-unencoded": {
+        "n": 640,
+        "exact": 55.78,
+        "top5": 66.56
+      },
+      "chuanchao-crops": {
+        "n": 1362,
+        "exact": 80.03,
+        "top5": 89.28
       }
     },
     "v0.12-zitools": {
@@ -1052,6 +1112,21 @@
         "exact": 38.2,
         "raw_exact": 37.9,
         "top5": 52.0
+      },
+      "tongjia-crops": {
+        "n": 5266,
+        "exact": 85.38,
+        "top5": 91.91
+      },
+      "tongjia-unencoded": {
+        "n": 640,
+        "exact": 56.72,
+        "top5": 66.56
+      },
+      "chuanchao-crops": {
+        "n": 1362,
+        "exact": 81.86,
+        "top5": 89.65
       }
     },
     "v0.13-zitools": {
