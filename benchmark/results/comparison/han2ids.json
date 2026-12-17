@@ -1227,23 +1227,23 @@
     "v0.14-zitools": {
       "tongjia-crops": {
         "n": 5266,
-        "exact": 86.59,
-        "top5": 93.11
+        "exact": 88.04,
+        "top5": 93.54
       },
       "tongjia-unencoded": {
         "n": 640,
-        "exact": 60.0,
-        "top5": 71.09
+        "exact": 61.25,
+        "top5": 72.19
       },
       "chuanchao-crops": {
         "n": 1362,
-        "exact": 82.82,
-        "top5": 90.82
+        "exact": 84.73,
+        "top5": 91.63
       },
       "gongkui-woodblock": {
         "n": 4339,
-        "exact": 35.17,
-        "top5": 45.89
+        "exact": 32.86,
+        "top5": 43.67
       }
     }
   }
