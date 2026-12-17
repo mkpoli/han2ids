@@ -111,11 +111,18 @@ class OnnxCleanup(nn.Module):
         # 1. Small isolated speckles / woodblock dust
         speck = ink & (extent < self.min_component_px)
 
-        # 2. Woodblock 界欄 (thin vertical/horizontal border rule lines disconnected from the glyph)
+        # 2. Woodblock 界欄 (thin vertical/horizontal border rule lines disconnected from the glyph).
+        # Keep rule detection strictly in the outer edge on clean digital fonts so Song-style 一/丨 strokes
+        # inside the glyph body are never touched; allow inset vertical rules only when paper is shaded/grained
+        # or the bar reaches nearly the full frame height (> 0.75).
         col_frac = ink.to(g.dtype).mean(dim=2, keepdim=True)
-        tall_col = F.max_pool2d(col_frac, kernel_size=(1, 7), stride=1, padding=(0, 3)) > 0.55
-        v_rule = ink & tall_col & (span_x <= 8.0) & ((max_x <= 52.0) | (min_x >= self.size - 53.0))
-        h_rule = ink & (span_y <= 8.0) & (span_x >= 12.0) & ((max_y <= 26.0) | (min_y >= self.size - 27.0))
+        tall_col = F.max_pool2d(col_frac, kernel_size=(1, 7), stride=1, padding=(0, 3)) > 0.72
+        v_rule = ink & tall_col & (span_x <= 7.0) & ((max_x <= 52.0) | (min_x >= self.size - 53.0))
+        row_frac = ink.to(g.dtype).mean(dim=3, keepdim=True)
+        wide_row = F.max_pool2d(row_frac, kernel_size=(7, 1), stride=1, padding=(3, 0)) > 0.78
+        h_edge_rule = (span_y <= 5.0) & (span_x >= 12.0) & ((max_y <= 9.0) | (min_y >= self.size - 10.0))
+        h_full_rule = wide_row & (span_y <= 7.0) & ((max_y <= 18.0) | (min_y >= self.size - 19.0))
+        h_rule = ink & (h_edge_rule | h_full_rule)
 
         # 3. Border-clipped neighbor intrusions confined strictly inside the propagation radius (< despeckle_passes)
         # so connected glyph strokes touching the frame edge (like tight-cropped 辦) are never clipped.
