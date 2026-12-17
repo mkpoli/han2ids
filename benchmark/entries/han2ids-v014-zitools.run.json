@@ -47,7 +47,8 @@
       "final_execution": {
         "device": "cuda",
         "warnings": []
-      }
+      },
+      "reranked_sha256": "b8679028bdad2f3b032a5282c32bb1f9bf323dd264b83e8f5fc9557df428f69d"
     },
     "styles": {
       "samples": 1346,
@@ -58,7 +59,8 @@
       "final_execution": {
         "device": "cuda",
         "warnings": []
-      }
+      },
+      "reranked_sha256": "9c49879a6fc1496e6f8f9f8d4e4c2ad05e68922c07db4950964f96c3d206cf69"
     },
     "stroke-chain": {
       "samples": 210,
