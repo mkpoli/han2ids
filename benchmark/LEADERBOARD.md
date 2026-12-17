@@ -78,8 +78,13 @@
 
 | Rank | Model · predictions | Exact (lv1) | Pure | Embedded | Attested | Synthetic | Normalized | Chain sim | Valid #() |
 | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | [han2ids v0.13-zitools](entries/stroke-chain/han2ids-v013-zitools.jsonl) | **26.19%** | **0.00%** | **45.83%** | **50.93%** | **0.00%** | **26.19%** | **29.24%** | **30.95%** |
-| 2 | [han2ids v0.7](entries/stroke-chain/han2ids-v07.jsonl) | 0.00% | **0.00%** | 0.00% | 0.00% | **0.00%** | 0.00% | 0.00% | 0.00% |
+| 1 | [PP-OCRv6 Hanzi IDS (fang718)](entries/stroke-chain/ppocrv6.jsonl) | **27.14%** | 8.89% | 40.83% | 49.07% | **3.92%** | **27.14%** | 46.73% | 57.14% |
+| 2 | [han2ids v0.13-zitools](entries/stroke-chain/han2ids-v013-zitools.jsonl) | 26.19% | 0.00% | **45.83%** | **50.93%** | 0.00% | 26.19% | 29.24% | 30.95% |
+| 2 | [han2ids v0.12-zitools](entries/stroke-chain/han2ids-v012-zitools.jsonl) | 26.19% | 0.00% | **45.83%** | **50.93%** | 0.00% | 26.19% | 30.19% | 31.90% |
+| 2 | [ids-ocr vitnest2 (Kushim-Jiang)](entries/stroke-chain/vitnest2.jsonl) | 26.19% | **47.78%** | 10.00% | 47.22% | **3.92%** | **27.14%** | **59.53%** | **89.52%** |
+| 5 | [han2ids v0.11-zitools](entries/stroke-chain/han2ids-v011-zitools.jsonl) | 25.71% | 0.00% | 45.00% | 50.00% | 0.00% | 25.71% | 26.15% | 26.67% |
+| 6 | [OpenGlyph-Omni (Long20k)](entries/stroke-chain/openglyph-omni.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 6 | [han2ids v0.7](entries/stroke-chain/han2ids-v07.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
 
 <!-- /standings -->
 
