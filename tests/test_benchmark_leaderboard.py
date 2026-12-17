@@ -15,7 +15,7 @@ class LeaderboardTests(unittest.TestCase):
         published = RESULTS.parents[1] / "demo/static/leaderboard-sources-v1.json"
         boards = json.loads(published.read_text(encoding="utf-8"))
         guide = (RESULTS.parent / "LEADERBOARD.md").read_text(encoding="utf-8")
-        self.assertEqual(set(boards), {"clean", "styles"})
+        self.assertEqual(set(boards), {"clean", "styles", "stroke-chain"})
         for track, counts in (("clean", (477, 256)), ("styles", (1346, 673))):
             with self.subTest(track=track):
                 board = standings(track)
@@ -61,7 +61,8 @@ class LeaderboardTests(unittest.TestCase):
     def test_v06_submissions_preserve_archived_candidates(self):
         root = RESULTS.parent
         run = json.loads((root / "entries/han2ids-v06.run.json").read_bytes())
-        for track, spec in TRACKS.items():
+        for track in ("clean", "styles"):
+            spec = TRACKS[track]
             with self.subTest(track=track):
                 meta = run["tracks"][track]
                 source = meta.get("subset_of", meta)

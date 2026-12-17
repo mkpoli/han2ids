@@ -74,6 +74,13 @@
 
 </details>
 
+### Stroke chains · 210 images · 105 glyphs (pure + embedded)
+
+| Rank | Model · predictions | Exact (lv1) | Pure | Embedded | Attested | Synthetic | Normalized | Chain sim | Valid #() |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | [han2ids v0.13-zitools](entries/stroke-chain/han2ids-v013-zitools.jsonl) | **26.19%** | **0.00%** | **45.83%** | **50.93%** | **0.00%** | **26.19%** | **29.24%** | **30.95%** |
+| 2 | [han2ids v0.7](entries/stroke-chain/han2ids-v07.jsonl) | 0.00% | **0.00%** | 0.00% | 0.00% | **0.00%** | 0.00% | 0.00% | 0.00% |
+
 <!-- /standings -->
 
 ## Run the benchmark
@@ -87,11 +94,14 @@ python3 -m benchmark.leaderboard score benchmark/entries/idscribe-v1.jsonl
 
 The first command verifies the input manifest and each PNG against SHA-256 hashes, then writes the images and `challenge/inputs.jsonl` to a new directory. The second reports exact match and top-five recall under `comparison` for each source and their union. The `scores` field contains the original BabelStone v1 measures.
 
-For matched styles, select the same track during preparation and scoring.
+For matched styles or stroke chains, select the same track during preparation and scoring.
 
 ```sh
 python3 -m benchmark.leaderboard prepare --track styles challenge-styles
 python3 -m benchmark.leaderboard score --track styles benchmark/entries/styles/idscribe-v1.jsonl
+
+python3 -m benchmark.leaderboard prepare --track stroke-chain challenge-stroke-chain
+python3 -m benchmark.leaderboard score --track stroke-chain benchmark/entries/stroke-chain/han2ids-v013-zitools.jsonl
 ```
 
 Give your recognizer only the pixels listed in the chosen input manifest. Copy the opaque sample ID to your output. Write one UTF-8 JSON object per line in `predictions.jsonl`, with one to five ranked IDS strings or an explicit failure. These are two possible outputs for the first image.
@@ -133,6 +143,8 @@ The comparison (`ids-ocr-sources-v1`) scores fixed predictions from the `ids-ocr
 The sources differ for 44 of 256 clean characters and 124 of 673 other-style characters. Primary readings can differ from regional font forms. Three zi.tools labels (身, 𦣝, 𪠈) use extended notation that some readers cannot emit.
 
 The [extractor](../scripts/build_zitools_references.py) uses the [training loader](../scripts/train_v9.py) to select the first lv1 decomposition and remove source annotations. It preserves stroke chains and operator parameters. The comparison uses submitted strings unchanged, so each reader’s decoding and conversion choices affect its scores.
+
+The stroke-chain track (`ids-ocr-stroke-chain-v1`) evaluates `yi-bai/ids` `lv1` `#(...)` stroke-chain generation across 210 images of 105 distinct glyphs (each rendered in serif and sans): 24 attested pure stroke-chain characters and 30 attested embedded stroke-chain characters rendered in Noto Serif/Sans CJK SC, paired with 21 novel unencoded pure stroke chains and 30 novel unencoded embedded stroke-chain compositions rendered with `han-compose`. Primary ranking uses strict `yi-bai/ids` `lv1` exact match (`Exact (lv1)`), averaged per glyph across styles. Secondary columns report the `Pure` / `Embedded` and `Attested` / `Synthetic` exact-match breakdowns, stroke-lookalike normalized exact match (`Normalized`, mapping CJK Strokes block / box-drawing / ASCII / Bopomofo equivalents inside `#(...)` and flattening same-axis IDC nesting), normalized `#(...)` edit similarity (`Chain sim`), and the rate of syntactically valid `#(...)` outputs (`Valid #()`).
 
 To verify the subset, install the training dependencies and use Yi Bai’s [pinned snapshot](../docs/zitools.md#rebuild-the-rule-table) (copyright 2021, [MIT](../LICENSES/yi-bai-ids-MIT.txt)).
 
