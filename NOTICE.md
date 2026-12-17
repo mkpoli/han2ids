@@ -21,11 +21,11 @@ The demo's character lookup, the BabelStone reranking table and the benchmark's
 `benchmark/zitools-lv1.tsv` use Yi Bai's IDS dataset,
 MIT, Copyright (c) 2021 Yi Bai. See `LICENSES/yi-bai-ids-MIT.txt`. `demo/static/data/README.md` lists the tables and their hashes.
 
-From v0.10, the weights are also trained on glyph images from the HNG basic dataset
+The v0.6 weights, the LoRA adapters and all weights from v0.9 are also trained on glyph images from the HNG basic dataset
 (漢字字体規範史データセット, <https://github.com/chise/hng-basic-data>), CC BY-SA 4.0 or GPL-2.0-or-later,
-and on handwriting drawn from the stroke medians in MakeMeAHanzi's `graphics.txt`
+and the weights from v0.10 on handwriting drawn from the stroke medians in MakeMeAHanzi's `graphics.txt`
 (<https://github.com/skishore/makemeahanzi>), derived from Arphic PL KaitiM GB and Arphic PL UKai
-under the Arphic Public License. Their labels include Yi Bai's IDS dataset from v0.8-superset.
+under the Arphic Public License. The labels include Yi Bai's IDS dataset from v0.8-superset.
 
 The benchmark evaluator's assigned-character ranges are derived from Unicode 17.0.0
 `UnicodeData.txt`, © 1991–2026 Unicode, Inc., under the Unicode License v3; see
