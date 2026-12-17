@@ -359,6 +359,10 @@ class SharpRenderer:
                 p = Path(file).expanduser()
                 if not p.is_absolute():
                     p = fonts_root / file
+                else:
+                    local_mirror = fonts_root / "style-fonts" / p.name
+                    if local_mirror.exists():
+                        p = local_mirror
                 if not p.exists():
                     continue
                 ft = ImageFont.truetype(str(p), SIZE, index=index)
