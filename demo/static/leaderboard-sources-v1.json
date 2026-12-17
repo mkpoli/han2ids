@@ -522,6 +522,131 @@
     "characters": 105,
     "entries": [
       {
+        "model": "PP-OCRv6 Hanzi IDS (fang718)",
+        "path": "entries/stroke-chain/ppocrv6.jsonl",
+        "sha256": "550f073c60e8db784501a4d6bfb7d8ef93de712fb22478cdd24fe868c47d2414",
+        "scores": {
+          "exact": 27.14,
+          "pure": 8.89,
+          "embedded": 40.83,
+          "attested": 49.07,
+          "synthetic": 3.92,
+          "normalized": 27.14,
+          "top5": 34.29,
+          "chainSim": 46.73,
+          "editSim": 52.91,
+          "chainValid": 57.14
+        },
+        "breakdown": {
+          "overall": {
+            "images": 210,
+            "glyphs": 105,
+            "exact": 27.14,
+            "top5": 34.29,
+            "normalized_exact": 27.14,
+            "normalized_top5": 34.29,
+            "chain_similarity": 46.73,
+            "edit_similarity": 52.91,
+            "chain_valid": 57.14
+          },
+          "splits": {
+            "pure": {
+              "images": 90,
+              "glyphs": 45,
+              "exact": 8.89,
+              "top5": 11.11,
+              "normalized_exact": 8.89,
+              "normalized_top5": 11.11,
+              "chain_similarity": 39.96,
+              "edit_similarity": 35.03,
+              "chain_valid": 56.67
+            },
+            "embedded": {
+              "images": 120,
+              "glyphs": 60,
+              "exact": 40.83,
+              "top5": 51.67,
+              "normalized_exact": 40.83,
+              "normalized_top5": 51.67,
+              "chain_similarity": 51.8,
+              "edit_similarity": 66.33,
+              "chain_valid": 57.5
+            }
+          },
+          "origins": {
+            "attested": {
+              "images": 108,
+              "glyphs": 54,
+              "exact": 49.07,
+              "top5": 57.41,
+              "normalized_exact": 49.07,
+              "normalized_top5": 57.41,
+              "chain_similarity": 67.56,
+              "edit_similarity": 65.06,
+              "chain_valid": 72.22
+            },
+            "synthetic": {
+              "images": 102,
+              "glyphs": 51,
+              "exact": 3.92,
+              "top5": 9.8,
+              "normalized_exact": 3.92,
+              "normalized_top5": 9.8,
+              "chain_similarity": 24.66,
+              "edit_similarity": 40.05,
+              "chain_valid": 41.18
+            }
+          },
+          "cells": {
+            "pure_attested": {
+              "images": 48,
+              "glyphs": 24,
+              "exact": 16.67,
+              "top5": 16.67,
+              "normalized_exact": 16.67,
+              "normalized_top5": 16.67,
+              "chain_similarity": 48.53,
+              "edit_similarity": 40.16,
+              "chain_valid": 56.25
+            },
+            "pure_synthetic": {
+              "images": 42,
+              "glyphs": 21,
+              "exact": 0.0,
+              "top5": 4.76,
+              "normalized_exact": 0.0,
+              "normalized_top5": 4.76,
+              "chain_similarity": 30.17,
+              "edit_similarity": 29.16,
+              "chain_valid": 57.14
+            },
+            "embedded_attested": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 75.0,
+              "top5": 90.0,
+              "normalized_exact": 75.0,
+              "normalized_top5": 90.0,
+              "chain_similarity": 82.79,
+              "edit_similarity": 84.99,
+              "chain_valid": 85.0
+            },
+            "embedded_synthetic": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 6.67,
+              "top5": 13.33,
+              "normalized_exact": 6.67,
+              "normalized_top5": 13.33,
+              "chain_similarity": 20.81,
+              "edit_similarity": 47.67,
+              "chain_valid": 30.0
+            }
+          }
+        },
+        "rank": 1
+      },
+      {
         "model": "han2ids v0.13-zitools",
         "path": "entries/stroke-chain/han2ids-v013-zitools.jsonl",
         "sha256": "7e0a59cf5f8717bdbca1970e2723eae55c3bea9ee05e2712484a503e8b86ef53",
@@ -644,7 +769,507 @@
             }
           }
         },
-        "rank": 1
+        "rank": 2
+      },
+      {
+        "model": "han2ids v0.12-zitools",
+        "path": "entries/stroke-chain/han2ids-v012-zitools.jsonl",
+        "sha256": "d2b0122cdbb822e9647a30930b4b26f91adcfdc3dcda841e037c16d5cd006ad2",
+        "scores": {
+          "exact": 26.19,
+          "pure": 0.0,
+          "embedded": 45.83,
+          "attested": 50.93,
+          "synthetic": 0.0,
+          "normalized": 26.19,
+          "top5": 31.9,
+          "chainSim": 30.19,
+          "editSim": 50.86,
+          "chainValid": 31.9
+        },
+        "breakdown": {
+          "overall": {
+            "images": 210,
+            "glyphs": 105,
+            "exact": 26.19,
+            "top5": 31.9,
+            "normalized_exact": 26.19,
+            "normalized_top5": 31.9,
+            "chain_similarity": 30.19,
+            "edit_similarity": 50.86,
+            "chain_valid": 31.9
+          },
+          "splits": {
+            "pure": {
+              "images": 90,
+              "glyphs": 45,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 4.47,
+              "edit_similarity": 29.79,
+              "chain_valid": 6.67
+            },
+            "embedded": {
+              "images": 120,
+              "glyphs": 60,
+              "exact": 45.83,
+              "top5": 55.83,
+              "normalized_exact": 45.83,
+              "normalized_top5": 55.83,
+              "chain_similarity": 49.48,
+              "edit_similarity": 66.66,
+              "chain_valid": 50.83
+            }
+          },
+          "origins": {
+            "attested": {
+              "images": 108,
+              "glyphs": 54,
+              "exact": 50.93,
+              "top5": 52.78,
+              "normalized_exact": 50.93,
+              "normalized_top5": 52.78,
+              "chain_similarity": 54.28,
+              "edit_similarity": 64.14,
+              "chain_valid": 55.56
+            },
+            "synthetic": {
+              "images": 102,
+              "glyphs": 51,
+              "exact": 0.0,
+              "top5": 9.8,
+              "normalized_exact": 0.0,
+              "normalized_top5": 9.8,
+              "chain_similarity": 4.69,
+              "edit_similarity": 36.8,
+              "chain_valid": 6.86
+            }
+          },
+          "cells": {
+            "pure_attested": {
+              "images": 48,
+              "glyphs": 24,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 5.47,
+              "edit_similarity": 25.83,
+              "chain_valid": 8.33
+            },
+            "pure_synthetic": {
+              "images": 42,
+              "glyphs": 21,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 3.33,
+              "edit_similarity": 34.31,
+              "chain_valid": 4.76
+            },
+            "embedded_attested": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 91.67,
+              "top5": 95.0,
+              "normalized_exact": 91.67,
+              "normalized_top5": 95.0,
+              "chain_similarity": 93.33,
+              "edit_similarity": 94.79,
+              "chain_valid": 93.33
+            },
+            "embedded_synthetic": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 0.0,
+              "top5": 16.67,
+              "normalized_exact": 0.0,
+              "normalized_top5": 16.67,
+              "chain_similarity": 5.63,
+              "edit_similarity": 38.54,
+              "chain_valid": 8.33
+            }
+          }
+        },
+        "rank": 2
+      },
+      {
+        "model": "ids-ocr vitnest2 (Kushim-Jiang)",
+        "path": "entries/stroke-chain/vitnest2.jsonl",
+        "sha256": "03662fd3d1bfcd93e33369f7b1c26c46856ba9c117a1b678d407ef04b3c283e3",
+        "scores": {
+          "exact": 26.19,
+          "pure": 47.78,
+          "embedded": 10.0,
+          "attested": 47.22,
+          "synthetic": 3.92,
+          "normalized": 27.14,
+          "top5": 27.62,
+          "chainSim": 59.53,
+          "editSim": 64.33,
+          "chainValid": 89.52
+        },
+        "breakdown": {
+          "overall": {
+            "images": 210,
+            "glyphs": 105,
+            "exact": 26.19,
+            "top5": 27.62,
+            "normalized_exact": 27.14,
+            "normalized_top5": 28.57,
+            "chain_similarity": 59.53,
+            "edit_similarity": 64.33,
+            "chain_valid": 89.52
+          },
+          "splits": {
+            "pure": {
+              "images": 90,
+              "glyphs": 45,
+              "exact": 47.78,
+              "top5": 47.78,
+              "normalized_exact": 47.78,
+              "normalized_top5": 47.78,
+              "chain_similarity": 73.67,
+              "edit_similarity": 73.33,
+              "chain_valid": 97.78
+            },
+            "embedded": {
+              "images": 120,
+              "glyphs": 60,
+              "exact": 10.0,
+              "top5": 12.5,
+              "normalized_exact": 11.67,
+              "normalized_top5": 14.17,
+              "chain_similarity": 48.92,
+              "edit_similarity": 57.58,
+              "chain_valid": 83.33
+            }
+          },
+          "origins": {
+            "attested": {
+              "images": 108,
+              "glyphs": 54,
+              "exact": 47.22,
+              "top5": 47.22,
+              "normalized_exact": 49.07,
+              "normalized_top5": 49.07,
+              "chain_similarity": 77.8,
+              "edit_similarity": 78.72,
+              "chain_valid": 100.0
+            },
+            "synthetic": {
+              "images": 102,
+              "glyphs": 51,
+              "exact": 3.92,
+              "top5": 6.86,
+              "normalized_exact": 3.92,
+              "normalized_top5": 6.86,
+              "chain_similarity": 40.18,
+              "edit_similarity": 49.09,
+              "chain_valid": 78.43
+            }
+          },
+          "cells": {
+            "pure_attested": {
+              "images": 48,
+              "glyphs": 24,
+              "exact": 89.58,
+              "top5": 89.58,
+              "normalized_exact": 89.58,
+              "normalized_top5": 89.58,
+              "chain_similarity": 94.27,
+              "edit_similarity": 94.27,
+              "chain_valid": 100.0
+            },
+            "pure_synthetic": {
+              "images": 42,
+              "glyphs": 21,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 50.12,
+              "edit_similarity": 49.39,
+              "chain_valid": 95.24
+            },
+            "embedded_attested": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 13.33,
+              "top5": 13.33,
+              "normalized_exact": 16.67,
+              "normalized_top5": 16.67,
+              "chain_similarity": 64.62,
+              "edit_similarity": 66.28,
+              "chain_valid": 100.0
+            },
+            "embedded_synthetic": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 6.67,
+              "top5": 11.67,
+              "normalized_exact": 6.67,
+              "normalized_top5": 11.67,
+              "chain_similarity": 33.22,
+              "edit_similarity": 48.87,
+              "chain_valid": 66.67
+            }
+          }
+        },
+        "rank": 2
+      },
+      {
+        "model": "han2ids v0.11-zitools",
+        "path": "entries/stroke-chain/han2ids-v011-zitools.jsonl",
+        "sha256": "de22a06d3b4d75a654a8d5ab621affc754a924a3ff4c435cb305cf9f4e0c60c2",
+        "scores": {
+          "exact": 25.71,
+          "pure": 0.0,
+          "embedded": 45.0,
+          "attested": 50.0,
+          "synthetic": 0.0,
+          "normalized": 25.71,
+          "top5": 29.52,
+          "chainSim": 26.15,
+          "editSim": 47.71,
+          "chainValid": 26.67
+        },
+        "breakdown": {
+          "overall": {
+            "images": 210,
+            "glyphs": 105,
+            "exact": 25.71,
+            "top5": 29.52,
+            "normalized_exact": 25.71,
+            "normalized_top5": 29.52,
+            "chain_similarity": 26.15,
+            "edit_similarity": 47.71,
+            "chain_valid": 26.67
+          },
+          "splits": {
+            "pure": {
+              "images": 90,
+              "glyphs": 45,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 1.01,
+              "edit_similarity": 25.41,
+              "chain_valid": 2.22
+            },
+            "embedded": {
+              "images": 120,
+              "glyphs": 60,
+              "exact": 45.0,
+              "top5": 51.67,
+              "normalized_exact": 45.0,
+              "normalized_top5": 51.67,
+              "chain_similarity": 45.0,
+              "edit_similarity": 64.43,
+              "chain_valid": 45.0
+            }
+          },
+          "origins": {
+            "attested": {
+              "images": 108,
+              "glyphs": 54,
+              "exact": 50.0,
+              "top5": 50.0,
+              "normalized_exact": 50.0,
+              "normalized_top5": 50.0,
+              "chain_similarity": 50.84,
+              "edit_similarity": 62.02,
+              "chain_valid": 51.85
+            },
+            "synthetic": {
+              "images": 102,
+              "glyphs": 51,
+              "exact": 0.0,
+              "top5": 7.84,
+              "normalized_exact": 0.0,
+              "normalized_top5": 7.84,
+              "chain_similarity": 0.0,
+              "edit_similarity": 32.55,
+              "chain_valid": 0.0
+            }
+          },
+          "cells": {
+            "pure_attested": {
+              "images": 48,
+              "glyphs": 24,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 1.89,
+              "edit_similarity": 23.4,
+              "chain_valid": 4.17
+            },
+            "pure_synthetic": {
+              "images": 42,
+              "glyphs": 21,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 0.0,
+              "edit_similarity": 27.7,
+              "chain_valid": 0.0
+            },
+            "embedded_attested": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 90.0,
+              "top5": 90.0,
+              "normalized_exact": 90.0,
+              "normalized_top5": 90.0,
+              "chain_similarity": 90.0,
+              "edit_similarity": 92.92,
+              "chain_valid": 90.0
+            },
+            "embedded_synthetic": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 0.0,
+              "top5": 13.33,
+              "normalized_exact": 0.0,
+              "normalized_top5": 13.33,
+              "chain_similarity": 0.0,
+              "edit_similarity": 35.94,
+              "chain_valid": 0.0
+            }
+          }
+        },
+        "rank": 5
+      },
+      {
+        "model": "OpenGlyph-Omni (Long20k)",
+        "path": "entries/stroke-chain/openglyph-omni.jsonl",
+        "sha256": "14dd73cb7760b1dbbb1ea1272fc81a5f66d405218a9973089b871a31f742518a",
+        "scores": {
+          "exact": 0.0,
+          "pure": 0.0,
+          "embedded": 0.0,
+          "attested": 0.0,
+          "synthetic": 0.0,
+          "normalized": 0.0,
+          "top5": 0.0,
+          "chainSim": 0.0,
+          "editSim": 29.63,
+          "chainValid": 0.0
+        },
+        "breakdown": {
+          "overall": {
+            "images": 210,
+            "glyphs": 105,
+            "exact": 0.0,
+            "top5": 0.0,
+            "normalized_exact": 0.0,
+            "normalized_top5": 0.0,
+            "chain_similarity": 0.0,
+            "edit_similarity": 29.63,
+            "chain_valid": 0.0
+          },
+          "splits": {
+            "pure": {
+              "images": 90,
+              "glyphs": 45,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 0.0,
+              "edit_similarity": 26.52,
+              "chain_valid": 0.0
+            },
+            "embedded": {
+              "images": 120,
+              "glyphs": 60,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 0.0,
+              "edit_similarity": 31.97,
+              "chain_valid": 0.0
+            }
+          },
+          "origins": {
+            "attested": {
+              "images": 108,
+              "glyphs": 54,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 0.0,
+              "edit_similarity": 27.2,
+              "chain_valid": 0.0
+            },
+            "synthetic": {
+              "images": 102,
+              "glyphs": 51,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 0.0,
+              "edit_similarity": 32.21,
+              "chain_valid": 0.0
+            }
+          },
+          "cells": {
+            "pure_attested": {
+              "images": 48,
+              "glyphs": 24,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 0.0,
+              "edit_similarity": 25.95,
+              "chain_valid": 0.0
+            },
+            "pure_synthetic": {
+              "images": 42,
+              "glyphs": 21,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 0.0,
+              "edit_similarity": 27.17,
+              "chain_valid": 0.0
+            },
+            "embedded_attested": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 0.0,
+              "edit_similarity": 28.21,
+              "chain_valid": 0.0
+            },
+            "embedded_synthetic": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 0.0,
+              "edit_similarity": 35.73,
+              "chain_valid": 0.0
+            }
+          }
+        },
+        "rank": 6
       },
       {
         "model": "han2ids v0.7",
@@ -769,7 +1394,7 @@
             }
           }
         },
-        "rank": 2
+        "rank": 6
       }
     ]
   }
