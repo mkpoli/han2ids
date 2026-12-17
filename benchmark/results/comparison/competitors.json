@@ -153,6 +153,10 @@
     "chuanchao-crops": {
       "exact": 71.37,
       "top5": 80.98
+    },
+    "gongkui-woodblock": {
+      "exact": 0.05,
+      "top5": 0.05
     }
   },
   "vitnest2": {
@@ -185,6 +189,10 @@
     "chuanchao-crops": {
       "exact": 77.09,
       "top5": 82.75
+    },
+    "gongkui-woodblock": {
+      "exact": 0.69,
+      "top5": 1.18
     }
   }
 }
