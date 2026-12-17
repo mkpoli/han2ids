@@ -85,6 +85,43 @@ def test_gray_canvas_strokes_stretch_to_black_and_blank_stays_white() -> None:
     assert out_blank.min() > 250
 
 
+def test_woodblock_border_rules_intrusions_and_grain_are_cleaned() -> None:
+    mod = OnnxCleanup().eval()
+    rng = np.random.default_rng(7)
+    # Grained woodblock paper background (180..235)
+    arr = rng.integers(180, 236, size=(224, 224), dtype=np.uint8)
+    # Central character (a connected 囗 box spanning 64..160 so it must NOT be erased)
+    arr[56:68, 64:160] = 20
+    arr[156:168, 64:160] = 20
+    arr[56:168, 64:76] = 20
+    arr[56:168, 148:160] = 20
+    # Left vertical 界欄 inset at x=34..38 (letterboxed portrait crop)
+    arr[12:212, 34:38] = 15
+    # Bottom dashed horizontal 界欄 at y=210..214
+    arr[210:214, 40:68] = 20
+    arr[210:214, 96:124] = 20
+    # Right border-clipped neighbor intrusion at x=212..224
+    arr[90:120, 212:224] = 15
+
+    out = _to_u8(mod(_to_tensor(arr)))
+    # Central glyph preserved
+    assert out[62, 112] < 45
+    assert out[112, 70] < 45
+    # Vertical 界欄, dashed bottom 界欄, and right intrusion erased
+    assert out[112, 36] > 240
+    assert out[212, 54] > 240
+    assert out[105, 218] > 240
+    # Grained background cleaned to white
+    assert float((out[10:40, 80:140] > 240).mean()) > 0.95
+
+    # Connected glyph stroke touching x=0 must NOT be clipped by border intrusion removal
+    tight = np.full((224, 224), 255, dtype=np.uint8)
+    tight[80:94, 0:90] = 102
+    out_tight = _to_u8(mod(_to_tensor(tight)))
+    assert out_tight[87, 2] < 25
+    assert out_tight[87, 45] < 25
+
+
 def test_onnx_export_roundtrip(tmp_path) -> None:
     import onnxruntime as ort
 
