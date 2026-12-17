@@ -19,8 +19,8 @@ class OnnxCleanup(nn.Module):
         *,
         cell_size: int = 16,
         ink_cut: float = 0.64,
-        min_component_px: float = 5.5,
-        despeckle_passes: int = 8,
+        min_component_px: float = 6.5,
+        despeckle_passes: int = 16,
     ):
         super().__init__()
         self.size = size
@@ -71,11 +71,22 @@ class OnnxCleanup(nn.Module):
             mu_ink = (g * ink_m).sum(dim=(2, 3), keepdim=True) / ink_cnt
             mu_paper = (g * paper_m).sum(dim=(2, 3), keepdim=True) / paper_cnt
             thresh = 0.5 * (mu_ink + mu_paper)
-        # Smooth levels stretch: exact identity on clean black-on-white fonts (mu_ink <= 0.10, mu_paper >= 0.96),
+        # Measure paper grain/noise on the background side so dirty woodblock paper pulls the
+        # white point down to erase mid-gray foxing, while clean white paper stays an exact identity.
+        paper_m = (g > thresh).to(g.dtype)
+        paper_cnt = paper_m.sum(dim=(2, 3), keepdim=True).clamp(min=1.0)
+        paper_mad = ((g - mu_paper).abs() * paper_m).sum(dim=(2, 3), keepdim=True) / paper_cnt
+        grain_strength = ((paper_mad - 0.02) / 0.06).clamp(0.0, 1.0)
+        shade_strength = ((0.96 - mu_paper) / 0.12).clamp(0.0, 1.0)
+        paper_dirty = torch.maximum(grain_strength, shade_strength)
+
+        # Smooth levels stretch: exact identity on clean black-on-white fonts (mu_ink <= 0.10, clean paper),
         # gentle on anti-aliased low-res fonts, and full black-point stretch on gray canvas strokes (#666-#999).
         ramp = ((mu_ink - 0.10) / 0.15).clamp(0.0, 1.0)
         low = (ramp * (mu_ink - 0.02)).clamp(0.0, 0.75)
-        high = torch.where(mu_paper >= 0.96, torch.ones_like(mu_paper), (mu_paper + 0.03).clamp(0.65, 1.0))
+        span = (mu_paper - mu_ink).clamp(min=0.15)
+        dirty_high = (mu_paper - (0.10 + 0.22 * paper_dirty) * span).clamp(0.50, 0.96)
+        high = torch.where(paper_dirty > 0.05, dirty_high, torch.ones_like(mu_paper))
         denom = (high - low).clamp(min=0.15)
         stretched = ((g - low) / denom).clamp(0.0, 1.0)
         return torch.where(has_contrast, stretched, g)
@@ -89,15 +100,37 @@ class OnnxCleanup(nn.Module):
         state = torch.where(ink4, init_coords, self.bg_fill)
         for _ in range(self.despeckle_passes):
             state = torch.where(ink4, F.max_pool2d(state, kernel_size=3, stride=1, padding=1), self.bg_fill)
-        span_x = state[:, 0:1] + state[:, 1:2] + 1.0
-        span_y = state[:, 2:3] + state[:, 3:4] + 1.0
+        max_x = state[:, 0:1]
+        min_x = -state[:, 1:2]
+        max_y = state[:, 2:3]
+        min_y = -state[:, 3:4]
+        span_x = max_x - min_x + 1.0
+        span_y = max_y - min_y + 1.0
         extent = torch.maximum(span_x, span_y)
+
+        # 1. Small isolated speckles / woodblock dust
         speck = ink & (extent < self.min_component_px)
-        kept_ink = ink & (~speck)
-        # Erase specks plus their 1-px anti-aliased halos, without touching pixels next to kept ink.
-        speck_halo = F.max_pool2d(speck.to(g.dtype), kernel_size=3, stride=1, padding=1) > 0.5
+
+        # 2. Woodblock 界欄 (thin vertical/horizontal border rule lines disconnected from the glyph)
+        col_frac = ink.to(g.dtype).mean(dim=2, keepdim=True)
+        tall_col = F.max_pool2d(col_frac, kernel_size=(1, 7), stride=1, padding=(0, 3)) > 0.55
+        v_rule = ink & tall_col & (span_x <= 8.0) & ((max_x <= 52.0) | (min_x >= self.size - 53.0))
+        h_rule = ink & (span_y <= 8.0) & (span_x >= 12.0) & ((max_y <= 26.0) | (min_y >= self.size - 27.0))
+
+        # 3. Border-clipped neighbor intrusions confined strictly inside the propagation radius (< despeckle_passes)
+        # so connected glyph strokes touching the frame edge (like tight-cropped 辦) are never clipped.
+        intr_limit = float(max(4, self.despeckle_passes - 2))
+        left_intr = ink & (min_x <= 2.0) & (max_x <= intr_limit)
+        right_intr = ink & (max_x >= self.size - 3.0) & (min_x >= self.size - 1.0 - intr_limit)
+        top_intr = ink & (min_y <= 2.0) & (max_y <= intr_limit)
+        bot_intr = ink & (max_y >= self.size - 3.0) & (min_y >= self.size - 1.0 - intr_limit)
+
+        remove = speck | v_rule | h_rule | left_intr | right_intr | top_intr | bot_intr
+        kept_ink = ink & (~remove)
+        # Erase removed artifacts plus their 1-px anti-aliased halos, without touching pixels next to kept ink.
+        rem_halo = F.max_pool2d(remove.to(g.dtype), kernel_size=3, stride=1, padding=1) > 0.5
         kept_halo = F.max_pool2d(kept_ink.to(g.dtype), kernel_size=3, stride=1, padding=1) > 0.5
-        erase = speck | (speck_halo & (~kept_halo))
+        erase = remove | (rem_halo & (~kept_halo))
         return torch.where(erase, torch.ones_like(g), g)
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
