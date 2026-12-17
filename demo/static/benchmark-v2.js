@@ -18,16 +18,20 @@ let measure = MEASURES[0];
 
 const board = document.querySelector('#board');
 const v1Metrics = ['exact', 'sameAxis', 'top5', 'f1', 'tree'];
+const strokeChainMetrics = ['exact', 'pure', 'embedded', 'attested', 'synthetic', 'normalized', 'chainSim', 'chainValid'];
 const sources = ['either', 'zitools', 'babelstone'];
 const trackSelector = document.querySelector('#board-track');
 const viewSelector = document.querySelector('#board-view');
 const params = new URLSearchParams(location.search);
-const track = params.get('track') === 'styles' ? 'styles' : 'clean';
+const track = ['styles', 'stroke-chain'].includes(params.get('track')) ? params.get('track') : 'clean';
 const view = ['top5', 'v1'].includes(params.get('view')) ? params.get('view') : 'exact';
 trackSelector.querySelector(`[value="${track}"]`).checked = true;
 viewSelector.querySelector(`[value="${view}"]`).checked = true;
 
-const columns = () => viewSelector.querySelector(':checked').value === 'v1' ? v1Metrics : sources;
+const isStrokeChainTrack = () => trackSelector.querySelector(':checked').value === 'stroke-chain';
+const columns = () => isStrokeChainTrack()
+  ? strokeChainMetrics
+  : (viewSelector.querySelector(':checked').value === 'v1' ? v1Metrics : sources);
 let boards;
 let sortKey = columns().includes(params.get('sort')) ? params.get('sort') : columns()[0];
 let boardDir = params.get('dir') === 'ascending' ? 'ascending' : 'descending';
@@ -149,8 +153,10 @@ function setHighlight(modelName) {
 
 function updateBoardUrl() {
   const url = new URL(location.href);
-  url.searchParams.set('track', trackSelector.querySelector(':checked').value);
-  url.searchParams.set('view', viewSelector.querySelector(':checked').value);
+  const selected = trackSelector.querySelector(':checked').value;
+  url.searchParams.set('track', selected);
+  if (selected === 'stroke-chain') url.searchParams.delete('view');
+  else url.searchParams.set('view', viewSelector.querySelector(':checked').value);
   url.searchParams.set('sort', sortKey);
   if (boardDir === 'ascending') url.searchParams.set('dir', 'ascending');
   else url.searchParams.delete('dir');
@@ -162,7 +168,12 @@ function updateBoard() {
   renderBoard();
 }
 
-trackSelector.addEventListener('change', updateBoard);
+trackSelector.addEventListener('change', () => {
+  if (!columns().includes(sortKey)) sortKey = columns()[0];
+  boardDir = 'descending';
+  board.scrollLeft = 0;
+  updateBoard();
+});
 viewSelector.addEventListener('change', () => {
   if (!columns().includes(sortKey)) sortKey = columns()[0];
   boardDir = 'descending';
@@ -187,11 +198,22 @@ function scoreCell(value, best, props = {}) {
 }
 
 function metricLabel(key) {
-  const labels = { either: t('bench.either'), zitools: 'zi.tools', babelstone: 'BabelStone' };
+  const labels = {
+    either: t('bench.either'),
+    zitools: 'zi.tools',
+    babelstone: 'BabelStone',
+    pure: t('bench.sc.pure'),
+    embedded: t('bench.sc.embedded'),
+    attested: t('bench.sc.attested'),
+    synthetic: t('bench.sc.synthetic'),
+    normalized: t('bench.sc.normalized'),
+    chainSim: t('bench.sc.chainSim'),
+    chainValid: t('bench.sc.chainValid'),
+  };
   return labels[key] ?? t(`bench.measure.${key}`);
 }
 
-function renderKpiStrip(allEntries, mode) {
+function renderKpiStrip(allEntries, mode, isStrokeChain = false) {
   if (!els.kpi) return;
   const pickBest = (list, fn) => list.reduce((best, cur) => (!best || fn(cur) > fn(best) ? cur : best), null);
   const overall = pickBest(allEntries, e => e.scores[sortKey]);
@@ -207,7 +229,14 @@ function renderKpiStrip(allEntries, mode) {
     });
   }
 
-  if (mode !== 'v1') {
+  if (isStrokeChain) {
+    const bestPure = pickBest(allEntries, e => e.scores.pure);
+    const bestEmb = pickBest(allEntries, e => e.scores.embedded);
+    const bestSynth = pickBest(allEntries, e => e.scores.synthetic);
+    if (bestPure) cards.push({ eyebrow: t('bench.sc.pure'), sub: '#1', model: bestPure.model, cat: bestPure.cat, value: bestPure.scores.pure });
+    if (bestEmb) cards.push({ eyebrow: t('bench.sc.embedded'), sub: '#1', model: bestEmb.model, cat: bestEmb.cat, value: bestEmb.scores.embedded });
+    if (bestSynth) cards.push({ eyebrow: t('bench.sc.synthetic'), sub: '#1', model: bestSynth.model, cat: bestSynth.cat, value: bestSynth.scores.synthetic });
+  } else if (mode !== 'v1') {
     const bestZi = pickBest(allEntries, e => e.scores.zitools);
     const bestBs = pickBest(allEntries, e => e.scores.babelstone);
     if (bestZi) cards.push({ eyebrow: 'zi.tools', sub: '#1', model: bestZi.model, cat: bestZi.cat, value: bestZi.scores.zitools });
@@ -219,27 +248,29 @@ function renderKpiStrip(allEntries, mode) {
     if (bestTree) cards.push({ eyebrow: t('bench.measure.tree'), sub: '#1', model: bestTree.model, cat: bestTree.cat, value: bestTree.scores.tree });
   }
 
-  const vlms = allEntries.filter(e => e.cat === 'vlm');
-  const bestVlm = pickBest(vlms, e => e.scores[sortKey]);
-  if (bestVlm) {
-    cards.push({
-      eyebrow: t('bench.kpi.vlm'),
-      sub: metricLabel(sortKey),
-      model: bestVlm.model,
-      cat: 'vlm',
-      value: bestVlm.scores[sortKey],
-    });
-  } else {
-    const ocrs = allEntries.filter(e => e.cat === 'ocr');
-    const bestOcr = pickBest(ocrs, e => e.scores[sortKey]);
-    if (bestOcr) {
+  if (!isStrokeChain) {
+    const vlms = allEntries.filter(e => e.cat === 'vlm');
+    const bestVlm = pickBest(vlms, e => e.scores[sortKey]);
+    if (bestVlm) {
       cards.push({
-        eyebrow: t('bench.filter.ocr'),
-        sub: '#1',
-        model: bestOcr.model,
-        cat: 'ocr',
-        value: bestOcr.scores[sortKey],
+        eyebrow: t('bench.kpi.vlm'),
+        sub: metricLabel(sortKey),
+        model: bestVlm.model,
+        cat: 'vlm',
+        value: bestVlm.scores[sortKey],
       });
+    } else {
+      const ocrs = allEntries.filter(e => e.cat === 'ocr');
+      const bestOcr = pickBest(ocrs, e => e.scores[sortKey]);
+      if (bestOcr) {
+        cards.push({
+          eyebrow: t('bench.filter.ocr'),
+          sub: '#1',
+          model: bestOcr.model,
+          cat: 'ocr',
+          value: bestOcr.scores[sortKey],
+        });
+      }
     }
   }
 
@@ -277,7 +308,7 @@ function svgEl(tag, attrs = {}, children = []) {
   return node;
 }
 
-function renderViz(entries, mode, bestScore) {
+function renderViz(entries, mode, bestScore, isStrokeChain = false) {
   if (!els.viz) return;
   if (chartMode === 'none' || !entries.length) {
     els.viz.hidden = true;
@@ -320,11 +351,11 @@ function renderViz(entries, mode, bestScore) {
     return;
   }
 
-  // Scatter mode: BabelStone vs zi.tools (or Exact vs Tree similarity in v1 view)
-  const xKey = mode === 'v1' ? 'exact' : 'babelstone';
-  const yKey = mode === 'v1' ? 'tree' : 'zitools';
-  const xLabel = mode === 'v1' ? t('bench.measure.exact') : 'BabelStone (%)';
-  const yLabel = mode === 'v1' ? t('bench.measure.tree') : 'zi.tools (%)';
+  // Scatter mode: Pure vs Embedded (stroke-chain), BabelStone vs zi.tools, or Exact vs Tree similarity
+  const xKey = isStrokeChain ? 'pure' : (mode === 'v1' ? 'exact' : 'babelstone');
+  const yKey = isStrokeChain ? 'embedded' : (mode === 'v1' ? 'tree' : 'zitools');
+  const xLabel = isStrokeChain ? `${t('bench.sc.pure')} (%)` : (mode === 'v1' ? t('bench.measure.exact') : 'BabelStone (%)');
+  const yLabel = isStrokeChain ? `${t('bench.sc.embedded')} (%)` : (mode === 'v1' ? t('bench.measure.tree') : 'zi.tools (%)');
 
   const W = 720, H = 290, padL = 54, padR = 28, padT = 20, padB = 38;
   const xs = entries.map(e => e.scores[xKey]);
@@ -493,14 +524,15 @@ function sortBoardInPlace(table, metric) {
   // Keep KPI strip and chart synced with new sortKey
   if (boards) {
     const selected = trackSelector.querySelector(':checked').value;
+    const isStrokeChain = selected === 'stroke-chain';
     const mode = viewSelector.querySelector(':checked').value;
     const allEntries = boards[selected].entries.map(entry => ({
       model: entry.model, path: entry.path, cat: classifyModel(entry.model),
-      scores: mode === 'v1' ? entry.scores : entry.comparison[mode],
+      scores: isStrokeChain || mode === 'v1' ? entry.scores : entry.comparison[mode],
     }));
     const filtered = filterEntries(allEntries).sort((a, b) => factor * (a.scores[sortKey] - b.scores[sortKey]));
-    renderKpiStrip(allEntries, mode);
-    renderViz(filtered, mode, bestInCol);
+    renderKpiStrip(allEntries, mode, isStrokeChain);
+    renderViz(filtered, mode, bestInCol, isStrokeChain);
   }
 }
 
@@ -515,11 +547,14 @@ function filterEntries(allEntries) {
 function renderBoard() {
   if (!boards) return;
   const selected = trackSelector.querySelector(':checked').value;
+  const isStrokeChain = selected === 'stroke-chain';
+  viewSelector.hidden = isStrokeChain;
   const leaderboard = boards[selected];
   const mode = viewSelector.querySelector(':checked').value;
   const metrics = columns();
-  const labelledBy = `board-heading label-${selected} label-${mode}`;
-  board.dataset.view = mode;
+  if (!metrics.includes(sortKey)) sortKey = metrics[0];
+  const labelledBy = isStrokeChain ? `board-heading label-${selected}` : `board-heading label-${selected} label-${mode}`;
+  board.dataset.view = isStrokeChain ? 'stroke-chain' : mode;
   board.setAttribute('aria-labelledby', labelledBy);
   const { images, characters } = leaderboard;
   const locale = document.documentElement.lang;
@@ -531,14 +566,14 @@ function renderBoard() {
 
   const allEntries = leaderboard.entries.map(entry => ({
     model: entry.model, path: entry.path, cat: classifyModel(entry.model),
-    scores: mode === 'v1' ? entry.scores : entry.comparison[mode],
+    scores: isStrokeChain || mode === 'v1' ? entry.scores : entry.comparison[mode],
   }));
   const factor = boardDir === 'ascending' ? 1 : -1;
   const entries = filterEntries(allEntries).sort((a, b) => factor * (a.scores[sortKey] - b.scores[sortKey]));
   const best = Object.fromEntries(metrics.map(key => [key, entries.length ? Math.max(...entries.map(e => e.scores[key])) : 0]));
 
-  renderKpiStrip(allEntries, mode);
-  renderViz(entries, mode, best[sortKey]);
+  renderKpiStrip(allEntries, mode, isStrokeChain);
+  renderViz(entries, mode, best[sortKey], isStrokeChain);
 
   const headings = ['rank', 'model'].map(key =>
     element('th', { scope: 'col', textContent: t(`bench.${key}`) }));

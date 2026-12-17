@@ -1,0 +1,28 @@
+{
+  "benchmark": "ids-ocr-stroke-chain-v1",
+  "images": 210,
+  "glyphs": 105,
+  "image_size": 224,
+  "margin": 12,
+  "splits": {
+    "pure_attested": {
+      "images": 48,
+      "glyphs": 24
+    },
+    "pure_synthetic": {
+      "images": 42,
+      "glyphs": 21
+    },
+    "embedded_attested": {
+      "images": 60,
+      "glyphs": 30
+    },
+    "embedded_synthetic": {
+      "images": 60,
+      "glyphs": 30
+    }
+  },
+  "inputs_sha256": "f7d6309334afe1e7e324750d8ec1112a828eb1fa21bc2a56b0ac0294abe26eb7",
+  "references_sha256": "9efa608ded813436c987e2712e0f58ec950f5f633ff43c9b1c28052e49d42f67",
+  "images_tar_gz_sha256": "8689b2ca84f43d77dcaeb784a5966643d4ffe04b958052ba07396f30cde08013"
+}

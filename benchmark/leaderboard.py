@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from .compare_sources import COMPARISON_ID, compare_sources, ranked
 from .score import parse_jsonl, score_runs
+from .stroke_chain import STROKE_CHAIN_BENCHMARK_ID, score_stroke_chain
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
@@ -36,6 +37,15 @@ TRACKS = {
         "references": "7c6f6d7e1d9d243de167bc62e88f17c86b92f890aa24b458b6a3dee406a7659d",
         "registry": "entries/styles/models.json",
         "title": "Other styles",
+    },
+    "stroke-chain": {
+        "dataset": "stroke-chain",
+        "archive": "stroke-chain",
+        "inputs": "f7d6309334afe1e7e324750d8ec1112a828eb1fa21bc2a56b0ac0294abe26eb7",
+        "references": "9efa608ded813436c987e2712e0f58ec950f5f633ff43c9b1c28052e49d42f67",
+        "registry": "entries/stroke-chain/models.json",
+        "title": "Stroke chains",
+        "kind": "stroke-chain",
     },
 }
 METRICS = {
@@ -104,6 +114,34 @@ def score(path: Path, track="clean"):
                 raise ValueError("Each candidate needs a nonempty text string")
     inputs = parse_jsonl(manifest(track, "inputs"), "inputs")
     refs = parse_jsonl(manifest(track, "references"), "references")
+    if TRACKS[track].get("kind") == "stroke-chain":
+        result = score_stroke_chain(refs, predictions)
+        return {
+            "benchmark": STROKE_CHAIN_BENCHMARK_ID,
+            "track": track,
+            "images": result["images"],
+            "glyphs": result["glyphs"],
+            "characters": result["glyphs"],
+            "predictions_sha256": hashlib.sha256(data).hexdigest(),
+            "scores": {
+                "exact": result["overall"]["exact"],
+                "pure": result["splits"]["pure"]["exact"],
+                "embedded": result["splits"]["embedded"]["exact"],
+                "attested": result["origins"]["attested"]["exact"],
+                "synthetic": result["origins"]["synthetic"]["exact"],
+                "normalized": result["overall"]["normalized_exact"],
+                "top5": result["overall"]["top5"],
+                "chainSim": result["overall"]["chain_similarity"],
+                "editSim": result["overall"]["edit_similarity"],
+                "chainValid": result["overall"]["chain_valid"],
+            },
+            "breakdown": {
+                "overall": result["overall"],
+                "splits": result["splits"],
+                "origins": result["origins"],
+                "cells": result["cells"],
+            },
+        }
     result = score_runs(inputs, refs, {"entry": predictions})["runs"]["entry"]["aggregate"]
     return {
         "benchmark": "ids-ocr-v1",
@@ -130,25 +168,39 @@ def standings(track="clean"):
         if not path.is_relative_to(ROOT) or not filename.endswith((".jsonl", ".jsonl.gz")) or path.relative_to(ROOT).as_posix() != filename:
             raise ValueError(f"Expected a relative JSONL path inside benchmark: {filename}")
         result = score(path, track)
-        entries.append({"model": model, "path": filename, "sha256": result["predictions_sha256"],
-                        "scores": result["scores"], "comparison": result["comparison"]})
+        if TRACKS[track].get("kind") == "stroke-chain":
+            entries.append({"model": model, "path": filename, "sha256": result["predictions_sha256"],
+                            "scores": result["scores"], "breakdown": result["breakdown"]})
+        else:
+            entries.append({"model": model, "path": filename, "sha256": result["predictions_sha256"],
+                            "scores": result["scores"], "comparison": result["comparison"]})
+    if TRACKS[track].get("kind") == "stroke-chain":
+        return {"benchmark": STROKE_CHAIN_BENCHMARK_ID, "images": result["images"],
+                "glyphs": result["glyphs"], "characters": result["glyphs"],
+                "entries": ranked(entries, lambda e: e["scores"]["exact"])}
     return {"benchmark": result["benchmark"], "comparison_id": COMPARISON_ID, "images": result["images"],
             "characters": result["characters"],
             "entries": ranked(entries, lambda e: e["comparison"]["exact"]["either"])}
 
 
 def table(board, *, v1=False):
-    if v1:
+    if board.get("benchmark") == STROKE_CHAIN_BENCHMARK_ID:
+        columns = "Exact (lv1) | Pure | Embedded | Attested | Synthetic | Normalized | Chain sim | Valid #()"
+        entries = board["entries"]
+        keys = ("exact", "pure", "embedded", "attested", "synthetic", "normalized", "chainSim", "chainValid")
+        rows = [entry["scores"] for entry in entries]
+    elif v1:
         columns = "Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity"
         entries = ranked(board["entries"], lambda e: e["scores"]["exact"])
         keys = METRICS
+        rows = [entry["scores"] for entry in entries]
     else:
         columns = "Either source | zi.tools | BabelStone"
         entries = board["entries"]
         keys = ("either", "zitools", "babelstone")
+        rows = [entry["comparison"]["exact"] for entry in entries]
     lines = [f"| Rank | Model · predictions | {columns} |",
              "| ---: | :--- |" + " ---: |" * len(keys)]
-    rows = [entry["scores"] if v1 else entry["comparison"]["exact"] for entry in entries]
     best = {key: max(row[key] for row in rows) for key in keys}
     for entry, scores in zip(entries, rows):
         cells = " | ".join(f"**{scores[key]:.2f}%**" if scores[key] == best[key] else f"{scores[key]:.2f}%"
@@ -162,9 +214,13 @@ def build():
     tables = []
     for track, board in boards.items():
         title = TRACKS[track]["title"]
-        tables.append(f"### {title} · {board['images']:,} images · {board['characters']} characters")
-        tables.append(table(board))
-        tables.append("<details>\n<summary>BabelStone v1</summary>\n\n" + table(board, v1=True) + "\n\n</details>")
+        if TRACKS[track].get("kind") == "stroke-chain":
+            tables.append(f"### {title} · {board['images']:,} images · {board['glyphs']} glyphs (pure + embedded)")
+            tables.append(table(board))
+        else:
+            tables.append(f"### {title} · {board['images']:,} images · {board['characters']} characters")
+            tables.append(table(board))
+            tables.append("<details>\n<summary>BabelStone v1</summary>\n\n" + table(board, v1=True) + "\n\n</details>")
     target = ROOT.parent / "demo/static/leaderboard-sources-v1.json"
     guide = ROOT / "LEADERBOARD.md"
     start, end = "<!-- standings -->", "<!-- /standings -->"
