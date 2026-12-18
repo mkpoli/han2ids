@@ -222,5 +222,59 @@
       "exact": 7.62,
       "top5": 11.59
     }
+  },
+  "openglyph-omni": {
+    "yibai-lv1-test": {
+      "exact": 67.29,
+      "top5": 67.29
+    },
+    "extj": {
+      "exact": 74.9,
+      "top5": 74.9
+    },
+    "ws2024": {
+      "exact": 74.33,
+      "top5": 74.33
+    },
+    "unencoded": {
+      "exact": 5.33,
+      "top5": 5.33
+    },
+    "historical-source-disjoint": {
+      "exact": 4.67,
+      "top5": 4.67
+    },
+    "unencoded-crops": {
+      "exact": 19.33,
+      "top5": 19.33
+    },
+    "unencoded-crops-fresh": {
+      "exact": 25.46,
+      "top5": 25.46
+    },
+    "evidence-crops-1000": {
+      "exact": 23.3,
+      "top5": 23.3
+    },
+    "handwriting": {
+      "exact": 47.27,
+      "top5": 47.27
+    },
+    "casia-hwdb11-test": {
+      "exact": 3.1,
+      "top5": 3.1
+    },
+    "scan-camera-stress": {
+      "exact": 66.67,
+      "top5": 66.67
+    },
+    "hist-char-disjoint": {
+      "exact": 6.31,
+      "top5": 6.31
+    },
+    "chuanchao-crops": {
+      "exact": 66.52,
+      "top5": 66.52
+    }
   }
 }
