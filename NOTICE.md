@@ -12,6 +12,9 @@ The model reads glyph images rendered from these fonts:
 The benchmark's style track also uses Noto Sans CJK JP and Shippori Mincho B1 ExtraBold.
 Shippori Mincho is © 2021 The Shippori Mincho Project Authors, SIL Open Font License 1.1;
 see the [font's license](https://github.com/fontdasu/ShipporiMincho/blob/master/OFL.txt).
+The GenWan Serif track renders 源雲明體 2.100 TW by ButTaiwan, derived from Source Han Serif
+(© 2014–2019 Adobe), SIL Open Font License 1.1;
+see the [font repository](https://github.com/ButTaiwan/genwan-font).
 The benchmark bundles contain rendered images, not font programs.
 
 The v1 labels are BabelStone IDS by Andrew West, public domain. `data/babelstone-ids.tsv.gz` is a

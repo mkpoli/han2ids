@@ -816,6 +816,45 @@
       }
     },
     {
+      "id": "genwan-ink",
+      "images": 5000,
+      "dialect": "zitools",
+      "rows": {
+        "v0.14-zitools": {
+          "exact": 95.7,
+          "top5": 97.96
+        },
+        "v0.13-zitools": {
+          "exact": 94.8,
+          "top5": 97.96
+        },
+        "v0.12-zitools": {
+          "exact": 93.18,
+          "top5": 95.96
+        },
+        "v0.11-zitools": {
+          "exact": 93.58,
+          "top5": 95.72
+        },
+        "v0.10": {
+          "exact": 93.52,
+          "top5": 96.04
+        },
+        "v0.9-clean": {
+          "exact": 93.56,
+          "top5": 96.0
+        },
+        "v0.8-clean": {
+          "exact": 93.4,
+          "top5": 96.22
+        },
+        "v0.7": {
+          "exact": 93.86,
+          "top5": 96.92
+        }
+      }
+    },
+    {
       "id": "big-fonts",
       "images": 5000,
       "dialect": "babelstone",
