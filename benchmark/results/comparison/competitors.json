@@ -75,8 +75,8 @@
       "top5": 51.81
     },
     "gongkui-woodblock": {
-      "exact": 53.54,
-      "top5": 65.31
+      "exact": 60.36,
+      "top5": 73.17
     },
     "tongjia-crops": {
       "exact": 89.25,
@@ -179,8 +179,8 @@
       "top5": 80.98
     },
     "gongkui-woodblock": {
-      "exact": 37.47,
-      "top5": 50.45
+      "exact": 43.44,
+      "top5": 58.03
     },
     "yongle-manuscript": {
       "exact": 33.22,
@@ -223,8 +223,8 @@
       "top5": 82.75
     },
     "gongkui-woodblock": {
-      "exact": 27.54,
-      "top5": 34.8
+      "exact": 31.64,
+      "top5": 39.64
     },
     "yongle-manuscript": {
       "exact": 7.62,

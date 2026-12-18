@@ -407,8 +407,8 @@
       },
       "gongkui-woodblock": {
         "n": 4339,
-        "exact": 23.97,
-        "top5": 35.33
+        "exact": 26.92,
+        "top5": 40.15
       },
       "yongle-manuscript": {
         "n": 4289,
@@ -636,8 +636,8 @@
         "top5": 11.35
       },
       "gongkui-woodblock": {
-        "exact": 27.77,
-        "top5": 37.5,
+        "exact": 31.94,
+        "top5": 42.52,
         "n": 4339
       },
       "genwan-ink": {
@@ -857,8 +857,8 @@
       },
       "gongkui-woodblock": {
         "n": 4339,
-        "exact": 64.6,
-        "top5": 76.63
+        "exact": 70.8,
+        "top5": 83.01
       },
       "yongle-manuscript": {
         "n": 4289,
@@ -1082,8 +1082,8 @@
       },
       "gongkui-woodblock": {
         "n": 4339,
-        "exact": 68.17,
-        "top5": 78.96
+        "exact": 74.14,
+        "top5": 85.04
       },
       "yongle-manuscript": {
         "n": 4289,
@@ -1149,8 +1149,8 @@
       },
       "gongkui-woodblock": {
         "n": 4339,
-        "exact": 69.05,
-        "top5": 80.13
+        "exact": 75.43,
+        "top5": 86.75
       },
       "yongle-manuscript": {
         "n": 4289,
@@ -1223,8 +1223,8 @@
       },
       "gongkui-woodblock": {
         "n": 4339,
-        "exact": 69.83,
-        "top5": 80.09
+        "exact": 75.82,
+        "top5": 86.52
       },
       "yongle-manuscript": {
         "n": 4289,
@@ -1297,8 +1297,8 @@
       },
       "gongkui-woodblock": {
         "n": 4339,
-        "exact": 68.68,
-        "top5": 79.74
+        "exact": 75.06,
+        "top5": 86.33
       },
       "yongle-manuscript": {
         "n": 4289,
@@ -1371,8 +1371,8 @@
       },
       "gongkui-woodblock": {
         "n": 4339,
-        "exact": 69.46,
-        "top5": 80.57
+        "exact": 75.78,
+        "top5": 87.05
       },
       "yongle-manuscript": {
         "n": 4289,
