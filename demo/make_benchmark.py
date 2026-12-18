@@ -88,6 +88,14 @@ def build_matrix(archive, competitors):
             track["rows"][model] = result
     if any(not track["rows"] for track in tracks.values()):
         raise ValueError("Track without results")
+    # Show the newest han2ids model on each reference and external readers with results; fold the rest.
+    shown = set()
+    for dialect in ("zitools", "babelstone"):
+        shown.update([r["id"] for r in readers if r["group"] == "han2ids"
+                      and any(r["id"] in t["rows"] for t in tracks.values() if t["dialect"] == dialect)][:1])
+    for r in readers:
+        r["folded"] = r["id"] not in shown if r["group"] == "han2ids" else not any(
+            r["id"] in t["rows"] for t in tracks.values())
     return dict(readers=readers, tracks=sorted(tracks.values(), key=lambda t: t["dialect"] != "zitools"))
 
 

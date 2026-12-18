@@ -8,6 +8,7 @@ const els = {
   coverage: document.querySelector('#coverage-count'),
   coverageStatus: document.querySelector('#coverage-sort-status'),
   coverageReset: document.querySelector('#coverage-reset'),
+  coverageFolded: document.querySelector('#coverage-folded'),
   kpi: document.querySelector('#kpi-strip'),
   viz: document.querySelector('#viz-panel'),
   toolbar: document.querySelector('#arena-toolbar'),
@@ -15,6 +16,7 @@ const els = {
 };
 let data = null;
 let measure = MEASURES[0];
+let showFolded = false;
 
 const board = document.querySelector('#board');
 const v1Metrics = ['exact', 'sameAxis', 'top5', 'f1', 'tree'];
@@ -133,6 +135,13 @@ if (els.search) {
   els.search.addEventListener('input', () => {
     searchQuery = els.search.value.trim().toLowerCase();
     renderBoard();
+  });
+}
+
+if (els.coverageFolded) {
+  els.coverageFolded.addEventListener('click', () => {
+    showFolded = !showFolded;
+    renderTracks();
   });
 }
 
@@ -808,9 +817,16 @@ function handleMatrixSort(table, button) {
 
 function renderTracks() {
   if (!data) return;
-  const { tracks, readers } = data;
+  const { tracks } = data;
+  const readers = data.readers.filter(reader => showFolded || !reader.folded);
   const locale = document.documentElement.lang;
-  const cells = tracks.reduce((total, track) => total + Object.keys(track.rows).length, 0);
+  const cells = tracks.reduce((total, track) => total + readers.filter(r => Object.hasOwn(track.rows, r.id)).length, 0);
+  if (els.coverageFolded) {
+    const folded = data.readers.filter(reader => reader.folded).length;
+    els.coverageFolded.hidden = !folded;
+    els.coverageFolded.setAttribute('aria-pressed', String(showFolded));
+    els.coverageFolded.querySelector('[data-count]').textContent = `+${folded}`;
+  }
   els.coverage.textContent = `${t('bench.archive')} · ${cells} / ${tracks.length * readers.length}`;
 
   const resetBtn = element('button', {
@@ -868,7 +884,7 @@ function renderTracks() {
   const bodies = ['zitools', 'babelstone'].map(dialect => {
     const rows = tracks.filter(track => track.dialect === dialect).map(track => {
       const name = track.id === 'casia-hwdb11-test' ? 'CASIA-HWDB1.1' : t(`bench.track.${track.id}`);
-      const best = Math.max(...Object.values(track.rows).map(scores => scores[measure]));
+      const best = Math.max(...readers.filter(r => Object.hasOwn(track.rows, r.id)).map(r => track.rows[r.id][measure]));
       const values = readers.map(reader => {
         const scores = track.rows[reader.id];
         if (!scores) return element('td', {

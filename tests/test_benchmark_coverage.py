@@ -44,10 +44,17 @@ class CoverageTests(unittest.TestCase):
                 for key in ("exact", "top5"):
                     self.assertEqual(scores[key], round(100 * scores[key + "_hits"] / scores["n"], 2))
 
+    def test_folds_superseded_and_empty_readers(self):
+        readers = build_matrix(self.archive, self.others)["readers"]
+        shown = [r["id"] for r in readers if not r["folded"]]
+        self.assertEqual(shown, ["v0.14-zitools", "v0.10", "idscribe", "fang_ppocrv6", "vitnest2", "openglyph-omni"])
+
     def test_new_version_gets_its_own_column(self):
         self.archive["models"]["v0.15"] = {"extj": {"n": 1000, "exact": 0, "top5": 0}}
         matrix = build_matrix(self.archive, self.others)
         self.assertEqual(matrix["readers"][0]["label"], "v0.15")
+        self.assertEqual([r["id"] for r in matrix["readers"] if r["group"] == "han2ids" and not r["folded"]],
+                         ["v0.15", "v0.10"])
         extj = next(t for t in matrix["tracks"] if t["id"] == "extj")
         self.assertEqual(extj["rows"]["v0.15"]["exact"], 0)
 

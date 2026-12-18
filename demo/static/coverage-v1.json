@@ -6,7 +6,8 @@
       "detail": "zi.tools",
       "name": "han2ids v0.14-zitools",
       "group": "han2ids",
-      "method": "zitools"
+      "method": "zitools",
+      "folded": false
     },
     {
       "id": "v0.13-zitools",
@@ -14,7 +15,8 @@
       "detail": "zi.tools",
       "name": "han2ids v0.13-zitools",
       "group": "han2ids",
-      "method": "zitools"
+      "method": "zitools",
+      "folded": true
     },
     {
       "id": "v0.12-zitools",
@@ -22,7 +24,8 @@
       "detail": "zi.tools",
       "name": "han2ids v0.12-zitools",
       "group": "han2ids",
-      "method": "zitools"
+      "method": "zitools",
+      "folded": true
     },
     {
       "id": "v0.11-zitools",
@@ -30,7 +33,8 @@
       "detail": "zi.tools",
       "name": "han2ids v0.11-zitools",
       "group": "han2ids",
-      "method": "unknown"
+      "method": "unknown",
+      "folded": true
     },
     {
       "id": "v0.10",
@@ -38,7 +42,8 @@
       "detail": "",
       "name": "han2ids v0.10",
       "group": "han2ids",
-      "method": "unified"
+      "method": "unified",
+      "folded": false
     },
     {
       "id": "v0.9-clean",
@@ -46,7 +51,8 @@
       "detail": "clean",
       "name": "han2ids v0.9-clean",
       "group": "han2ids",
-      "method": "unified"
+      "method": "unified",
+      "folded": true
     },
     {
       "id": "v0.8-clean",
@@ -54,7 +60,8 @@
       "detail": "clean",
       "name": "han2ids v0.8-clean",
       "group": "han2ids",
-      "method": "unified"
+      "method": "unified",
+      "folded": true
     },
     {
       "id": "v0.7",
@@ -62,7 +69,8 @@
       "detail": "",
       "name": "han2ids v0.7",
       "group": "han2ids",
-      "method": "unified"
+      "method": "unified",
+      "folded": true
     },
     {
       "id": "v0.6",
@@ -70,7 +78,8 @@
       "detail": "",
       "name": "han2ids v0.6",
       "group": "han2ids",
-      "method": "unified"
+      "method": "unified",
+      "folded": true
     },
     {
       "id": "idscribe",
@@ -78,7 +87,8 @@
       "detail": "v1.0",
       "name": "IDScribe v1.0 (Kushim-Jiang)",
       "group": "external",
-      "method": "unknown"
+      "method": "unknown",
+      "folded": false
     },
     {
       "id": "fang_ppocrv6",
@@ -86,7 +96,8 @@
       "detail": "fang718",
       "name": "PP-OCRv6 Hanzi IDS (fang718)",
       "group": "external",
-      "method": "unknown"
+      "method": "unknown",
+      "folded": false
     },
     {
       "id": "vitnest2",
@@ -94,7 +105,8 @@
       "detail": "vs_ids",
       "name": "ids-ocr vitnest2 (Kushim-Jiang, vs_ids)",
       "group": "external",
-      "method": "vs_ids"
+      "method": "vs_ids",
+      "folded": false
     },
     {
       "id": "openglyph-omni",
@@ -102,7 +114,8 @@
       "detail": "Long20k",
       "name": "OpenGlyph-Omni (Long20k)",
       "group": "external",
-      "method": "unknown"
+      "method": "unknown",
+      "folded": false
     },
     {
       "id": "chise-ovisocr3",
@@ -110,7 +123,8 @@
       "detail": "OvisOCR3",
       "name": "CHISE ids-recognizer hybrid with OvisOCR3",
       "group": "external",
-      "method": "unknown"
+      "method": "unknown",
+      "folded": true
     },
     {
       "id": "claude-opus-5-5",
@@ -118,7 +132,8 @@
       "detail": "Claude",
       "name": "Claude Opus 5.5",
       "group": "external",
-      "method": "unknown"
+      "method": "unknown",
+      "folded": true
     },
     {
       "id": "deepseek-v4.1-flash-1214",
@@ -126,7 +141,8 @@
       "detail": "Flash-1214",
       "name": "DeepSeek-V4.1-Flash-1214",
       "group": "external",
-      "method": "unknown"
+      "method": "unknown",
+      "folded": true
     }
   ],
   "tracks": [
