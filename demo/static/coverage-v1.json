@@ -665,6 +665,57 @@
       }
     },
     {
+      "id": "yongle-manuscript",
+      "images": 4289,
+      "dialect": "zitools",
+      "rows": {
+        "v0.14-zitools": {
+          "exact": 80.16,
+          "top5": 88.76
+        },
+        "v0.13-zitools": {
+          "exact": 80.0,
+          "top5": 88.13
+        },
+        "v0.12-zitools": {
+          "exact": 80.32,
+          "top5": 88.34
+        },
+        "v0.11-zitools": {
+          "exact": 80.02,
+          "top5": 88.32
+        },
+        "v0.10": {
+          "exact": 74.31,
+          "top5": 85.15
+        },
+        "v0.9-clean": {
+          "exact": 72.09,
+          "top5": 82.35
+        },
+        "v0.8-clean": {
+          "exact": 5.64,
+          "top5": 11.35
+        },
+        "v0.7": {
+          "exact": 4.71,
+          "top5": 10.68
+        },
+        "idscribe": {
+          "exact": 36.56,
+          "top5": 51.81
+        },
+        "fang_ppocrv6": {
+          "exact": 33.22,
+          "top5": 45.16
+        },
+        "vitnest2": {
+          "exact": 7.62,
+          "top5": 11.59
+        }
+      }
+    },
+    {
       "id": "big-fonts",
       "images": 5000,
       "dialect": "babelstone",

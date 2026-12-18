@@ -97,6 +97,12 @@
       "dialect": "zitools"
     },
     {
+      "name": "yongle-manuscript",
+      "group": "Real-World Evidence Cuts",
+      "n": 4289,
+      "dialect": "zitools"
+    },
+    {
       "name": "handwriting",
       "group": "Handwriting & Camera Stress",
       "n": 476,
@@ -397,6 +403,11 @@
         "n": 4339,
         "exact": 0.0,
         "top5": 0.02
+      },
+      "yongle-manuscript": {
+        "n": 4289,
+        "exact": 4.71,
+        "top5": 10.68
       }
     },
     "v0.8-clean": {
@@ -607,6 +618,11 @@
         "n": 1362,
         "exact": 50.29,
         "top5": 64.76
+      },
+      "yongle-manuscript": {
+        "n": 4289,
+        "exact": 5.64,
+        "top5": 11.35
       }
     },
     "v0.9-clean": {
@@ -822,6 +838,11 @@
         "n": 4339,
         "exact": 24.54,
         "top5": 33.92
+      },
+      "yongle-manuscript": {
+        "n": 4289,
+        "exact": 72.09,
+        "top5": 82.35
       }
     },
     "v0.10": {
@@ -1037,6 +1058,11 @@
         "n": 4339,
         "exact": 26.11,
         "top5": 35.79
+      },
+      "yongle-manuscript": {
+        "n": 4289,
+        "exact": 74.31,
+        "top5": 85.15
       }
     },
     "v0.11-zitools": {
@@ -1094,6 +1120,11 @@
         "n": 4339,
         "exact": 31.69,
         "top5": 41.28
+      },
+      "yongle-manuscript": {
+        "n": 4289,
+        "exact": 80.02,
+        "top5": 88.32
       }
     },
     "v0.12-zitools": {
@@ -1158,6 +1189,11 @@
         "n": 4339,
         "exact": 32.84,
         "top5": 42.24
+      },
+      "yongle-manuscript": {
+        "n": 4289,
+        "exact": 80.32,
+        "top5": 88.34
       }
     },
     "v0.13-zitools": {
@@ -1222,6 +1258,11 @@
         "n": 4339,
         "exact": 30.72,
         "top5": 40.52
+      },
+      "yongle-manuscript": {
+        "n": 4289,
+        "exact": 80.0,
+        "top5": 88.13
       }
     },
     "v0.14-zitools": {
@@ -1286,6 +1327,11 @@
         "n": 4339,
         "exact": 32.86,
         "top5": 43.67
+      },
+      "yongle-manuscript": {
+        "n": 4289,
+        "exact": 80.16,
+        "top5": 88.76
       }
     }
   }

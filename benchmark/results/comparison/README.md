@@ -10,11 +10,15 @@ The row groups identify the reference convention. Normalization, decoder setting
 | --- | --- |
 | han2ids v0.6 | Six [v0.6](../../LEADERBOARD.md#han2ids-v06) runs with five beams on one padded view. Both references and predictions use [unified forms](../../../src/han2ids/forms.py). |
 | han2ids v0.7 through v0.10 | Five beams, unified readings, up to 24 tokens. The v0.8 and v0.9 columns use the clean checkpoints. |
-| han2ids v0.11 through v0.14 | Seven zi.tools tracks and four book-crop tracks each. On the zi.tools tracks, v0.12 through v0.14 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 column uses the soup checkpoint. |
+| han2ids v0.11 through v0.14 | Seven zi.tools tracks and five book-crop tracks each. On the zi.tools tracks, v0.12 through v0.14 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 column uses the soup checkpoint. |
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
 | ids-ocr vitnest2 | Four tracks scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
 
 For example, v0.13 scores 80.10% normalized and 77.80% raw on CJK Extension J. The table shows the reported result with the archive’s raw value below it when the numbers differ. For v0.13 and v0.14, raw means unified component forms before zi.tools conversion. The [zi.tools guide](../../../docs/zitools.md) describes the output notation.
+
+## Yongle Dadian manuscript
+
+The track holds all 4,289 single-character crops from 永樂大典 juan 2272, covering 1,335 characters. Each crop is cleaned before reading: column rules, red punctuation and fragments of neighbouring glyphs are removed, and the 110 glyphs written in red ink are read from the green channel. On the uncleaned crops v0.14 scores 25.86% exact and the external readers score below 2%.
 
 ## v0.6 image overlap
 
@@ -33,12 +37,12 @@ The local training input manifest has SHA-256 `aa61676700bfc60057203996d60e0ca1c
 
 ## Sources and reproduction
 
-The project’s December 2026 aggregate snapshots cover 19 tracks and 29,978 image entries. The [han2ids summary](han2ids.json) records counts and versions. The [external summary](competitors.json) references tracks by name and omits per-run counts.
+The project’s December 2026 aggregate snapshots cover 20 tracks and 34,267 image entries. The [han2ids summary](han2ids.json) records counts and versions. The [external summary](competitors.json) references tracks by name and omits per-run counts.
 
 | Snapshot | SHA-256 |
 | --- | --- |
-| han2ids | `04a0a9e2f897bb96a91c6a97a4a30465625dcc3b75e7877bda12889342b67277` |
-| External readers | `482ee0a4ee65b7478e581dd7cca03cb2ffe16183b1f89c28dcc8a15530b0010b` |
+| han2ids | `39d7b83ecd8b557c2094fddb721df663ab353045f19968d7cab8f582871033d9` |
+| External readers | `6ba8b6506a8e52461f57d7af85f8ab4da379a721641d472086560a5d27ad6391` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 
