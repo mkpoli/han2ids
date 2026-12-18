@@ -77,6 +77,18 @@
     "gongkui-woodblock": {
       "exact": 53.54,
       "top5": 65.31
+    },
+    "tongjia-crops": {
+      "exact": 89.25,
+      "top5": 93.11
+    },
+    "chuanchao-crops": {
+      "exact": 84.58,
+      "top5": 89.13
+    },
+    "tongjia-unencoded": {
+      "exact": 66.88,
+      "top5": 74.53
     }
   },
   "fang_ppocrv6": {

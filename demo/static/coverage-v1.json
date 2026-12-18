@@ -549,6 +549,10 @@
           "exact": 37.9,
           "top5": 51.69
         },
+        "idscribe": {
+          "exact": 89.25,
+          "top5": 93.11
+        },
         "fang_ppocrv6": {
           "exact": 64.3,
           "top5": 75.83
@@ -596,6 +600,10 @@
           "exact": 26.56,
           "top5": 37.66
         },
+        "idscribe": {
+          "exact": 66.88,
+          "top5": 74.53
+        },
         "fang_ppocrv6": {
           "exact": 48.59,
           "top5": 60.47
@@ -642,6 +650,10 @@
         "v0.7": {
           "exact": 41.41,
           "top5": 56.09
+        },
+        "idscribe": {
+          "exact": 84.58,
+          "top5": 89.13
         },
         "fang_ppocrv6": {
           "exact": 71.37,
