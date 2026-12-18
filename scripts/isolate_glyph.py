@@ -155,14 +155,16 @@ def cell_owned(ink: np.ndarray, g: np.ndarray, cut: np.ndarray, threshold: int,
                 runs.append((start, min(len(col), edge + deep + 1) - 1))
             return min(((a + b2) / 2 for a, b2 in runs), key=lambda c: abs(c - edge), default=None)
         split = {"top": band(t) if top else None, "bot": band(b) if bot != h else None}
-        # A band inside this cell can be a gap within this glyph. When the pieces between it and the
-        # boundary hold a real share of the cell's ink, they are this glyph's own strokes.
-        inside = {"top": False, "bot": False}
+        # A band can be a gap within one glyph, such as the one above the 口 of 言. When the pieces
+        # between it and the boundary hold a real share of ink, they go with the cell they lie in.
+        by_cell = {"top": False, "bot": False}
         for side, s in split.items():
-            rows = slice(t, int(s) + 1) if side == "top" and s is not None and s > t else \
-                slice(int(s), b) if side == "bot" and s is not None and s < b else None
-            if rows is not None and np.isin(lab[rows], loose).sum() >= share:
-                split[side], inside[side] = None, True
+            if s is None:
+                continue
+            e = t if side == "top" else b
+            rows = slice(min(e, int(s)), max(e, int(s) + 1))
+            if np.isin(lab[rows], loose).sum() >= share:
+                split[side], by_cell[side] = None, True
         d_ours = ndi.distance_transform_edt(~out)
         d_theirs = ndi.distance_transform_edt(~other) if other.any() else np.full(col.shape, np.inf)
         for i in loose:
@@ -170,13 +172,24 @@ def cell_owned(ink: np.ndarray, g: np.ndarray, cut: np.ndarray, threshold: int,
             cy = np.flatnonzero(piece.any(axis=1)).mean()
             side = "top" if abs(cy - t) < abs(cy - b) else "bot"
             do, dt = d_ours[piece].min(), d_theirs[piece].min()
-            if do * 2 <= dt or dt * 2 <= do:
+            # A dot is placed by its nearest ink. A stroke's tip can come close to the other glyph,
+            # so a long piece is judged by its body.
+            mo, mt = np.median(d_ours[piece]), np.median(d_theirs[piece])
+            ys, xs = np.flatnonzero(piece.any(axis=1)), np.flatnonzero(piece.any(axis=0))
+            long = max(np.ptp(ys), np.ptp(xs)) + 1 >= 0.25 * (bot - top)
+            in_cell = cy >= t if side == "top" else cy < b
+            if mo * 2 <= mt or mt * 2 <= mo:
+                mine = mo < mt
+            elif not long and (do * 2 <= dt or dt * 2 <= do):
                 # Twice as close to one glyph: that settles it, even across a band inside a glyph.
                 mine = do < dt
-            elif inside[side]:
-                mine = cy >= t if side == "top" else cy < b
+            elif by_cell[side]:
+                mine = in_cell
             elif split[side] is not None:
                 mine = cy > split[side] if side == "top" else cy < split[side]
+            elif long:
+                # It stays with the cell it lies in unless its body is clearly nearer the other glyph.
+                mine = mt * 1.5 > mo if in_cell else mo * 1.5 <= mt
             else:
                 # No blank band: a piece goes with the nearer glyph. Past the boundary it must touch
                 # this one or be clearly nearer to it.

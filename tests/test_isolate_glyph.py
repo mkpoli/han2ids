@@ -107,6 +107,21 @@ def test_first_stroke_of_the_glyph_below_goes_with_it():
     assert glyph_box(out) == (58, 44)
 
 
+def test_long_stroke_whose_tip_nears_the_glyph_below_stays():
+    page = np.full((200, 80), 230, np.uint8)
+    page[20:60, 20:60] = 20      # glyph above
+    page[76:110, 20:60] = 20     # this glyph
+    page[76:128, 20:24] = 20     # its long left stroke
+    for k in range(14):          # a falling stroke below its core, ending beside the next glyph
+        page[116 + k, 50 - k:54 - k] = 20
+    page[131:134, 26:36] = 20    # first stroke of the glyph below, beside the tip
+    page[131:140, 26:30] = 20    # joined to the rest of it
+    page[134:178, 20:60] = 20
+    above, ours, below = column_crops(page)
+    out = np.asarray(isolate(ours, above=above, below=below))
+    assert glyph_box(out) == (54, 40)
+
+
 def test_stroke_near_the_side_is_not_a_rule():
     a = np.full((80, 72), 230, np.uint8)
     a[22:64, 30:34] = 20     # left stroke
