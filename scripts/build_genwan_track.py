@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from benchmark.render import Face, render
+from scripts.build_babelstone_reranker import YIBAI_SHA256
 from scripts.train_v9 import char_split, load_yibai_lv1
 
 WEIGHTS = ["EL", "L", "R", "M", "SB"]
@@ -61,6 +62,8 @@ def load_babelstone(path: Path) -> dict[str, list[str]]:
 
 
 def main(font_dir: Path, yibai: Path, out: Path) -> None:
+    if hashlib.sha256(yibai.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != YIBAI_SHA256:
+        sys.exit(f"{yibai} is not the pinned yi-bai lv1 snapshot")
     (out / "images").mkdir(parents=True, exist_ok=False)
     faces = {w: Face.load(f"genwan-{w}", font_dir / f"GenWanMin2TW-{w}.otf", 0) for w in WEIGHTS}
     babel = load_babelstone(BABELSTONE_GZ)
