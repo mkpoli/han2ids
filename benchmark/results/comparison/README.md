@@ -18,7 +18,7 @@ For example, v0.13 scores 80.10% normalized and 77.80% raw on CJK Extension J. T
 
 ## Yongle Dadian manuscript
 
-The track holds all 4,289 single-character crops from 永樂大典 juan 2272, covering 1,335 characters. Each crop is cleaned before reading: column rules, red punctuation and fragments of neighbouring glyphs are removed, and the 110 glyphs written in red ink are read from the green channel. On the uncleaned crops v0.14 scores 25.86% exact and the external readers score below 2%.
+The track holds all 4,289 single-character crops from 永樂大典 juan 2272, covering 1,335 characters. Each crop is cleaned before reading: column rules, red punctuation and fragments of neighbouring glyphs are removed, and the 110 glyphs written in red ink are read from the green channel. As on the other book-crop tracks, a reading counts when it matches the BabelStone or the zi.tools reference. On the uncleaned crops v0.14 scores 25.86% exact and the external readers score below 2%.
 
 ## v0.6 image overlap
 
