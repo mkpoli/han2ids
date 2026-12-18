@@ -13,6 +13,10 @@ EXTERNAL = {
     "idscribe": ("IDScribe", "v1.0", "IDScribe v1.0 (Kushim-Jiang)"),
     "fang_ppocrv6": ("PP-OCRv6", "fang718", "PP-OCRv6 Hanzi IDS (fang718)"),
     "vitnest2": ("vitnest2", "vs_ids", "ids-ocr vitnest2 (Kushim-Jiang, vs_ids)"),
+    "openglyph-omni": ("OpenGlyph-Omni", "Long20k", "OpenGlyph-Omni (Long20k)"),
+    "chise-ovisocr3": ("CHISE", "OvisOCR3", "CHISE ids-recognizer hybrid with OvisOCR3"),
+    "claude-opus-5-5": ("Opus 5.5", "Claude", "Claude Opus 5.5"),
+    "deepseek-v4.1-flash-1214": ("DeepSeek-V4.1", "Flash-1214", "DeepSeek-V4.1-Flash-1214"),
 }
 
 
@@ -59,9 +63,9 @@ def build_matrix(archive, competitors):
     if not tracks or not models or competitors.keys() - EXTERNAL.keys():
         raise ValueError("Expected tracks, han2ids runs and known competitor IDs")
     readers = []
-    for model in [*sorted(models, key=version, reverse=True), *competitors]:
-        runs = models[model] if model in models else competitors[model]
-        if not runs:
+    for model in [*sorted(models, key=version, reverse=True), *EXTERNAL]:
+        runs = models[model] if model in models else competitors.get(model, {})
+        if not runs and (model in models or model in competitors):
             raise ValueError(f"No scores for {model}")
         readers.append(reader(model))
         for key, scores in runs.items():

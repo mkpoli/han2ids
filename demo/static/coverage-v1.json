@@ -95,6 +95,38 @@
       "name": "ids-ocr vitnest2 (Kushim-Jiang, vs_ids)",
       "group": "external",
       "method": "vs_ids"
+    },
+    {
+      "id": "openglyph-omni",
+      "label": "OpenGlyph-Omni",
+      "detail": "Long20k",
+      "name": "OpenGlyph-Omni (Long20k)",
+      "group": "external",
+      "method": "unknown"
+    },
+    {
+      "id": "chise-ovisocr3",
+      "label": "CHISE",
+      "detail": "OvisOCR3",
+      "name": "CHISE ids-recognizer hybrid with OvisOCR3",
+      "group": "external",
+      "method": "unknown"
+    },
+    {
+      "id": "claude-opus-5-5",
+      "label": "Opus 5.5",
+      "detail": "Claude",
+      "name": "Claude Opus 5.5",
+      "group": "external",
+      "method": "unknown"
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "label": "DeepSeek-V4.1",
+      "detail": "Flash-1214",
+      "name": "DeepSeek-V4.1-Flash-1214",
+      "group": "external",
+      "method": "unknown"
     }
   ],
   "tracks": [
