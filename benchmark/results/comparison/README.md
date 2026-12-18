@@ -12,7 +12,7 @@ The row groups identify the reference convention. Normalization, decoder setting
 | han2ids v0.7 through v0.10 | Five beams, unified readings, up to 24 tokens. The v0.8 and v0.9 columns use the clean checkpoints. |
 | han2ids v0.11 through v0.14 | Seven zi.tools tracks and five book-crop tracks each. On the zi.tools tracks, v0.12 through v0.14 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 column uses the soup checkpoint. |
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
-| ids-ocr vitnest2 | Four tracks scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
+| ids-ocr vitnest2 | Nine tracks scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
 
 For example, v0.13 scores 80.10% normalized and 77.80% raw on CJK Extension J. The table shows the reported result with the archive’s raw value below it when the numbers differ. For v0.13 and v0.14, raw means unified component forms before zi.tools conversion. The [zi.tools guide](../../../docs/zitools.md) describes the output notation.
 
