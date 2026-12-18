@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en" data-title-key="about.meta.title" data-description-key="about.meta.description">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const theme = localStorage.getItem('han2ids:theme')
+      if (theme === 'light' || theme === 'dark') document.querySelector('meta[name="color-scheme"]').content = theme
+    } catch {}
+  </script>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <title>About · han2ids</title>
+  <meta name="description" content="How han2ids is built and trained: ViT-Small encoder, Transformer decoder, grammar-constrained search, training recipe, training set and version history.">
+  <script>
+    try {
+      const lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('han2ids:lang')
+      if (lang) document.documentElement.lang = lang
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./design/tokens.css">
+  <link rel="stylesheet" href="./design/base.css">
+  <link rel="stylesheet" href="./design/controls.css">
+  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./about.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="han2ids home" data-i18n-aria="page.home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
+          <path fill="currentColor" d="M5 5h5v14H5zM14 5h5v6h-5zM14 13h5v6h-5z"/>
+        </svg>
+      </span>
+      <span class="brand-name">han2ids</span>
+    </a>
+    <div class="topbar-actions">
+      <a class="ui-button nav-link" data-variant="quiet" data-size="sm" href="./about.html" aria-current="page" data-i18n="nav.about">About</a>
+      <a class="ui-button nav-link" data-variant="quiet" data-size="sm" href="./benchmark.html" data-i18n="nav.benchmark">Benchmark</a>
+      <a class="ui-button nav-link workshop-link" data-variant="quiet" data-size="sm" href="https://ids.mkpo.li/">IDS Workshop</a>
+      <a class="ui-button version-link" data-variant="quiet" data-size="sm" href="https://github.com/mkpoli/han2ids" target="_blank" rel="noreferrer">
+        <span class="version-number">v0.14-zitools · int8 ONNX</span>
+        <span class="github-label">GitHub</span>
+        <span class="build-mark">int8 ONNX</span>
+      </a>
+      <div class="ui-select-menu language-menu" id="language-menu">
+        <button class="ui-button ui-select-menu-trigger language-trigger" id="language-button" type="button"
+          aria-haspopup="listbox" aria-expanded="false" aria-controls="language-list" aria-label="Language" title="Language">
+          <span class="ui-select-menu-leading" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" focusable="false">
+              <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path fill="none" stroke="currentColor" stroke-width="1.6" d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.4 3.5 8.5s-1.2 6.1-3.5 8.5M12 3.5C9.7 5.9 8.5 8.9 8.5 12s1.2 6.1 3.5 8.5"/>
+            </svg>
+          </span>
+          <span class="ui-select-menu-value language-name" id="language-label">English</span>
+          <span class="language-code" id="language-code" aria-hidden="true">EN</span>
+          <svg class="ui-select-menu-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+        <ul class="ui-menu ui-select-menu-list language-list" id="language-list" role="listbox" aria-label="Language" data-align="end" hidden>
+          <li class="ui-menu-item" role="option" data-value="en" aria-selected="true" tabindex="-1"><span lang="en">English</span></li>
+          <li class="ui-menu-item" role="option" data-value="ja" aria-selected="false" tabindex="-1"><span lang="ja">日本語</span></li>
+          <li class="ui-menu-item" role="option" data-value="zh-Hans" aria-selected="false" tabindex="-1"><span lang="zh-Hans">简体中文</span></li>
+          <li class="ui-menu-item" role="option" data-value="zh-Hant" aria-selected="false" tabindex="-1"><span lang="zh-Hant">繁體中文</span></li>
+          <li class="ui-menu-item" role="option" data-value="ko" aria-selected="false" tabindex="-1"><span lang="ko">한국어</span></li>
+          <li class="ui-menu-item" role="option" data-value="vi" aria-selected="false" tabindex="-1"><span lang="vi">Tiếng Việt</span></li>
+        </ul>
+      </div>
+      <fieldset class="theme-switch ui-segmented">
+        <legend class="ui-visually-hidden" data-i18n="theme.legend">Colour scheme</legend>
+        <label class="ui-segment" title="Follow the system" data-i18n-title="theme.system">
+          <input type="radio" name="theme" value="system">
+          <span class="ui-segment-face">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 6h16v10H4zM9 20h6M12 16v4"/></svg>
+            <span class="ui-visually-hidden" data-i18n="theme.system">System</span>
+          </span>
+        </label>
+        <label class="ui-segment" title="Light" data-i18n-title="theme.light">
+          <input type="radio" name="theme" value="light">
+          <span class="ui-segment-face">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+            <span class="ui-visually-hidden" data-i18n="theme.light">Light</span>
+          </span>
+        </label>
+        <label class="ui-segment" title="Dark" data-i18n-title="theme.dark">
+          <input type="radio" name="theme" value="dark">
+          <span class="ui-segment-face">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+            <span class="ui-visually-hidden" data-i18n="theme.dark">Dark</span>
+          </span>
+        </label>
+      </fieldset>
+    </div>
+  </header>
+
+  <main class="page about-page">
+    <section class="about-head">
+      <div class="about-heading">
+        <div>
+          <h1 data-i18n="about.title">How han2ids works</h1>
+          <p class="about-lead" data-i18n="about.lead">han2ids maps a 224×224 grayscale glyph image to an ideographic description sequence (IDS) with a 35.3M-parameter encoder–decoder. In the browser, an int8 ONNX export runs client-side inside a Web Worker.</p>
+        </div>
+        <div class="about-actions">
+          <a class="ui-button" data-variant="primary" href="./" data-i18n="about.action.reader">Open reader</a>
+          <a class="ui-button" href="./benchmark.html" data-i18n="nav.benchmark">Benchmark</a>
+          <a class="ui-button" data-variant="quiet" href="https://github.com/mkpoli/han2ids" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ui-card about-pipeline" aria-labelledby="pipeline-heading">
+      <div class="about-section-head">
+        <h2 id="pipeline-heading" data-i18n="about.pipeline.title">Architecture</h2>
+        <span class="ui-chip" data-i18n="about.pipeline.chip">GlyphIDS · 35.3M parameters</span>
+      </div>
+      <figure class="about-figure" data-figure="architecture">
+        <div class="figure-scroll" tabindex="0" role="group" aria-labelledby="fig-architecture-caption">
+          <img src="./figures/architecture.svg" width="920" height="748" alt="Figure 1. GlyphIDS architecture. Dashed parts are optional." data-i18n-alt="about.fig.arch.caption" data-caption="fig-architecture-caption">
+        </div>
+        <figcaption id="fig-architecture-caption" data-i18n="about.fig.arch.caption">Figure 1. GlyphIDS architecture. Dashed parts are optional.</figcaption>
+      </figure>
+    </section>
+
+    <section class="about-specs" aria-labelledby="specs-heading">
+      <div class="about-section-head">
+        <h2 id="specs-heading" data-i18n="about.specs.title">Technical specifications</h2>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="specs-heading" class="table-wrapper">
+        <table id="spec-table" class="table-stack">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="about.specs.col.component">Component</th>
+              <th scope="col" data-i18n="about.specs.col.spec">Specification</th>
+              <th scope="col" data-i18n="about.specs.col.details">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" data-i18n="about.specs.row.input">Input tensor</th>
+              <td><code>1 × 3 × 224 × 224</code></td>
+              <td data-i18n="about.specs.row.input.detail">Grayscale replicated to 3 channels, normalized to [-1, 1]; CLI tests em-box + 3/8/15% tight-ink fits</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.specs.row.encoder">Vision encoder</th>
+              <td><code>vit_small_patch16_224</code></td>
+              <td data-i18n="about.specs.row.encoder.detail">21.7M params · 12 blocks · 16×16 patches · 197 memory tokens (d = 384)</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.specs.row.decoder">Decoder</th>
+              <td data-i18n="about.specs.row.decoder.spec">4-layer Transformer</td>
+              <td data-i18n="about.specs.row.decoder.detail">13.6M params · pre-norm · 6 heads · d = 384 · FFN 1536 · GELU · max length 48</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.specs.row.vocab">Vocabulary</th>
+              <td data-i18n="about.specs.row.vocab.spec">~10.8k tokens</td>
+              <td data-i18n="about.specs.row.vocab.detail">Tied input/output embeddings · IDCs, Han characters (+ IVS), dialect prefixes, unencoded components</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.specs.row.adapters">Routing &amp; LoRA</th>
+              <td data-i18n="about.specs.row.adapters.spec">DomainRouter + rank-16 LoRA</td>
+              <td data-i18n="about.specs.row.adapters.detail">~100K MLP router on [CLS, mean patch]; print-style &amp; historical adapters (6 MB bundle, CLI)</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.specs.row.decoding">Decoding</th>
+              <td data-i18n="about.specs.row.decoding.spec">Grammar-masked beam search</td>
+              <td data-i18n="about.specs.row.decoding.detail">Cached encoder memory · operand-slot mask, with a length budget in the CLI · 4 beams in browser, configurable in CLI</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.specs.row.browser">Browser runtime</th>
+              <td><code>ONNX Runtime Web (WASM)</code></td>
+              <td data-i18n="about.specs.row.browser.detail">encoder-int8.onnx (~22 MB) + decoder-int8.onnx (~18 MB) in a Web Worker, SIMD enabled</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="about-specs" aria-labelledby="training-heading">
+      <div class="about-section-head">
+        <h2 id="training-heading" data-i18n="about.training.title">Training</h2>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="training-heading" class="table-wrapper">
+        <table id="training-table" class="table-stack">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="about.training.col.setting">Setting</th>
+              <th scope="col" data-i18n="about.specs.col.spec">Specification</th>
+              <th scope="col" data-i18n="about.specs.col.details">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" data-i18n="about.training.base">Base model</th>
+              <td><code>vit_small_patch16_224<wbr>.augreg_in21k_ft_in1k</code></td>
+              <td data-i18n="about.training.base.detail">ImageNet-21k pretraining, ImageNet-1k fine-tuning · decoder trained from scratch</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.training.objective">Objective</th>
+              <td data-i18n="about.training.objective.spec">Cross-entropy</td>
+              <td data-i18n="about.training.objective.detail">Next-token prediction · label smoothing 0.05</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.training.optimizer">Optimizer</th>
+              <td>AdamW</td>
+              <td data-i18n="about.training.optimizer.detail">Weight decay 0.05 · gradient clipping 1.0 · bfloat16 · warm-up, then cosine decay to 5%</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.training.labels">Labels</th>
+              <td><code>yi-bai/ids lv1</code></td>
+              <td data-i18n="about.training.labels.detail">BabelStone IDS through v0.8 · both conventions in v0.8-superset and v0.10 · yi-bai/ids from v0.11</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.training.heldout">Held out</th>
+              <td data-i18n="about.training.heldout.spec">5% validation · 5% test</td>
+              <td data-i18n="about.training.heldout.detail">Split by character · Extension J and three historical sources excluded</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="about-pair">
+    <section class="about-specs" aria-labelledby="recipe-heading">
+      <div class="about-section-head">
+        <h2 id="recipe-heading" data-i18n="about.recipe.title">Recipe by release</h2>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="recipe-heading" class="table-wrapper">
+        <table id="recipe-table" class="table-compare">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="about.training.col.setting">Setting</th>
+              <th scope="col">v0.13</th>
+              <th scope="col">v0.14</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" data-i18n="about.recipe.start">Starting checkpoint</th>
+              <td>v0.12</td>
+              <td>v0.13</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.recipe.epochs">Epochs</th>
+              <td>2</td>
+              <td>2</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.recipe.batch">Batch size</th>
+              <td>64</td>
+              <td>48</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.recipe.steps">Optimizer steps</th>
+              <td>10,722</td>
+              <td>13,978</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.recipe.encoderlr">Encoder learning rate</th>
+              <td>1&nbsp;×&nbsp;10<sup>−5</sup></td>
+              <td>1.5&nbsp;×&nbsp;10<sup>−5</sup></td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.recipe.decoderlr">Decoder learning rate</th>
+              <td>6&nbsp;×&nbsp;10<sup>−5</sup></td>
+              <td>4&nbsp;×&nbsp;10<sup>−5</sup></td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.recipe.degrade">Renders with simulated scan damage</th>
+              <td>25%</td>
+              <td data-i18n="about.recipe.degrade.v14">50% (25% for stroke chains and parameterized operators)</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.recipe.distill">Distillation from the starting checkpoint</th>
+              <td data-i18n="about.recipe.distill.none">None</td>
+              <td data-i18n="about.recipe.distill.v14">KL, weight 0.5, temperature 1.5</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.recipe.weights">Released weights</th>
+              <td data-i18n="about.recipe.weights.v13">Epoch 2</td>
+              <td data-i18n="about.recipe.weights.v14">Average of epochs 1 and 2</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="about-specs" aria-labelledby="data-heading">
+      <div class="about-section-head">
+        <h2 id="data-heading" data-i18n="about.data.title">Training set</h2>
+        <span class="ui-chip" data-i18n="about.data.unit">Images per epoch, repeats included</span>
+      </div>
+      <figure class="about-figure" data-figure="training-set">
+        <div class="figure-scroll" tabindex="0" role="group" aria-labelledby="fig-training-set-caption">
+          <img src="./figures/training-set.svg" width="640" height="216" alt="Figure 2. Training images per epoch by source." data-i18n-alt="about.fig.data.caption" data-caption="fig-training-set-caption">
+        </div>
+        <figcaption id="fig-training-set-caption" data-i18n="about.fig.data.caption">Figure 2. Training images per epoch by source.</figcaption>
+      </figure>
+      <div tabindex="0" role="region" aria-labelledby="data-heading" class="table-wrapper">
+        <table id="data-table" class="table-compare table-numeric">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="about.data.col.source">Source</th>
+              <th scope="col">v0.13</th>
+              <th scope="col">v0.14</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span data-i18n="about.data.fonts">Font renders</span><small data-i18n="about.data.fonts.detail">Noto Serif CJK, IPAmj Mincho, Jigmo and 16 style faces</small></th>
+              <td>223,227</td>
+              <td>217,977</td>
+            </tr>
+            <tr>
+              <th scope="row"><span data-i18n="about.data.composed">Randomly composed glyphs</span><small data-i18n="about.data.composed.detail">Two or three components</small></th>
+              <td>45,000</td>
+              <td>45,000</td>
+            </tr>
+            <tr>
+              <th scope="row"><span data-i18n="about.data.handwriting">Handwriting</span><small data-i18n="about.data.handwriting.detail">Pen and brush strokes drawn from MakeMeAHanzi</small></th>
+              <td>25,695</td>
+              <td>25,695</td>
+            </tr>
+            <tr>
+              <th scope="row"><span data-i18n="about.data.historical">Historical glyphs</span><small data-i18n="about.data.historical.detail">Manuscripts, prints and stone classics from HNG</small></th>
+              <td>21,818</td>
+              <td>21,818</td>
+            </tr>
+            <tr>
+              <th scope="row"><span data-i18n="about.data.syntax">Composed glyphs with special syntax</span><small data-i18n="about.data.syntax.detail">Stroke chains and parameterized operators</small></th>
+              <td>17,465</td>
+              <td>25,000</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="about.data.crops">Real-world crops</th>
+              <td>9,930</td>
+              <td>0</td>
+            </tr>
+            <tr class="table-total">
+              <th scope="row" data-i18n="about.data.total">Total</th>
+              <td>343,135</td>
+              <td>335,490</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+
+    <section class="about-specs" aria-labelledby="lineage-heading">
+      <div class="about-section-head">
+        <h2 id="lineage-heading" data-i18n="about.lineage.title">Version history</h2>
+      </div>
+      <figure class="about-figure" data-figure="lineage">
+        <div class="figure-scroll" tabindex="0" role="group" aria-labelledby="fig-lineage-caption">
+          <img src="./figures/lineage.svg" width="960" height="196" alt="Figure 3. Checkpoint lineage. Each release continues the one before it." data-i18n-alt="about.fig.lineage.caption" data-caption="fig-lineage-caption">
+        </div>
+        <figcaption id="fig-lineage-caption" data-i18n="about.fig.lineage.caption">Figure 3. Checkpoint lineage. Each release continues the one before it.</figcaption>
+      </figure>
+      <div tabindex="0" role="region" aria-labelledby="lineage-heading" class="table-wrapper">
+        <table id="lineage-table" class="table-lineage">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="about.lineage.col.version">Version</th>
+              <th scope="col" data-i18n="about.recipe.epochs">Epochs</th>
+              <th scope="col" data-i18n="about.lineage.col.change">Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">v0.3</th>
+              <td>4</td>
+              <td data-i18n="about.lineage.v03">Decoder trained from scratch on three Mincho fonts</td>
+            </tr>
+            <tr>
+              <th scope="row">v0.4</th>
+              <td>6</td>
+              <td data-i18n="about.lineage.v04">Per-font label corrections</td>
+            </tr>
+            <tr>
+              <th scope="row">v0.5</th>
+              <td>3</td>
+              <td data-i18n="about.lineage.v05">Ink-fitted renders and composed glyphs</td>
+            </tr>
+            <tr>
+              <th scope="row">v0.7</th>
+              <td>3</td>
+              <td data-i18n="about.lineage.v07">Regional serif fonts and more layouts</td>
+            </tr>
+            <tr>
+              <th scope="row">v0.8</th>
+              <td>2</td>
+              <td data-i18n="about.lineage.v08">Nested compositions · averaged with v0.7</td>
+            </tr>
+            <tr>
+              <th scope="row">v0.8-superset</th>
+              <td>2</td>
+              <td data-i18n="about.lineage.v08s">yi-bai/ids labels alongside BabelStone</td>
+            </tr>
+            <tr>
+              <th scope="row">v0.10</th>
+              <td>2</td>
+              <td data-i18n="about.lineage.v010">Style fonts, handwriting, historical glyphs and scan damage</td>
+            </tr>
+            <tr>
+              <th scope="row">v0.11-zitools</th>
+              <td>2</td>
+              <td data-i18n="about.lineage.v011">yi-bai/ids labels only · stroke chains and parameterized operators</td>
+            </tr>
+            <tr>
+              <th scope="row">v0.12-zitools</th>
+              <td>2</td>
+              <td data-i18n="about.lineage.v012">Composed glyphs with special syntax · regional forms</td>
+            </tr>
+            <tr>
+              <th scope="row">v0.13-zitools</th>
+              <td>2</td>
+              <td data-i18n="about.lineage.v013">Randomly composed glyphs · more real-world crops</td>
+            </tr>
+            <tr>
+              <th scope="row">v0.14-zitools</th>
+              <td>2</td>
+              <td data-i18n="about.lineage.v014">Heavier scan damage · distillation · averaged epochs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./about.js"></script>
+</body>
+</html>
