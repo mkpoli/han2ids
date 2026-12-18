@@ -67,54 +67,116 @@
   padding: var(--ui-space-2xl);
 }
 
-.pipeline-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--ui-space-md);
-}
-
-.pipeline-node {
-  position: relative;
+.about-figure {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-xs);
-  padding: var(--ui-space-lg);
+  gap: var(--ui-space-md);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.figure-scroll {
+  overflow-x: auto;
+  border-radius: var(--ui-radius-lg);
+  scrollbar-color: var(--ui-color-scrollbar) transparent;
+  scrollbar-width: thin;
+}
+
+.about-specs .figure-scroll {
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface);
+}
+
+.figure-scroll:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 2px;
+}
+
+.figure-scroll :is(svg, img) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+}
+
+[data-figure='architecture'] :is(svg, img) {
+  min-inline-size: 640px;
+  max-inline-size: 920px;
+}
+
+[data-figure='training-set'] :is(svg, img) {
+  min-inline-size: 520px;
+  max-inline-size: 640px;
+}
+
+[data-figure='lineage'] :is(svg, img) {
+  min-inline-size: 820px;
+  max-inline-size: 960px;
+}
+
+.about-figure figcaption {
+  color: var(--ui-color-ink-muted);
+  font-size: var(--ui-text-sm);
+  line-height: var(--ui-leading-normal);
+  text-align: center;
+}
+
+.about-figure .fig {
+  --fig-surface: var(--ui-color-surface);
+  --fig-ink: var(--ui-color-ink);
+  --fig-soft: var(--ui-color-ink-soft);
+  --fig-muted: var(--ui-color-ink-muted);
+  --fig-line: var(--ui-color-control-border-hover);
+  --fig-border: var(--ui-color-border-strong);
+  --fig-box: var(--ui-color-surface-sunken);
+  --fig-grid: var(--ui-color-border);
+  --fig-attn: var(--ui-color-accent);
+  --fig-attn-bg: var(--ui-color-accent-soft);
+  --fig-ffn: light-dark(#0b7a66, #5fd3bd);
+  --fig-ffn-bg: light-dark(#e0f4ef, #16332e);
+  --fig-opt: light-dark(#a8501c, #f0a36c);
+  --fig-opt-bg: light-dark(#fdf1e7, #3a2718);
+  --fig-s1: light-dark(#257de0, #338ced);
+  --fig-s2: light-dark(#f47230, #e76624);
+  --fig-s3: light-dark(#00b894, #00a888);
+  --fig-s4: light-dark(#f2a600, #d28e05);
+  --fig-s5: light-dark(#ee7fac, #e24d8b);
+  --fig-s6: light-dark(#008a17, #0aac23);
+  font-family: var(--ui-font-sans);
+}
+
+.figure-tip {
+  position: fixed;
+  z-index: var(--ui-z-hint);
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  gap: var(--ui-space-sm);
+  padding: var(--ui-space-xs) var(--ui-space-md);
   border: 1px solid var(--ui-color-border);
   border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-sunken);
-}
-
-.pipeline-node-optional {
-  border-style: dashed;
-  border-color: var(--ui-color-border-strong);
-}
-
-.pipeline-step-num {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 22px;
-  block-size: 22px;
-  border-radius: 999px;
-  background: var(--ui-color-accent-soft);
-  color: var(--ui-color-accent);
-  font-family: var(--ui-font-mono);
-  font-size: var(--ui-text-xs);
-  font-weight: var(--ui-weight-semibold);
-}
-
-.pipeline-node strong {
-  font-size: var(--ui-text-md);
-  font-weight: var(--ui-weight-semibold);
-  color: var(--ui-color-ink);
-}
-
-.pipeline-detail {
-  font-size: var(--ui-text-xs);
-  line-height: var(--ui-leading-normal);
+  background: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-2);
   color: var(--ui-color-ink-soft);
+  font-size: var(--ui-text-xs);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.figure-tip[hidden] {
+  display: none;
+}
+
+.figure-tip-swatch {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 3px;
+}
+
+.figure-tip-value {
+  color: var(--ui-color-ink);
+  font-weight: var(--ui-weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 .about-pair {
@@ -242,18 +304,8 @@
 }
 
 @media (max-width: 960px) {
-  .pipeline-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .about-pair {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 560px) {
-  .pipeline-steps {
-    grid-template-columns: 1fr;
   }
 }
 

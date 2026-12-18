@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig fig-arch" viewBox="0 0 920 748" width="920" height="748" role="img" aria-labelledby="fig-arch-title">
+  <title id="fig-arch-title">GlyphIDS architecture: a ViT-Small encoder and a four-layer Transformer decoder with grammar-masked beam search</title>
+  <style>
+    .fig { --fig-surface: #ffffff; --fig-ink: #1c1c22; --fig-soft: #44444c; --fig-muted: #686874; --fig-line: #6e6e7a; --fig-border: #c2c2cc; --fig-box: #f6f6f9; --fig-grid: #e1e1e8; --fig-attn: #2944c7; --fig-attn-bg: #e9edfd; --fig-ffn: #0b7a66; --fig-ffn-bg: #e0f4ef; --fig-opt: #a8501c; --fig-opt-bg: #fdf1e7; --fig-s1: #257de0; --fig-s2: #f47230; --fig-s3: #00b894; --fig-s4: #f2a600; --fig-s5: #ee7fac; --fig-s6: #008a17; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .fig { --fig-surface: #1b1b20; --fig-ink: #ececf2; --fig-soft: #c6c6ce; --fig-muted: #9d9daa; --fig-line: #8a8a99; --fig-border: #4a4a55; --fig-box: #26262d; --fig-grid: #2e2e36; --fig-attn: #8ea8ff; --fig-attn-bg: #232c4c; --fig-ffn: #5fd3bd; --fig-ffn-bg: #16332e; --fig-opt: #f0a36c; --fig-opt-bg: #3a2718; --fig-s1: #338ced; --fig-s2: #e76624; --fig-s3: #00a888; --fig-s4: #d28e05; --fig-s5: #e24d8b; --fig-s6: #0aac23; }
+    }
+    .fig .fig-bg { fill: var(--fig-surface); }
+    .fig text { fill: var(--fig-ink); font-size: 13px; }
+    .fig .fig-soft { fill: var(--fig-soft); font-size: 12px; }
+    .fig .fig-muted { fill: var(--fig-muted); font-size: 12px; }
+    .fig .fig-strong { font-weight: 650; }
+    .fig .fig-num { font-variant-numeric: tabular-nums; }
+    .fig .fig-han { font-family: var(--glyph-font, 'Noto Serif CJK JP', 'Songti SC', 'SimSun', 'MS Mincho', serif); }
+    .fig .fig-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; }
+    .fig .fig-box { fill: var(--fig-box); stroke: var(--fig-border); }
+    .fig .fig-frame { fill: none; stroke: var(--fig-border); }
+    .fig .fig-attn { fill: var(--fig-attn-bg); stroke: var(--fig-attn); }
+    .fig .fig-ffn { fill: var(--fig-ffn-bg); stroke: var(--fig-ffn); }
+    .fig .fig-opt { fill: var(--fig-opt-bg); stroke: var(--fig-opt); stroke-dasharray: 4 3; }
+    .fig .fig-wire { fill: none; stroke: var(--fig-line); stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; }
+    .fig .fig-wire-opt { fill: none; stroke: var(--fig-opt); stroke-width: 1.25; stroke-dasharray: 4 3; }
+    .fig .fig-head { fill: var(--fig-line); }
+    .fig .fig-head-opt { fill: var(--fig-opt); }
+    .fig .fig-dot { fill: var(--fig-line); }
+    .fig .fig-sum { fill: var(--fig-surface); stroke: var(--fig-line); stroke-width: 1.25; }
+    .fig .fig-paper { fill: #ffffff; stroke: var(--fig-border); }
+    .fig .fig-paper-grid { stroke: #2944c7; stroke-opacity: 0.28; stroke-width: 0.5; }
+    .fig .fig-paper-ink { fill: #1c1c22; }
+    .fig .fig-idc { fill: none; stroke: var(--fig-ink); stroke-width: 1.4; stroke-linejoin: round; }
+    .fig .fig-gridline { stroke: var(--fig-grid); stroke-width: 1; }
+    .fig .fig-node { fill: var(--fig-attn); stroke: var(--fig-surface); stroke-width: 2; }
+    .fig .fig-node-base { fill: var(--fig-surface); stroke: var(--fig-line); stroke-width: 1.5; }
+    .fig .fig-ring { fill: none; stroke: var(--fig-attn); stroke-width: 1.5; }
+    .fig .fig-s1 { fill: var(--fig-s1); } .fig .fig-s2 { fill: var(--fig-s2); } .fig .fig-s3 { fill: var(--fig-s3); }
+    .fig .fig-s4 { fill: var(--fig-s4); } .fig .fig-s5 { fill: var(--fig-s5); } .fig .fig-s6 { fill: var(--fig-s6); }
+  </style>
+  <defs>
+    <marker id="fig-arch-head" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7.2" refY="4" orient="auto"><path class="fig-head" d="M0 0.6 8 4 0 7.4z"/></marker>
+    <marker id="fig-arch-head-opt" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7.2" refY="4" orient="auto"><path class="fig-head-opt" d="M0 0.6 8 4 0 7.4z"/></marker>
+  </defs>
+  <rect class="fig-bg" width="920" height="748" rx="10"/>
+  <g>
+  <rect class="fig-frame" x="130" y="330" width="240" height="228" rx="10"/>
+  <path class="fig-wire" d="M250 582 L250 537" marker-end="url(#fig-arch-head)"/>
+  <rect class="fig-box" x="150" y="512" width="200" height="24" rx="6"/>
+  <text x="250" y="528.5" text-anchor="middle">LayerNorm</text>
+  <rect class="fig-attn" x="150" y="470" width="200" height="32" rx="6"/>
+  <text x="250" y="490.5" text-anchor="middle" data-i18n="about.fig.selfattn">Self-attention</text>
+  <path class="fig-wire" d="M250 512 L250 502"/>
+  <path class="fig-wire" d="M250 470 L250 459"/>
+  <path class="fig-wire" d="M250 542 L140 542 L140 452 L243 452" marker-end="url(#fig-arch-head)"/>
+  <circle class="fig-sum" cx="250" cy="452" r="7"/>
+  <path class="fig-wire" d="M246.5 452h7M250 448.5v7"/>
+  <rect class="fig-opt" x="306" y="478" width="38" height="16" rx="8"/>
+  <text x="325" y="489.5" text-anchor="middle" style="font-size:10px">LoRA</text>
+  <path class="fig-wire" d="M250 445 L250 433" marker-end="url(#fig-arch-head)"/>
+  <rect class="fig-box" x="150" y="408" width="200" height="24" rx="6"/>
+  <text x="250" y="424.5" text-anchor="middle">LayerNorm</text>
+  <rect class="fig-ffn" x="150" y="366" width="200" height="32" rx="6"/>
+  <text x="250" y="386.5" text-anchor="middle">MLP</text>
+  <path class="fig-wire" d="M250 408 L250 398"/>
+  <path class="fig-wire" d="M250 366 L250 355"/>
+  <path class="fig-wire" d="M250 438 L140 438 L140 348 L243 348" marker-end="url(#fig-arch-head)"/>
+  <circle class="fig-sum" cx="250" cy="348" r="7"/>
+  <path class="fig-wire" d="M246.5 348h7M250 344.5v7"/>
+  <rect class="fig-opt" x="306" y="374" width="38" height="16" rx="8"/>
+  <text x="325" y="385.5" text-anchor="middle" style="font-size:10px">LoRA</text>
+  <path class="fig-wire" d="M250 341 L250 319" marker-end="url(#fig-arch-head)"/>
+  <rect class="fig-box" x="150" y="294" width="200" height="24" rx="6"/>
+  <text x="250" y="310.5" text-anchor="middle">LayerNorm</text>
+  <rect class="fig-box" x="150" y="582" width="200" height="34" rx="6"/>
+  <text x="250" y="603.5" text-anchor="middle" data-i18n="about.fig.patch">Patch + position embedding</text>
+  <text x="116" y="438" text-anchor="end" class="fig-strong" style="font-size:16px">× 12</text>
+  <text x="116" y="458" text-anchor="end" class="fig-soft" data-i18n="about.pipeline.encoder.title">ViT-Small encoder</text>
+  <text x="116" y="475" text-anchor="end" class="fig-muted" data-i18n="about.fig.encoder.params">21.7M parameters</text>
+  <rect class="fig-paper" x="206" y="640" width="88" height="88" rx="2"/>
+  <text x="250" y="709" text-anchor="middle" class="fig-han fig-paper-ink" style="font-size:70px;fill:#1c1c22">字</text>
+  <path class="fig-paper-grid" d="M212.29 640v88M206 646.29h88M218.57 640v88M206 652.57h88M224.86 640v88M206 658.86h88M231.14 640v88M206 665.14h88M237.43 640v88M206 671.43h88M243.71 640v88M206 677.71h88M250 640v88M206 684h88M256.29 640v88M206 690.29h88M262.57 640v88M206 696.57h88M268.86 640v88M206 702.86h88M275.14 640v88M206 709.14h88M281.43 640v88M206 715.4300000000001h88M287.71 640v88M206 721.71h88"/>
+  <path class="fig-wire" d="M250 640 L250 617" marker-end="url(#fig-arch-head)"/>
+  <text x="192" y="680" text-anchor="end" class="fig-soft" data-i18n="about.pipeline.input.title">Glyph frame</text>
+  <text x="192" y="697" text-anchor="end" class="fig-muted fig-num">224 × 224</text>
+  <text x="308" y="680" text-anchor="start" class="fig-muted fig-num">14 × 14</text>
+  <text x="308" y="697" text-anchor="start" class="fig-muted">+ [CLS]</text>
+  <path class="fig-wire" d="M250 294 L250 254 L435 254 L435 382 L520 382" marker-end="url(#fig-arch-head)"/>
+  <circle class="fig-dot" cx="250" cy="254" r="2.6"/>
+  <text x="342" y="246" text-anchor="middle" class="fig-muted fig-num">197 × 384</text>
+  <path class="fig-wire-opt" d="M250 254 L250 225" marker-end="url(#fig-arch-head-opt)"/>
+  <rect class="fig-opt" x="150" y="192" width="200" height="32" rx="6"/>
+  <text x="250" y="212.5" text-anchor="middle">DomainRouter</text>
+  <path class="fig-wire-opt" d="M250 192 L250 165" marker-end="url(#fig-arch-head-opt)"/>
+  <rect class="fig-opt" x="150" y="132" width="200" height="32" rx="6"/>
+  <text x="250" y="152.5" text-anchor="middle">LoRA · r = 16</text>
+  <text x="262" y="182" text-anchor="start" class="fig-muted fig-num">p ≥ 0.65</text>
+  </g>
+  <g>
+  <rect class="fig-frame" x="500" y="226" width="240" height="332" rx="10"/>
+  <path class="fig-wire" d="M620 582 L620 537" marker-end="url(#fig-arch-head)"/>
+  <rect class="fig-box" x="520" y="512" width="200" height="24" rx="6"/>
+  <text x="620" y="528.5" text-anchor="middle">LayerNorm</text>
+  <rect class="fig-attn" x="520" y="470" width="200" height="32" rx="6"/>
+  <text x="620" y="490.5" text-anchor="middle" data-i18n="about.fig.maskedattn">Masked self-attention</text>
+  <path class="fig-wire" d="M620 512 L620 502"/>
+  <path class="fig-wire" d="M620 470 L620 459"/>
+  <path class="fig-wire" d="M620 542 L730 542 L730 452 L627 452" marker-end="url(#fig-arch-head)"/>
+  <circle class="fig-sum" cx="620" cy="452" r="7"/>
+  <path class="fig-wire" d="M616.5 452h7M620 448.5v7"/>
+  <path class="fig-wire" d="M620 445 L620 433" marker-end="url(#fig-arch-head)"/>
+  <rect class="fig-box" x="520" y="408" width="200" height="24" rx="6"/>
+  <text x="620" y="424.5" text-anchor="middle">LayerNorm</text>
+  <rect class="fig-attn" x="520" y="366" width="200" height="32" rx="6"/>
+  <text x="620" y="386.5" text-anchor="middle" data-i18n="about.fig.crossattn">Cross-attention</text>
+  <path class="fig-wire" d="M620 408 L620 398"/>
+  <path class="fig-wire" d="M620 366 L620 355"/>
+  <path class="fig-wire" d="M620 438 L730 438 L730 348 L627 348" marker-end="url(#fig-arch-head)"/>
+  <circle class="fig-sum" cx="620" cy="348" r="7"/>
+  <path class="fig-wire" d="M616.5 348h7M620 344.5v7"/>
+  <path class="fig-wire" d="M620 341 L620 329" marker-end="url(#fig-arch-head)"/>
+  <rect class="fig-box" x="520" y="304" width="200" height="24" rx="6"/>
+  <text x="620" y="320.5" text-anchor="middle">LayerNorm</text>
+  <rect class="fig-ffn" x="520" y="262" width="200" height="32" rx="6"/>
+  <text x="620" y="282.5" text-anchor="middle" data-i18n="about.fig.ffn">Feed-forward</text>
+  <path class="fig-wire" d="M620 304 L620 294"/>
+  <path class="fig-wire" d="M620 262 L620 251"/>
+  <path class="fig-wire" d="M620 334 L730 334 L730 244 L627 244" marker-end="url(#fig-arch-head)"/>
+  <circle class="fig-sum" cx="620" cy="244" r="7"/>
+  <path class="fig-wire" d="M616.5 244h7M620 240.5v7"/>
+  <rect class="fig-opt" x="676" y="270" width="38" height="16" rx="8"/>
+  <text x="695" y="281.5" text-anchor="middle" style="font-size:10px">LoRA</text>
+  <path class="fig-wire" d="M620 237 L620 215" marker-end="url(#fig-arch-head)"/>
+  <rect class="fig-box" x="520" y="190" width="200" height="24" rx="6"/>
+  <text x="620" y="206.5" text-anchor="middle">LayerNorm</text>
+  <path class="fig-wire" d="M620 190 L620 179"/>
+  <rect class="fig-box" x="520" y="146" width="200" height="32" rx="6"/>
+  <text x="620" y="166.5" text-anchor="middle" data-i18n="about.fig.linear">Linear · tied weights</text>
+  <path class="fig-wire" d="M620 146 L620 135"/>
+  <rect class="fig-box" x="520" y="102" width="200" height="32" rx="6"/>
+  <text x="620" y="122.5" text-anchor="middle" data-i18n="about.fig.mask">Grammar mask</text>
+  <path class="fig-wire" d="M620 102 L620 91"/>
+  <rect class="fig-box" x="520" y="58" width="200" height="32" rx="6"/>
+  <text x="620" y="78.5" text-anchor="middle" data-i18n="about.fig.beam">Beam search</text>
+  <path class="fig-wire" d="M620 58 L620 38" marker-end="url(#fig-arch-head)"/>
+  <path class="fig-idc" d="M586 16h16v16h-16zM586 24h16"/>
+  <text x="630" y="30" text-anchor="middle" class="fig-han" style="font-size:19px">宀子</text>
+  <rect class="fig-box" x="520" y="582" width="200" height="34" rx="6"/>
+  <text x="620" y="603.5" text-anchor="middle" data-i18n="about.fig.tokens.embed">Token + position embedding</text>
+  <rect class="fig-box" x="555" y="648" width="50" height="28" rx="6"/>
+  <text x="580" y="667" text-anchor="middle" class="fig-mono">&lt;bos&gt;</text>
+  <rect class="fig-box" x="611" y="648" width="34" height="28" rx="6"/>
+  <path class="fig-idc" d="M621 655h14v14h-14zM621 662h14"/>
+  <rect class="fig-box" x="651" y="648" width="34" height="28" rx="6"/>
+  <text x="668" y="667" text-anchor="middle" class="fig-han" style="font-size:15px">宀</text>
+  <path class="fig-wire" d="M620 648 L620 617" marker-end="url(#fig-arch-head)"/>
+  <text x="754" y="666" text-anchor="start" class="fig-soft" data-i18n="about.fig.tokens">Previous tokens</text>
+  <text x="672" y="29" text-anchor="start" class="fig-soft">IDS</text>
+  <text x="754" y="386" text-anchor="start" class="fig-strong" style="font-size:16px">× 4</text>
+  <text x="754" y="406" text-anchor="start" class="fig-soft" data-i18n="about.pipeline.decoder.title">Transformer decoder</text>
+  <text x="754" y="423" text-anchor="start" class="fig-muted" data-i18n="about.fig.decoder.params">13.6M parameters</text>
+  </g>
+</svg>

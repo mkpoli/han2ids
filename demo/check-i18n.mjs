@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks that every locale has the same keys and that the page uses only those keys.
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_LOCALE, LOCALES } from './static/i18n.js'
@@ -29,8 +29,11 @@ for (const [locale, entry] of Object.entries(LOCALES)) {
 }
 
 const staticDir = fileURLToPath(new URL('./static/', import.meta.url))
-const html = readdirSync(staticDir).filter(name => name.endsWith('.html'))
-  .map(name => readFileSync(join(staticDir, name), 'utf8')).join('\n')
+const figureDir = join(staticDir, 'figures')
+const html = [
+  ...readdirSync(staticDir).filter(name => name.endsWith('.html')).map(name => join(staticDir, name)),
+  ...(existsSync(figureDir) ? readdirSync(figureDir) : []).filter(name => name.endsWith('.svg')).map(name => join(figureDir, name)),
+].map(path => readFileSync(path, 'utf8')).join('\n')
 function* modules(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === 'ort' || entry.name === 'design') continue

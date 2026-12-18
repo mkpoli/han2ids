@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig fig-lineage" viewBox="0 0 960 196" width="960" height="196" role="img" aria-labelledby="fig-lineage-title">
+  <title id="fig-lineage-title">Checkpoint lineage from the ImageNet ViT-Small through v0.14-zitools, with epochs and label set per release</title>
+  <style>
+    .fig { --fig-surface: #ffffff; --fig-ink: #1c1c22; --fig-soft: #44444c; --fig-muted: #686874; --fig-line: #6e6e7a; --fig-border: #c2c2cc; --fig-box: #f6f6f9; --fig-grid: #e1e1e8; --fig-attn: #2944c7; --fig-attn-bg: #e9edfd; --fig-ffn: #0b7a66; --fig-ffn-bg: #e0f4ef; --fig-opt: #a8501c; --fig-opt-bg: #fdf1e7; --fig-s1: #257de0; --fig-s2: #f47230; --fig-s3: #00b894; --fig-s4: #f2a600; --fig-s5: #ee7fac; --fig-s6: #008a17; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .fig { --fig-surface: #1b1b20; --fig-ink: #ececf2; --fig-soft: #c6c6ce; --fig-muted: #9d9daa; --fig-line: #8a8a99; --fig-border: #4a4a55; --fig-box: #26262d; --fig-grid: #2e2e36; --fig-attn: #8ea8ff; --fig-attn-bg: #232c4c; --fig-ffn: #5fd3bd; --fig-ffn-bg: #16332e; --fig-opt: #f0a36c; --fig-opt-bg: #3a2718; --fig-s1: #338ced; --fig-s2: #e76624; --fig-s3: #00a888; --fig-s4: #d28e05; --fig-s5: #e24d8b; --fig-s6: #0aac23; }
+    }
+    .fig .fig-bg { fill: var(--fig-surface); }
+    .fig text { fill: var(--fig-ink); font-size: 13px; }
+    .fig .fig-soft { fill: var(--fig-soft); font-size: 12px; }
+    .fig .fig-muted { fill: var(--fig-muted); font-size: 12px; }
+    .fig .fig-strong { font-weight: 650; }
+    .fig .fig-num { font-variant-numeric: tabular-nums; }
+    .fig .fig-han { font-family: var(--glyph-font, 'Noto Serif CJK JP', 'Songti SC', 'SimSun', 'MS Mincho', serif); }
+    .fig .fig-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; }
+    .fig .fig-box { fill: var(--fig-box); stroke: var(--fig-border); }
+    .fig .fig-frame { fill: none; stroke: var(--fig-border); }
+    .fig .fig-attn { fill: var(--fig-attn-bg); stroke: var(--fig-attn); }
+    .fig .fig-ffn { fill: var(--fig-ffn-bg); stroke: var(--fig-ffn); }
+    .fig .fig-opt { fill: var(--fig-opt-bg); stroke: var(--fig-opt); stroke-dasharray: 4 3; }
+    .fig .fig-wire { fill: none; stroke: var(--fig-line); stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; }
+    .fig .fig-wire-opt { fill: none; stroke: var(--fig-opt); stroke-width: 1.25; stroke-dasharray: 4 3; }
+    .fig .fig-head { fill: var(--fig-line); }
+    .fig .fig-head-opt { fill: var(--fig-opt); }
+    .fig .fig-dot { fill: var(--fig-line); }
+    .fig .fig-sum { fill: var(--fig-surface); stroke: var(--fig-line); stroke-width: 1.25; }
+    .fig .fig-paper { fill: #ffffff; stroke: var(--fig-border); }
+    .fig .fig-paper-grid { stroke: #2944c7; stroke-opacity: 0.28; stroke-width: 0.5; }
+    .fig .fig-paper-ink { fill: #1c1c22; }
+    .fig .fig-idc { fill: none; stroke: var(--fig-ink); stroke-width: 1.4; stroke-linejoin: round; }
+    .fig .fig-gridline { stroke: var(--fig-grid); stroke-width: 1; }
+    .fig .fig-node { fill: var(--fig-attn); stroke: var(--fig-surface); stroke-width: 2; }
+    .fig .fig-node-base { fill: var(--fig-surface); stroke: var(--fig-line); stroke-width: 1.5; }
+    .fig .fig-ring { fill: none; stroke: var(--fig-attn); stroke-width: 1.5; }
+    .fig .fig-s1 { fill: var(--fig-s1); } .fig .fig-s2 { fill: var(--fig-s2); } .fig .fig-s3 { fill: var(--fig-s3); }
+    .fig .fig-s4 { fill: var(--fig-s4); } .fig .fig-s5 { fill: var(--fig-s5); } .fig .fig-s6 { fill: var(--fig-s6); }
+  </style>
+  <defs>
+    <marker id="fig-lineage-head" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7.2" refY="4" orient="auto"><path class="fig-head" d="M0 0.6 8 4 0 7.4z"/></marker>
+    <marker id="fig-lineage-head-opt" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7.2" refY="4" orient="auto"><path class="fig-head-opt" d="M0 0.6 8 4 0 7.4z"/></marker>
+  </defs>
+  <rect class="fig-bg" width="960" height="196" rx="10"/>
+  <path class="fig-wire" d="M128 78H920"/>
+  <text x="20" y="34" text-anchor="start" class="fig-muted" data-i18n="about.lineage.col.version">Version</text>
+  <text x="20" y="113" text-anchor="start" class="fig-muted" data-i18n="about.recipe.epochs">Epochs</text>
+  <text x="20" y="153" text-anchor="start" class="fig-muted" data-i18n="about.training.labels">Labels</text>
+  <text x="128" y="30" text-anchor="middle" class="fig-num">ViT-S</text>
+  <text x="128" y="46" text-anchor="middle" class="fig-muted" style="font-size:11px">ImageNet</text>
+  <circle class="fig-node-base" cx="128" cy="78" r="6"/>
+  <text x="200" y="38" text-anchor="middle" class="fig-num">v0.3</text>
+  <circle class="fig-node" cx="200" cy="78" r="7"/>
+  <text x="200" y="113" text-anchor="middle" class="fig-soft fig-num">4</text>
+  <text x="272" y="38" text-anchor="middle" class="fig-num">v0.4</text>
+  <circle class="fig-node" cx="272" cy="78" r="7"/>
+  <text x="272" y="113" text-anchor="middle" class="fig-soft fig-num">6</text>
+  <text x="344" y="38" text-anchor="middle" class="fig-num">v0.5</text>
+  <circle class="fig-node" cx="344" cy="78" r="7"/>
+  <text x="344" y="113" text-anchor="middle" class="fig-soft fig-num">3</text>
+  <text x="416" y="38" text-anchor="middle" class="fig-num">v0.7</text>
+  <circle class="fig-node" cx="416" cy="78" r="7"/>
+  <text x="416" y="113" text-anchor="middle" class="fig-soft fig-num">3</text>
+  <text x="488" y="38" text-anchor="middle" class="fig-num">v0.8</text>
+  <circle class="fig-ring" cx="488" cy="78" r="10.5"/>
+  <circle class="fig-node" cx="488" cy="78" r="7"/>
+  <text x="488" y="113" text-anchor="middle" class="fig-soft fig-num">2</text>
+  <text x="560" y="30" text-anchor="middle" class="fig-num">v0.8</text>
+  <text x="560" y="46" text-anchor="middle" class="fig-muted" style="font-size:11px">superset</text>
+  <circle class="fig-node" cx="560" cy="78" r="7"/>
+  <text x="560" y="113" text-anchor="middle" class="fig-soft fig-num">2</text>
+  <text x="632" y="38" text-anchor="middle" class="fig-num">v0.10</text>
+  <circle class="fig-node" cx="632" cy="78" r="7"/>
+  <text x="632" y="113" text-anchor="middle" class="fig-soft fig-num">2</text>
+  <text x="704" y="30" text-anchor="middle" class="fig-num">v0.11</text>
+  <text x="704" y="46" text-anchor="middle" class="fig-muted" style="font-size:11px">zitools</text>
+  <circle class="fig-node" cx="704" cy="78" r="7"/>
+  <text x="704" y="113" text-anchor="middle" class="fig-soft fig-num">2</text>
+  <text x="776" y="30" text-anchor="middle" class="fig-num">v0.12</text>
+  <text x="776" y="46" text-anchor="middle" class="fig-muted" style="font-size:11px">zitools</text>
+  <circle class="fig-node" cx="776" cy="78" r="7"/>
+  <text x="776" y="113" text-anchor="middle" class="fig-soft fig-num">2</text>
+  <text x="848" y="30" text-anchor="middle" class="fig-num">v0.13</text>
+  <text x="848" y="46" text-anchor="middle" class="fig-muted" style="font-size:11px">zitools</text>
+  <circle class="fig-node" cx="848" cy="78" r="7"/>
+  <text x="848" y="113" text-anchor="middle" class="fig-soft fig-num">2</text>
+  <text x="920" y="30" text-anchor="middle" class="fig-strong fig-num">v0.14</text>
+  <text x="920" y="46" text-anchor="middle" class="fig-muted" style="font-size:11px">zitools</text>
+  <circle class="fig-ring" cx="920" cy="78" r="10.5"/>
+  <circle class="fig-node" cx="920" cy="78" r="7"/>
+  <text x="920" y="113" text-anchor="middle" class="fig-soft fig-num">2</text>
+  <rect class="fig-box" x="170" y="136" width="348" height="26" rx="6"/>
+  <text x="344" y="153.5" text-anchor="middle" class="fig-soft">BabelStone IDS</text>
+  <rect class="fig-box" x="530" y="136" width="132" height="26" rx="6"/>
+  <text x="596" y="153.5" text-anchor="middle" class="fig-soft" data-i18n="about.fig.labels.both">Both</text>
+  <rect class="fig-box" x="674" y="136" width="276" height="26" rx="6"/>
+  <text x="812" y="153.5" text-anchor="middle" class="fig-soft">yi-bai/ids</text>
+  <circle class="fig-ring" cx="764" cy="183" r="6.5"/><circle class="fig-node" cx="764" cy="183" r="4"/>
+  <text x="778" y="187" text-anchor="start" class="fig-muted" data-i18n="about.fig.averaged">Averaged weights</text>
+</svg>

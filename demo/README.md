@@ -24,6 +24,7 @@ four-cut beam search, and is the int8 ONNX export, not the canonical PyTorch che
 - `static/reading.js`, `static/display.js` — reading lifecycle and results.
 - `static/prepare.js`, `static/model-input.js` — the frame the model reads, from the cut's pixels.
 - `static/about.html`, `static/about.css`, `static/about.js` — the About page describing the internal architecture, linked from the header.
+- `static/figures/` — the architecture, training-set and lineage figures; the About page inlines them and the repository README embeds them.
 - `static/benchmark.html`, `static/benchmark-v2.js`, `static/benchmark.css` — the benchmark page, linked from the header.
 - `python3 -m benchmark.leaderboard build` — run from the repository root to regenerate `static/leaderboard-sources-v1.json` and the [competition table](../benchmark/LEADERBOARD.md) from predictions.
 - `python3 demo/make_benchmark.py` — regenerate `static/coverage-v1.json` from the [archived comparison scores](../benchmark/results/comparison/README.md).

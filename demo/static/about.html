@@ -112,36 +112,15 @@
 
     <section class="ui-card about-pipeline" aria-labelledby="pipeline-heading">
       <div class="about-section-head">
-        <h2 id="pipeline-heading" data-i18n="about.pipeline.title">Architecture pipeline</h2>
+        <h2 id="pipeline-heading" data-i18n="about.pipeline.title">Architecture</h2>
         <span class="ui-chip" data-i18n="about.pipeline.chip">GlyphIDS · 35.3M parameters</span>
       </div>
-      <ol class="pipeline-steps">
-        <li class="pipeline-node">
-          <span class="pipeline-step-num" aria-hidden="true">1</span>
-          <strong data-i18n="about.pipeline.input.title">Glyph frame</strong>
-          <span class="pipeline-detail" data-i18n="about.pipeline.input.detail">224×224 grayscale, polarity and margin normalized to [-1, 1]</span>
-        </li>
-        <li class="pipeline-node">
-          <span class="pipeline-step-num" aria-hidden="true">2</span>
-          <strong data-i18n="about.pipeline.encoder.title">ViT-Small encoder</strong>
-          <span class="pipeline-detail" data-i18n="about.pipeline.encoder.detail">12 blocks · 16×16 patches → 197 tokens (1 CLS + 196 patches, d=384)</span>
-        </li>
-        <li class="pipeline-node pipeline-node-optional">
-          <span class="pipeline-step-num" aria-hidden="true">3</span>
-          <strong data-i18n="about.pipeline.router.title">DomainRouter + LoRA</strong>
-          <span class="pipeline-detail" data-i18n="about.pipeline.router.detail">Optional MLP on CLS + mean patch routes print-style or historical adapters</span>
-        </li>
-        <li class="pipeline-node">
-          <span class="pipeline-step-num" aria-hidden="true">4</span>
-          <strong data-i18n="about.pipeline.decoder.title">Transformer decoder</strong>
-          <span class="pipeline-detail" data-i18n="about.pipeline.decoder.detail">4 pre-norm layers · 6 heads · d=384 · tied ~10.8k vocabulary</span>
-        </li>
-        <li class="pipeline-node">
-          <span class="pipeline-step-num" aria-hidden="true">5</span>
-          <strong data-i18n="about.pipeline.grammar.title">Grammar-constrained search</strong>
-          <span class="pipeline-detail" data-i18n="about.pipeline.grammar.detail">Operand-slot mask keeps IDS trees well formed; unified forms are added after decoding</span>
-        </li>
-      </ol>
+      <figure class="about-figure" data-figure="architecture">
+        <div class="figure-scroll" tabindex="0" role="group" aria-labelledby="fig-architecture-caption">
+          <img src="./figures/architecture.svg" width="920" height="748" alt="Figure 1. GlyphIDS architecture. Dashed parts are optional." data-i18n-alt="about.fig.arch.caption" data-caption="fig-architecture-caption">
+        </div>
+        <figcaption id="fig-architecture-caption" data-i18n="about.fig.arch.caption">Figure 1. GlyphIDS architecture. Dashed parts are optional.</figcaption>
+      </figure>
     </section>
 
     <section class="about-specs" aria-labelledby="specs-heading">
@@ -312,6 +291,12 @@
         <h2 id="data-heading" data-i18n="about.data.title">Training set</h2>
         <span class="ui-chip" data-i18n="about.data.unit">Images per epoch, repeats included</span>
       </div>
+      <figure class="about-figure" data-figure="training-set">
+        <div class="figure-scroll" tabindex="0" role="group" aria-labelledby="fig-training-set-caption">
+          <img src="./figures/training-set.svg" width="640" height="216" alt="Figure 2. Training images per epoch by source." data-i18n-alt="about.fig.data.caption" data-caption="fig-training-set-caption">
+        </div>
+        <figcaption id="fig-training-set-caption" data-i18n="about.fig.data.caption">Figure 2. Training images per epoch by source.</figcaption>
+      </figure>
       <div tabindex="0" role="region" aria-labelledby="data-heading" class="table-wrapper">
         <table id="data-table" class="table-compare table-numeric">
           <thead>
@@ -367,6 +352,12 @@
       <div class="about-section-head">
         <h2 id="lineage-heading" data-i18n="about.lineage.title">Version history</h2>
       </div>
+      <figure class="about-figure" data-figure="lineage">
+        <div class="figure-scroll" tabindex="0" role="group" aria-labelledby="fig-lineage-caption">
+          <img src="./figures/lineage.svg" width="960" height="196" alt="Figure 3. Checkpoint lineage. Each release continues the one before it." data-i18n-alt="about.fig.lineage.caption" data-caption="fig-lineage-caption">
+        </div>
+        <figcaption id="fig-lineage-caption" data-i18n="about.fig.lineage.caption">Figure 3. Checkpoint lineage. Each release continues the one before it.</figcaption>
+      </figure>
       <div tabindex="0" role="region" aria-labelledby="lineage-heading" class="table-wrapper">
         <table id="lineage-table" class="table-lineage">
           <thead>

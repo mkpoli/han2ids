@@ -63,18 +63,9 @@ samples/葛.png	⿱艹曷	⿱艹曷	0.948	ambiguous	U+845B U+E0100 (Adobe-Japan1
 
 `han2ids` is an encoder–decoder model (`GlyphIDS`, 35.3M parameters) that maps a single 224×224 grayscale glyph image to an ideographic description sequence (IDS).
 
-```mermaid
-flowchart LR
-  I["224x224 glyph image"] --> E["ViT-Small encoder (12 blocks, 16x16 patches, d=384)"]
-  E --> R["DomainRouter MLP on CLS + mean patch"]
-  R --> L["Optional LoRA adapters (print-style / historical)"]
-  E --> M["197 encoder tokens (d=384)"]
-  L -.-> E
-  L -.-> D
-  M --> D["4-layer Transformer decoder (6 heads, d=384, tied embeddings)"]
-  D --> G["Grammar-constrained beam search (operand-slot mask)"]
-  G --> O["Valid IDS + unified form"]
-```
+<p align="center"><img src="demo/static/figures/architecture.svg" width="760" alt="GlyphIDS architecture: a ViT-Small encoder and a four-layer Transformer decoder with grammar-masked beam search"></p>
+
+<p align="center"><em>Figure 1. GlyphIDS architecture. Dashed parts are optional.</em></p>
 
 - **Vision encoder (`src/han2ids/model.py`)**: A `timm` `vit_small_patch16_224.augreg_in21k_ft_in1k` backbone (21.7M parameters, 12 Transformer blocks). It splits the 224×224 grayscale image (replicated to 3 channels, normalized to `[-1, 1]`) into a 14×14 grid of 16×16 patches, yielding 197 memory tokens (1 CLS + 196 spatial patches) at `d_model = 384`.
 - **Autoregressive Transformer decoder (`src/han2ids/model.py`)**: Four pre-norm `TransformerDecoderLayer` blocks (6 heads, `d_model = 384`, FFN width 1536, GELU, max length 48; 13.6M parameters). Token embeddings are tied to the output vocabulary projection.
@@ -156,6 +147,10 @@ The encoder starts from timm's [`vit_small_patch16_224.augreg_in21k_ft_in1k`](ht
 
 Images per epoch, repeats included. Labels are [yi-bai/ids](https://github.com/yi-bai/ids) `lv1`.
 
+<p align="center"><img src="demo/static/figures/training-set.svg" width="640" alt="Training images per epoch by source for v0.13 and v0.14"></p>
+
+<p align="center"><em>Figure 2. Training images per epoch by source.</em></p>
+
 | Source | v0.13 | v0.14 |
 | --- | ---: | ---: |
 | Font renders: Noto Serif CJK, IPAmj Mincho, Jigmo and 16 style faces | 223,227 | 217,977 |
@@ -167,6 +162,10 @@ Images per epoch, repeats included. Labels are [yi-bai/ids](https://github.com/y
 | **Total** | **343,135** | **335,490** |
 
 ### Version history
+
+<p align="center"><img src="demo/static/figures/lineage.svg" width="960" alt="Checkpoint lineage from the ImageNet ViT-Small through v0.14-zitools, with epochs and label set per release"></p>
+
+<p align="center"><em>Figure 3. Checkpoint lineage. Each release continues the one before it.</em></p>
 
 | Version | Continues | Epochs | Change | Script |
 | --- | --- | ---: | --- | --- |
