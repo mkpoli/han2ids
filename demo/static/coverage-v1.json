@@ -719,48 +719,48 @@
       "dialect": "zitools",
       "rows": {
         "v0.14-zitools": {
-          "exact": 69.46,
-          "top5": 80.57
+          "exact": 75.78,
+          "top5": 87.05
         },
         "v0.13-zitools": {
-          "exact": 68.68,
-          "top5": 79.74
+          "exact": 75.06,
+          "top5": 86.33
         },
         "v0.12-zitools": {
-          "exact": 69.83,
-          "top5": 80.09
+          "exact": 75.82,
+          "top5": 86.52
         },
         "v0.11-zitools": {
-          "exact": 69.05,
-          "top5": 80.13
+          "exact": 75.43,
+          "top5": 86.75
         },
         "v0.10": {
-          "exact": 68.17,
-          "top5": 78.96
+          "exact": 74.14,
+          "top5": 85.04
         },
         "v0.9-clean": {
-          "exact": 64.6,
-          "top5": 76.63
+          "exact": 70.8,
+          "top5": 83.01
         },
         "v0.8-clean": {
-          "exact": 27.77,
-          "top5": 37.5
+          "exact": 31.94,
+          "top5": 42.52
         },
         "v0.7": {
-          "exact": 23.97,
-          "top5": 35.33
+          "exact": 26.92,
+          "top5": 40.15
         },
         "idscribe": {
-          "exact": 53.54,
-          "top5": 65.31
+          "exact": 60.36,
+          "top5": 73.17
         },
         "fang_ppocrv6": {
-          "exact": 37.47,
-          "top5": 50.45
+          "exact": 43.44,
+          "top5": 58.03
         },
         "vitnest2": {
-          "exact": 27.54,
-          "top5": 34.8
+          "exact": 31.64,
+          "top5": 39.64
         }
       }
     },
