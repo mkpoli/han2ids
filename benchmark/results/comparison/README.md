@@ -35,14 +35,20 @@ The audit verified each matching PNG byte for byte. All 721 matches on the separ
 
 The local training input manifest has SHA-256 `aa61676700bfc60057203996d60e0ca1c60410cebaf61aa717fac050a6204518`. The [summary](han2ids.json) records v0.6 hit counts and hashes of the recovered inputs, references, predictions and runner.
 
+## Gongkuiji woodblock crops
+
+The 4,339 crops come from a Song woodblock edition of 《攻媿集》, one image per labelled character. The source crops include column rules and parts of the glyphs above and below, so every reader is scored on crops passed through the [glyph isolation script](../../../scripts/isolate_glyph.py). han2ids, IDScribe and PP-OCRv6 use strict match against either reference, and vitnest2 uses `vs_ids`.
+
+The labels follow a normalized e-text, while the print often uses a variant form such as 箇 for 個. A reader that reads the printed variant correctly is counted as wrong on this track. The v0.6 column is omitted because these crops were not screened against its training pool.
+
 ## Sources and reproduction
 
 The project’s December 2026 aggregate snapshots cover 20 tracks and 34,267 image entries. The [han2ids summary](han2ids.json) records counts and versions. The [external summary](competitors.json) references tracks by name and omits per-run counts.
 
 | Snapshot | SHA-256 |
 | --- | --- |
-| han2ids | `39d7b83ecd8b557c2094fddb721df663ab353045f19968d7cab8f582871033d9` |
-| External readers | `6ba8b6506a8e52461f57d7af85f8ab4da379a721641d472086560a5d27ad6391` |
+| han2ids | `cffdc8c9499493d3e0fc39faf91e7038c99981f61d7dd50595c1ac82eaeee7fa` |
+| External readers | `b2f1dafe569470f424d713f3109b9d7b1df526a80b279b887412d6e90d23b59d` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 
