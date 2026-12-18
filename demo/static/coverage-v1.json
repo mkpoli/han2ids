@@ -627,40 +627,48 @@
       "dialect": "zitools",
       "rows": {
         "v0.14-zitools": {
-          "exact": 32.86,
-          "top5": 43.67
+          "exact": 69.46,
+          "top5": 80.57
         },
         "v0.13-zitools": {
-          "exact": 30.72,
-          "top5": 40.52
+          "exact": 68.68,
+          "top5": 79.74
         },
         "v0.12-zitools": {
-          "exact": 32.84,
-          "top5": 42.24
+          "exact": 69.83,
+          "top5": 80.09
         },
         "v0.11-zitools": {
-          "exact": 31.69,
-          "top5": 41.28
+          "exact": 69.05,
+          "top5": 80.13
         },
         "v0.10": {
-          "exact": 26.11,
-          "top5": 35.79
+          "exact": 68.17,
+          "top5": 78.96
         },
         "v0.9-clean": {
-          "exact": 24.54,
-          "top5": 33.92
+          "exact": 64.6,
+          "top5": 76.63
+        },
+        "v0.8-clean": {
+          "exact": 27.77,
+          "top5": 37.5
         },
         "v0.7": {
-          "exact": 0.0,
-          "top5": 0.02
+          "exact": 23.97,
+          "top5": 35.33
+        },
+        "idscribe": {
+          "exact": 53.54,
+          "top5": 65.31
         },
         "fang_ppocrv6": {
-          "exact": 0.05,
-          "top5": 0.05
+          "exact": 37.47,
+          "top5": 50.45
         },
         "vitnest2": {
-          "exact": 0.69,
-          "top5": 1.18
+          "exact": 27.54,
+          "top5": 34.8
         }
       }
     },

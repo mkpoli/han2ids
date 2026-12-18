@@ -73,6 +73,10 @@
     "yongle-manuscript": {
       "exact": 36.56,
       "top5": 51.81
+    },
+    "gongkui-woodblock": {
+      "exact": 53.54,
+      "top5": 65.31
     }
   },
   "fang_ppocrv6": {
@@ -159,8 +163,8 @@
       "top5": 80.98
     },
     "gongkui-woodblock": {
-      "exact": 0.05,
-      "top5": 0.05
+      "exact": 37.47,
+      "top5": 50.45
     },
     "yongle-manuscript": {
       "exact": 33.22,
@@ -199,8 +203,8 @@
       "top5": 82.75
     },
     "gongkui-woodblock": {
-      "exact": 0.69,
-      "top5": 1.18
+      "exact": 27.54,
+      "top5": 34.8
     },
     "yongle-manuscript": {
       "exact": 7.62,
