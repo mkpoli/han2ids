@@ -691,6 +691,15 @@
   box-shadow: var(--ui-shadow-1);
 }
 
+.matrix-meta .arena-pill[aria-pressed='false'] {
+  border-color: var(--ui-color-border);
+}
+
+.arena-pill [data-count] {
+  color: var(--ui-color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
 .arena-pill:focus-visible {
   outline: 2px solid var(--ui-color-accent);
   outline-offset: 1px;
