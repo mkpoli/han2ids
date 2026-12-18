@@ -13,7 +13,8 @@ The row groups identify the reference convention. Normalization, decoder setting
 | han2ids v0.11 through v0.14 | Seven zi.tools tracks and five book-crop tracks each. On the zi.tools tracks, v0.12 through v0.14 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 column uses the soup checkpoint. |
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
 | ids-ocr vitnest2 | Four tracks scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
-| OpenGlyph-Omni, CHISE with OvisOCR3, Claude Opus 5.5 and DeepSeek-V4.1-Flash | No archive tracks yet. The [competition leaderboard](../../LEADERBOARD.md) has their scores. |
+| OpenGlyph-Omni (Long20k) | One answer per image, so exact match equals top-five recall. A reading counts only when it is identical to a reference. Its release links BabelStone IDS among its public datasets, and overlap with the references is uncertain. |
+| CHISE with OvisOCR3, Claude Opus 5.5 and DeepSeek-V4.1-Flash | No archive tracks yet. The [competition leaderboard](../../LEADERBOARD.md) has their scores. |
 
 For example, v0.13 scores 80.10% normalized and 77.80% raw on CJK Extension J. The table shows the reported result with the archive’s raw value below it when the numbers differ. For v0.13 and v0.14, raw means unified component forms before zi.tools conversion. The [zi.tools guide](../../../docs/zitools.md) describes the output notation.
 
@@ -49,7 +50,7 @@ The project’s December 2026 aggregate snapshots cover 20 tracks and 34,267 ima
 | Snapshot | SHA-256 |
 | --- | --- |
 | han2ids | `cffdc8c9499493d3e0fc39faf91e7038c99981f61d7dd50595c1ac82eaeee7fa` |
-| External readers | `b2f1dafe569470f424d713f3109b9d7b1df526a80b279b887412d6e90d23b59d` |
+| External readers | `dc84e267b538d2092c17f8f7f8045816fc4fd73399114c78bef0d3b3337e435e` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 

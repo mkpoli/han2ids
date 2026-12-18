@@ -14,7 +14,7 @@ class CoverageTests(unittest.TestCase):
         data = build_matrix(self.archive, self.others)
         tracks = {t["id"]: t for t in data["tracks"]}
         self.assertEqual(len(tracks), 20)
-        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 180)
+        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 196)
         self.assertEqual([r["label"] for r in data["readers"][:9]],
                          ["v0.14", "v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7", "v0.6"])
         for reader, results in {**self.archive["models"], **self.others}.items():
@@ -30,7 +30,10 @@ class CoverageTests(unittest.TestCase):
         data = build_matrix(self.archive, self.others)
         external = [r["id"] for r in data["readers"] if r["group"] == "external"]
         self.assertEqual(external, list(EXTERNAL))
-        self.assertTrue(all(not t["rows"].get("openglyph-omni") for t in data["tracks"]))
+        for reader in ("chise-ovisocr3", "claude-opus-5-5", "deepseek-v4.1-flash-1214"):
+            self.assertTrue(all(reader not in t["rows"] for t in data["tracks"]))
+        omni = [t["rows"]["openglyph-omni"] for t in data["tracks"] if "openglyph-omni" in t["rows"]]
+        self.assertTrue(omni and all(r["exact"] == r["top5"] for r in omni))
 
     def test_v06_reports_only_screened_archive_tracks(self):
         rows = self.archive["models"]["v0.6"]

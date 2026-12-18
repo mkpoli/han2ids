@@ -181,6 +181,10 @@
         "vitnest2": {
           "exact": 77.14,
           "top5": 84.39
+        },
+        "openglyph-omni": {
+          "exact": 67.29,
+          "top5": 67.29
         }
       }
     },
@@ -239,6 +243,10 @@
         "vitnest2": {
           "exact": 69.6,
           "top5": 77.1
+        },
+        "openglyph-omni": {
+          "exact": 74.9,
+          "top5": 74.9
         }
       }
     },
@@ -297,6 +305,10 @@
         "vitnest2": {
           "exact": 71.33,
           "top5": 79.0
+        },
+        "openglyph-omni": {
+          "exact": 74.33,
+          "top5": 74.33
         }
       }
     },
@@ -351,6 +363,10 @@
         "fang_ppocrv6": {
           "exact": 5.67,
           "top5": 6.67
+        },
+        "openglyph-omni": {
+          "exact": 5.33,
+          "top5": 5.33
         }
       }
     },
@@ -405,6 +421,10 @@
         "fang_ppocrv6": {
           "exact": 15.33,
           "top5": 19.0
+        },
+        "openglyph-omni": {
+          "exact": 19.33,
+          "top5": 19.33
         }
       }
     },
@@ -455,6 +475,10 @@
         "fang_ppocrv6": {
           "exact": 17.59,
           "top5": 21.3
+        },
+        "openglyph-omni": {
+          "exact": 25.46,
+          "top5": 25.46
         }
       }
     },
@@ -509,6 +533,10 @@
         "vitnest2": {
           "exact": 18.0,
           "top5": 21.8
+        },
+        "openglyph-omni": {
+          "exact": 23.3,
+          "top5": 23.3
         }
       }
     },
@@ -548,6 +576,10 @@
         "v0.7": {
           "exact": 37.9,
           "top5": 51.69
+        },
+        "idscribe": {
+          "exact": 89.25,
+          "top5": 93.11
         },
         "fang_ppocrv6": {
           "exact": 64.3,
@@ -596,6 +628,10 @@
           "exact": 26.56,
           "top5": 37.66
         },
+        "idscribe": {
+          "exact": 66.88,
+          "top5": 74.53
+        },
         "fang_ppocrv6": {
           "exact": 48.59,
           "top5": 60.47
@@ -643,6 +679,10 @@
           "exact": 41.41,
           "top5": 56.09
         },
+        "idscribe": {
+          "exact": 84.58,
+          "top5": 89.13
+        },
         "fang_ppocrv6": {
           "exact": 71.37,
           "top5": 80.98
@@ -650,6 +690,10 @@
         "vitnest2": {
           "exact": 77.09,
           "top5": 82.75
+        },
+        "openglyph-omni": {
+          "exact": 66.52,
+          "top5": 66.52
         }
       }
     },
@@ -884,6 +928,10 @@
         "fang_ppocrv6": {
           "exact": 2.53,
           "top5": 4.29
+        },
+        "openglyph-omni": {
+          "exact": 4.67,
+          "top5": 4.67
         }
       }
     },
@@ -915,6 +963,10 @@
         "fang_ppocrv6": {
           "exact": 8.83,
           "top5": 11.89
+        },
+        "openglyph-omni": {
+          "exact": 6.31,
+          "top5": 6.31
         }
       }
     },
@@ -946,6 +998,10 @@
         "fang_ppocrv6": {
           "exact": 73.32,
           "top5": 76.68
+        },
+        "openglyph-omni": {
+          "exact": 47.27,
+          "top5": 47.27
         }
       }
     },
@@ -977,6 +1033,10 @@
         "fang_ppocrv6": {
           "exact": 2.2,
           "top5": 4.4
+        },
+        "openglyph-omni": {
+          "exact": 3.1,
+          "top5": 3.1
         }
       }
     },
@@ -1008,6 +1068,10 @@
         "fang_ppocrv6": {
           "exact": 60.0,
           "top5": 62.5
+        },
+        "openglyph-omni": {
+          "exact": 66.67,
+          "top5": 66.67
         }
       }
     }
