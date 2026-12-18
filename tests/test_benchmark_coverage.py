@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from demo.make_benchmark import RESULTS, TARGET, build_matrix, generate, unique
+from demo.make_benchmark import EXTERNAL, RESULTS, TARGET, build_matrix, generate, unique
 
 
 class CoverageTests(unittest.TestCase):
@@ -25,6 +25,12 @@ class CoverageTests(unittest.TestCase):
                 self.assertEqual(tracks[key]["rows"][reader], result)
         self.assertNotIn("v0.11-zitools", tracks["big-fonts"]["rows"])
         self.assertEqual(tracks["extj"]["rows"]["v0.12-zitools"], {"exact": 74.8, "top5": 81.1, "rawExact": 72.7})
+
+    def test_every_external_reader_has_a_column(self):
+        data = build_matrix(self.archive, self.others)
+        external = [r["id"] for r in data["readers"] if r["group"] == "external"]
+        self.assertEqual(external, list(EXTERNAL))
+        self.assertTrue(all(not t["rows"].get("openglyph-omni") for t in data["tracks"]))
 
     def test_v06_reports_only_screened_archive_tracks(self):
         rows = self.archive["models"]["v0.6"]

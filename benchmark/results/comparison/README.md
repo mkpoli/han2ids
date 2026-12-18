@@ -13,6 +13,7 @@ The row groups identify the reference convention. Normalization, decoder setting
 | han2ids v0.11 through v0.14 | Seven zi.tools tracks and five book-crop tracks each. On the zi.tools tracks, v0.12 through v0.14 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 column uses the soup checkpoint. |
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
 | ids-ocr vitnest2 | Four tracks scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
+| OpenGlyph-Omni, CHISE with OvisOCR3, Claude Opus 5.5 and DeepSeek-V4.1-Flash | No archive tracks yet. The [competition leaderboard](../../LEADERBOARD.md) has their scores. |
 
 For example, v0.13 scores 80.10% normalized and 77.80% raw on CJK Extension J. The table shows the reported result with the archive’s raw value below it when the numbers differ. For v0.13 and v0.14, raw means unified component forms before zi.tools conversion. The [zi.tools guide](../../../docs/zitools.md) describes the output notation.
 
