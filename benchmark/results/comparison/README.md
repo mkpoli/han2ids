@@ -39,7 +39,7 @@ The local training input manifest has SHA-256 `aa61676700bfc60057203996d60e0ca1c
 
 ## Gongkuiji woodblock crops
 
-The 4,339 crops come from a Song woodblock edition of 《攻媿集》, one image per labelled character. The source crops include column rules and parts of the glyphs above and below, so every reader is scored on crops passed through the [glyph isolation script](../../../scripts/isolate_glyph.py). The script also reads the crops of the glyphs above and below, which come from the same page, to decide which glyph each stroke belongs to. han2ids, IDScribe and PP-OCRv6 use strict match against either reference, and vitnest2 uses `vs_ids`.
+The 4,339 crops come from a Song woodblock edition of 《攻媿集》, one image per labelled character. The source crops include column rules and parts of the glyphs above and below, so every reader is scored on crops passed through the [glyph isolation script](../../../scripts/isolate_glyph.py). The script also reads the crops of the glyphs above and below, which come from the same page, to decide which glyph each stroke belongs to. han2ids, IDScribe, PP-OCRv6 and OpenGlyph-Omni use strict match against either reference, and vitnest2 uses `vs_ids`.
 
 The labels follow a normalized e-text, while the print often uses a variant form such as 箇 for 個. A reader that reads the printed variant correctly is counted as wrong on this track. The v0.6 column is omitted because these crops were not screened against its training pool.
 
@@ -54,7 +54,7 @@ The project’s December 2026 aggregate snapshots cover 21 tracks and 39,267 ima
 | Snapshot | SHA-256 |
 | --- | --- |
 | han2ids | `58d6097a6fcc29e1c602efff393c53449efd19964d534a327fb73996c3434690` |
-| External readers | `9d65f1601add1cf8c8d2792ae4f62923ad2eb94fcf65d347930f7adf6bc760e9` |
+| External readers | `077e1230854c396cf6acc47ab30ef485dd0054faa5885c6ed7d250702b7df956` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 

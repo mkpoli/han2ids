@@ -287,6 +287,38 @@
     "chuanchao-crops": {
       "exact": 66.52,
       "top5": 66.52
+    },
+    "styles-expanded": {
+      "exact": 73.47,
+      "top5": 73.47
+    },
+    "specialty-styles": {
+      "exact": 68.29,
+      "top5": 68.29
+    },
+    "big-fonts": {
+      "exact": 69.42,
+      "top5": 69.42
+    },
+    "tongjia-crops": {
+      "exact": 72.26,
+      "top5": 72.26
+    },
+    "tongjia-unencoded": {
+      "exact": 52.5,
+      "top5": 52.5
+    },
+    "yongle-manuscript": {
+      "exact": 31.13,
+      "top5": 31.13
+    },
+    "gongkui-woodblock": {
+      "exact": 39.39,
+      "top5": 39.39
+    },
+    "genwan-ink": {
+      "exact": 84.08,
+      "top5": 84.08
     }
   }
 }
