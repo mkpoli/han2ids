@@ -12,7 +12,7 @@ The row groups identify the reference convention. Normalization, decoder setting
 | han2ids v0.7 through v0.10 | Five beams, unified readings, up to 24 tokens. The v0.8 and v0.9 columns use the clean checkpoints. |
 | han2ids v0.11 through v0.14 | Seven zi.tools tracks, five book-crop tracks and the GenWan track each. On the zi.tools tracks, v0.12 through v0.14 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 column uses the soup checkpoint. |
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
-| ids-ocr vitnest2 | Four tracks scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
+| ids-ocr vitnest2 | Scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
 | OpenGlyph-Omni (Long20k) | One answer per image, so exact match equals top-five recall. A reading counts only when it is identical to a reference. Its release links BabelStone IDS among its public datasets, and overlap with the references is uncertain. |
 | CHISE with OvisOCR3, Claude Opus 5.5 and DeepSeek-V4.1-Flash | No archive tracks yet. The [competition leaderboard](../../LEADERBOARD.md) has their scores. |
 
@@ -54,7 +54,7 @@ The project’s December 2026 aggregate snapshots cover 21 tracks and 39,267 ima
 | Snapshot | SHA-256 |
 | --- | --- |
 | han2ids | `9feb4a10de0571eb38605163925415de6df278fba66e10f3fd2e0deb9248eb6e` |
-| External readers | `dc84e267b538d2092c17f8f7f8045816fc4fd73399114c78bef0d3b3337e435e` |
+| External readers | `09a813df074f67ac474d1979f3345225e1b89d646ca0ae11153f592ade375945` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 

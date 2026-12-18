@@ -851,6 +851,18 @@
         "v0.7": {
           "exact": 93.86,
           "top5": 96.92
+        },
+        "idscribe": {
+          "exact": 95.68,
+          "top5": 96.38
+        },
+        "fang_ppocrv6": {
+          "exact": 83.3,
+          "top5": 85.32
+        },
+        "vitnest2": {
+          "exact": 80.68,
+          "top5": 84.7
         }
       }
     },
