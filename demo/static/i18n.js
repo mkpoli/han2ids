@@ -519,7 +519,7 @@ export const LOCALES = {
       "bench.track.chuanchao-crops": "『伝抄古文総合研究』切り出し画像",
       "bench.track.gongkui-woodblock": "『攻媿集』宋刻木版",
       "bench.track.yongle-manuscript": "『永楽大典』写本",
-      "bench.track.genwan-ink": "源雲明朝（インク滲み）",
+      "bench.track.genwan-ink": "源雲明體（インク滲み）",
       "bench.track.big-fonts": "大文字セット書体",
       "bench.track.styles-expanded": "多様な書体スタイル",
       "bench.track.historical-source-disjoint": "古籍木版印刷",

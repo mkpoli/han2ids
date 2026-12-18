@@ -10,7 +10,7 @@ The row groups identify the reference convention. Normalization, decoder setting
 | --- | --- |
 | han2ids v0.6 | Six [v0.6](../../LEADERBOARD.md#han2ids-v06) runs with five beams on one padded view. Both references and predictions use [unified forms](../../../src/han2ids/forms.py). |
 | han2ids v0.7 through v0.10 | Five beams, unified readings, up to 24 tokens. The v0.8 and v0.9 columns use the clean checkpoints. |
-| han2ids v0.11 through v0.14 | Seven zi.tools tracks and five book-crop tracks each. On the zi.tools tracks, v0.12 through v0.14 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 column uses the soup checkpoint. |
+| han2ids v0.11 through v0.14 | Seven zi.tools tracks, five book-crop tracks and the GenWan track each. On the zi.tools tracks, v0.12 through v0.14 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 column uses the soup checkpoint. |
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
 | ids-ocr vitnest2 | Four tracks scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
 | OpenGlyph-Omni (Long20k) | One answer per image, so exact match equals top-five recall. A reading counts only when it is identical to a reference. Its release links BabelStone IDS among its public datasets, and overlap with the references is uncertain. |
@@ -45,7 +45,7 @@ The labels follow a normalized e-text, while the print often uses a variant form
 
 ## GenWan Serif ink spread
 
-The track renders 1,000 characters in each of the five weights of [源雲明體 (GenWan Serif) 2.100](https://github.com/ButTaiwan/genwan-font), 5,000 images, with the [track script](../../../scripts/build_genwan_track.py). The font redraws Source Han Serif with outlines that imitate ink spreading on letterpress paper. Training includes Noto Serif CJK renders of the same base design, so the characters come only from the han2ids held-out test split. Scoring follows the book-crop tracks, and the v0.6 column is omitted.
+The track renders 1,000 characters in each of the five weights of [源雲明體 (GenWan Serif) 2.100](https://github.com/ButTaiwan/genwan-font), 5,000 images, with the [track script](../../../scripts/build_genwan_track.py). The font redraws Source Han Serif with outlines that imitate ink spreading on letterpress paper. Training includes Noto Serif CJK renders of the same base design, so the characters come only from the han2ids held-out test split. Scoring follows the book-crop tracks, and the v0.6 column is omitted. The only reference for 弓 is a BabelStone placeholder sequence, so its five images count as misses for every reader.
 
 ## Sources and reproduction
 
