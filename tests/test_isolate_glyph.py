@@ -116,3 +116,11 @@ def test_stroke_near_the_side_is_not_a_rule():
     a[:, 70:72] = 20         # column rule
     out = np.asarray(isolate(Image.fromarray(a)))
     assert glyph_box(out) == (42, 32)
+
+
+def test_empty_edge_zone_keeps_the_glyph() -> None:
+    a = np.full((100, 80), 230, np.uint8)
+    a[0:18, 36:40] = 20     # tail of the glyph above, running down
+    a[24:70, 25:55] = 20    # the glyph
+    out = np.asarray(isolate(Image.fromarray(a), edge=0))
+    assert glyph_box(out) == (46, 30)

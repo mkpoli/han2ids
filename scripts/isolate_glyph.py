@@ -262,7 +262,7 @@ def spurs(ink: np.ndarray, zone: int) -> np.ndarray:
     h = ink.shape[0]
     for rows in (range(h), range(h - 1, -1, -1)):
         rows = list(rows)[:zone]
-        if not ink[rows[0]].any():
+        if not rows or not ink[rows[0]].any():
             continue
         lab, _ = ndi.label(ink[rows[0]])
         for k in range(1, lab.max() + 1):
@@ -397,7 +397,7 @@ def isolate(im: Image.Image, edge: float = 0.28, side: float = 0.16,
             if (open_top and ys.start == 0 and ys.stop <= oz) or (open_bot and ys.stop == h and ys.start >= h - oz):
                 ink[lab == i] = False
     if ink.any():
-        mine = ink if context else spurs(ink, ez)
+        mine = ink.copy() if context else spurs(ink, ez)
         mine &= owned(mine, full) if mine.any() else mine
         # Glyphs that touch a neighbour share its strokes. Keep them when the rule would take most of the glyph.
         if mine.sum() >= 0.6 * ink.sum():
