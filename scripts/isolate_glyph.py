@@ -2,8 +2,10 @@
 
 Removes column rules and the next column past them, red marks, and fragments of the glyphs above
 and below, keeps only the strokes the glyph owns, then centres the remaining ink on a white square.
+When the crops of the glyphs above and below are given, each stroke is measured across all three
+and kept only if most of it lies in this glyph's cell.
 Needs SciPy: uv run --with scipy python scripts/isolate_glyph.py SRC DST (SRC holds inputs.jsonl and
-images/).
+images/; optional context/<sample_id>-above.png and -below.png hold the neighbouring crops).
 """
 from __future__ import annotations
 import hashlib, json, sys
@@ -19,6 +21,138 @@ def otsu(a: np.ndarray) -> int:
     with np.errstate(divide="ignore", invalid="ignore"):
         var = (mt * w - m * tot) ** 2 / (w * (tot - w))
     return int(np.nanargmax(var))
+
+
+def offset(ours: np.ndarray, theirs: np.ndarray, above: bool) -> tuple[int, int] | None:
+    """Where a neighbouring crop from the same column sits in this crop's frame, as (dy, dx).
+
+    Crops of one column are cut from the same page, so their overlap matches pixel for pixel.
+    """
+    h, w = ours.shape
+    th, tw = theirs.shape
+    a, b = ours.astype(int), theirs.astype(int)
+    best = None
+    for dy in (range(-th + 8, -th // 3) if above else range(h // 3, h - 8)):
+        for dx in range(-4, 5):
+            y0, y1, x0, x1 = max(0, dy), min(h, dy + th), max(0, dx), min(w, dx + tw)
+            if x1 - x0 < w // 2:
+                continue
+            pa, pb = a[y0:y1, x0:x1], b[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+            m = (pa < 128) | (pb < 128)
+            if m.sum() < 15:
+                continue
+            e = float(np.abs(pa - pb)[m].mean())
+            if best is None or e < best[0]:
+                best = (e, dy, dx)
+    return (best[1], best[2]) if best and best[0] <= 2 else None
+
+
+def cell_owned(ink: np.ndarray, g: np.ndarray, cut: np.ndarray, threshold: int,
+               above: np.ndarray | None, below: np.ndarray | None) -> tuple[np.ndarray, int, int]:
+    """Ink of this glyph, judged with the neighbouring crops above and below.
+
+    The crops of a column split it into cells that meet halfway through the overlap of two crops,
+    but a glyph can run past its cell. So each glyph is judged by its core, the middle of its cell,
+    and each stroke, measured whole across the stitched column, by the cores it reaches. A stroke
+    that reaches only this core is kept whole and one that reaches only a neighbour's is dropped. A
+    stroke that joins both is cut at its narrowest row between them. A piece that reaches no core
+    goes with the nearer glyph. Returns the ink and the cell's top and bottom rows.
+    """
+    h, w = ink.shape
+    parts = []
+    top, bot = 0, h
+    for img, is_above in ((above, True), (below, False)):
+        if img is None:
+            continue
+        at = offset(g, img, is_above)
+        if at is None:
+            continue
+        dy, dx = at
+        if is_above:
+            top = (dy + img.shape[0]) // 2
+        else:
+            bot = h - (h - dy + 1) // 2
+        parts.append((img, dy, dx))
+    if not parts:
+        return ink, 0, h
+    y0 = min([0] + [dy for _, dy, _ in parts])
+    y1 = max([h] + [dy + img.shape[0] for img, dy, _ in parts])
+    col = np.zeros((y1 - y0, w), bool)
+    for img, dy, dx in parts:
+        theirs = img <= threshold
+        xs0, xs1 = max(0, dx), min(w, dx + img.shape[1])
+        col[dy - y0:dy - y0 + img.shape[0], xs0:xs1] = theirs[:, xs0 - dx:xs1 - dx]
+    col &= ~cut
+    col[-y0:-y0 + h] = ink
+    # Rows in the stitched column: this core, and the cores of the glyphs above and below.
+    t, b = top - y0, bot - y0
+    margin, deep = round(0.25 * (bot - top)), round(0.3 * (bot - top))
+    core_t = t + margin if top else t
+    core_b = b - margin if bot != h else b
+    rows = np.arange(len(col))[:, None]
+    ours = (rows >= core_t) & (rows < core_b)
+    up = (rows < t - deep) if top else np.zeros_like(ours)
+    down = (rows >= b + deep) if bot != h else np.zeros_like(ours)
+    lab, n = ndi.label(col, structure=np.ones((3, 3)))
+    reach = [np.bincount(lab[np.broadcast_to(m, col.shape)], minlength=n + 1) for m in (ours, up, down)]
+    out = np.zeros_like(col)
+    other = np.zeros_like(col)
+    loose = []
+    for i in range(1, n + 1):
+        mine, above_core, below_core = (r[i] > 0 for r in reach)
+        piece = lab == i
+        if not (above_core or below_core):
+            if mine:
+                out |= piece
+            else:
+                loose.append(i)
+            continue
+        if not mine:
+            other |= piece
+            continue
+        # Joined to a neighbour: cut at the narrowest row between the cores, nearest the boundary.
+        keep = piece.copy()
+        count = piece.sum(axis=1)
+        if above_core:
+            span = range(max(0, t - deep), core_t)
+            neck = min(span, key=lambda r: (count[r], abs(r - t)))
+            keep[:neck + 1] = False
+        if below_core:
+            span = range(core_b, min(len(col), b + deep))
+            neck = min(span, key=lambda r: (count[r], abs(r - b)))
+            keep[neck:] = False
+        out |= keep
+        other |= piece & ~keep
+    if loose and out.any():
+        # Glyphs are usually set apart by a blank band of rows. Take the band nearest each boundary,
+        # counting the middle of the column so rules do not fill it.
+        mid = col[:, int(0.15 * w):int(0.85 * w)].sum(axis=1) <= 1
+        def band(edge: int) -> float | None:
+            runs, start = [], None
+            for y in range(max(0, edge - deep), min(len(col), edge + deep + 1)):
+                if mid[y] and start is None:
+                    start = y
+                if not mid[y] and start is not None:
+                    runs.append((start, y - 1))
+                    start = None
+            if start is not None:
+                runs.append((start, min(len(col), edge + deep + 1) - 1))
+            return min(((a + b2) / 2 for a, b2 in runs), key=lambda c: abs(c - edge), default=None)
+        split = {"top": band(t) if top else None, "bot": band(b) if bot != h else None}
+        d_ours = ndi.distance_transform_edt(~out)
+        d_theirs = ndi.distance_transform_edt(~other) if other.any() else np.full(col.shape, np.inf)
+        for i in loose:
+            piece = lab == i
+            cy = np.flatnonzero(piece.any(axis=1)).mean()
+            side = "top" if abs(cy - t) < abs(cy - b) else "bot"
+            if split[side] is not None:
+                mine = cy > split[side] if side == "top" else cy < split[side]
+            else:
+                # No blank band: a piece goes with the nearer glyph; a tie goes to this one.
+                mine = d_ours[piece].min() <= d_theirs[piece].min()
+            if mine:
+                out |= piece
+    return out[-y0:-y0 + h], top, bot
 
 
 def owned(ink: np.ndarray, full: np.ndarray) -> np.ndarray:
@@ -143,11 +277,13 @@ def spurs(ink: np.ndarray, zone: int) -> np.ndarray:
     return ink
 
 
-def isolate(im: Image.Image, edge: float = 0.28, side: float = 0.16) -> Image.Image:
+def isolate(im: Image.Image, edge: float = 0.28, side: float = 0.16,
+            above: Image.Image | None = None, below: Image.Image | None = None) -> Image.Image:
     rgb = np.asarray(im.convert("RGB")).astype(int)
     g = np.asarray(im.convert("L"))
     h, w = g.shape
-    ink = g <= otsu(g)
+    threshold = otsu(g)
+    ink = g <= threshold
     dark = ink.copy()
     # Red annotation marks and rules: strongly red pixels are not black ink.
     r, gr, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
@@ -194,15 +330,17 @@ def isolate(im: Image.Image, edge: float = 0.28, side: float = 0.16) -> Image.Im
             full = bool(widths) and float(np.median(widths)) <= thin
         if side_rule or full:
             rules.append(x)
+    cut = np.zeros(w, bool)
     for x in rules:
-        ink[:, max(0, x - 1): x + 2] = False
+        cut[max(0, x - 1): x + 2] = True
     # Ink beyond a rule belongs to the next column.
     left = [x for x in rules if x < w / 2]
     right = [x for x in rules if x >= w / 2]
     if left:
-        ink[:, :max(left)] = False
+        cut[:max(left)] = True
     if right:
-        ink[:, min(right):] = False
+        cut[min(right):] = True
+    ink[:, cut] = False
     lab, n = ndi.label(ink, structure=np.ones((3, 3)))
     for i, sl in enumerate(ndi.find_objects(lab), 1):
         ys, xs = sl
@@ -210,6 +348,14 @@ def isolate(im: Image.Image, edge: float = 0.28, side: float = 0.16) -> Image.Im
         in_side = xs.stop <= sw or xs.start >= w - sw
         if in_side and (cw <= max(2, 0.07 * w) or ch >= 0.5 * h):
             ink[lab == i] = False
+    if above is not None or below is not None:
+        near = [None if im2 is None else np.asarray(im2.convert("L")) for im2 in (above, below)]
+        ink, top, bot = cell_owned(ink, g, cut, threshold, near[0], near[1])
+    else:
+        top, bot = 0, h
+    # Without a neighbour on a side, that side is the end of the column and needs the edge cuts.
+    open_top, open_bot = top == 0, bot == h
+    context = not (open_top and open_bot)
     full = ink.copy()
     ez = int(round(edge * h))
     oz = int(round(0.20 * h))
@@ -217,18 +363,18 @@ def isolate(im: Image.Image, edge: float = 0.28, side: float = 0.16) -> Image.Im
     for _ in range(2):
         # Fragments above and below: cut at the innermost blank row band inside each edge zone.
         rows = ink.sum(axis=1) <= 1
-        top = max((y for y in range(1, ez) if rows[y] and rows[y - 1] and ink[:y].any()), default=None)
-        bot = min((y for y in range(h - ez, h - 1) if rows[y] and rows[y + 1] and ink[y + 1:].any()), default=None)
-        if top is not None: ink[:top + 1] = False
-        if bot is not None: ink[bot:] = False
+        tcut = max((y for y in range(1, ez) if rows[y] and rows[y - 1] and ink[:y].any()), default=None)
+        bcut = min((y for y in range(h - ez, h - 1) if rows[y] and rows[y + 1] and ink[y + 1:].any()), default=None)
+        if tcut is not None and open_top: ink[:tcut + 1] = False
+        if bcut is not None and open_bot: ink[bcut:] = False
         # No blank band: drop components that sit wholly in the outer strip and touch the edge.
         lab, n = ndi.label(ink, structure=np.ones((3, 3)))
         for i, sl in enumerate(ndi.find_objects(lab), 1):
             ys, xs = sl
-            if (ys.start == 0 and ys.stop <= oz) or (ys.stop == h and ys.start >= h - oz):
+            if (open_top and ys.start == 0 and ys.stop <= oz) or (open_bot and ys.stop == h and ys.start >= h - oz):
                 ink[lab == i] = False
     if ink.any():
-        mine = spurs(ink, ez)
+        mine = ink if context else spurs(ink, ez)
         mine &= owned(mine, full) if mine.any() else mine
         # Glyphs that touch a neighbour share its strokes. Keep them when the rule would take most of the glyph.
         if mine.sum() >= 0.6 * ink.sum():
@@ -253,7 +399,9 @@ def main(src: Path, dst: Path) -> None:
     rows = []
     for line in (src / "inputs.jsonl").read_text().splitlines():
         r = json.loads(line)
-        out = isolate(Image.open(src / r["image"]))
+        near = [src / "context" / f"{r['sample_id']}-{k}.png" for k in ("above", "below")]
+        out = isolate(Image.open(src / r["image"]), above=Image.open(near[0]) if near[0].exists() else None,
+                      below=Image.open(near[1]) if near[1].exists() else None)
         p = dst / r["image"]; out.save(p)
         rows.append({"sample_id": r["sample_id"], "image": r["image"], "image_sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
     (dst / "inputs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))

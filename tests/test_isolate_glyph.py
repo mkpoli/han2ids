@@ -78,3 +78,30 @@ def test_long_stroke_of_the_glyph_is_not_a_frame_rule():
     out = np.asarray(isolate(Image.fromarray(a)))
     assert glyph_box(out) == (52, 52)
 
+
+def column_crops(page: np.ndarray) -> tuple[Image.Image, Image.Image, Image.Image]:
+    """Three crops of one column: cells of 60 rows at 10, 70 and 130, each with a 10-row margin."""
+    return tuple(Image.fromarray(page[y:y + 80]) for y in (0, 60, 120))
+
+
+def test_glyph_above_joined_by_its_tail_is_cut_at_the_cell_boundary():
+    page = np.full((200, 80), 230, np.uint8)
+    page[20:58, 20:60] = 20      # glyph above
+    page[58:77, 38:41] = 20      # its tail, running down into this glyph
+    page[76:122, 22:58] = 20     # this glyph
+    page[136:180, 20:60] = 20    # glyph below
+    above, ours, below = column_crops(page)
+    out = np.asarray(isolate(ours, above=above, below=below))
+    assert glyph_box(out) == (51, 36)   # the tail is cut through row 70, where the cells meet
+
+
+def test_first_stroke_of_the_glyph_below_goes_with_it():
+    page = np.full((200, 80), 230, np.uint8)
+    page[20:60, 20:60] = 20      # glyph above
+    page[76:119, 14:58] = 20     # this glyph
+    page[119:134, 14:18] = 20    # its long left stroke, running past the boundary at row 130
+    page[131:134, 34:56] = 20    # first stroke of the glyph below, beside it
+    page[137:180, 20:60] = 20    # rest of the glyph below
+    above, ours, below = column_crops(page)
+    out = np.asarray(isolate(ours, above=above, below=below))
+    assert glyph_box(out) == (58, 44)
