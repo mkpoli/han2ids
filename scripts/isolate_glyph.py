@@ -155,6 +155,14 @@ def cell_owned(ink: np.ndarray, g: np.ndarray, cut: np.ndarray, threshold: int,
                 runs.append((start, min(len(col), edge + deep + 1) - 1))
             return min(((a + b2) / 2 for a, b2 in runs), key=lambda c: abs(c - edge), default=None)
         split = {"top": band(t) if top else None, "bot": band(b) if bot != h else None}
+        # A band inside this cell can be a gap within this glyph. When the pieces between it and the
+        # boundary hold a real share of the cell's ink, they are this glyph's own strokes.
+        inside = {"top": False, "bot": False}
+        for side, s in split.items():
+            rows = slice(t, int(s) + 1) if side == "top" and s is not None and s > t else \
+                slice(int(s), b) if side == "bot" and s is not None and s < b else None
+            if rows is not None and np.isin(lab[rows], loose).sum() >= share:
+                split[side], inside[side] = None, True
         d_ours = ndi.distance_transform_edt(~out)
         d_theirs = ndi.distance_transform_edt(~other) if other.any() else np.full(col.shape, np.inf)
         for i in loose:
@@ -165,6 +173,8 @@ def cell_owned(ink: np.ndarray, g: np.ndarray, cut: np.ndarray, threshold: int,
             if do * 2 <= dt or dt * 2 <= do:
                 # Twice as close to one glyph: that settles it, even across a band inside a glyph.
                 mine = do < dt
+            elif inside[side]:
+                mine = cy >= t if side == "top" else cy < b
             elif split[side] is not None:
                 mine = cy > split[side] if side == "top" else cy < split[side]
             else:
