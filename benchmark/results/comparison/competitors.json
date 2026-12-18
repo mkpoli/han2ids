@@ -69,6 +69,10 @@
     "scan-camera-stress": {
       "exact": 66.5,
       "top5": 67.83
+    },
+    "yongle-manuscript": {
+      "exact": 36.56,
+      "top5": 51.81
     }
   },
   "fang_ppocrv6": {
@@ -157,6 +161,10 @@
     "gongkui-woodblock": {
       "exact": 0.05,
       "top5": 0.05
+    },
+    "yongle-manuscript": {
+      "exact": 33.22,
+      "top5": 45.16
     }
   },
   "vitnest2": {
@@ -193,6 +201,10 @@
     "gongkui-woodblock": {
       "exact": 0.69,
       "top5": 1.18
+    },
+    "yongle-manuscript": {
+      "exact": 7.62,
+      "top5": 11.59
     }
   }
 }
