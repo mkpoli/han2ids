@@ -152,6 +152,24 @@ def isolate(im: Image.Image, edge: float = 0.28, side: float = 0.16) -> Image.Im
     # Red annotation marks and rules: strongly red pixels are not black ink.
     r, gr, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     ink &= ~((r - np.maximum(gr, b) > 40) & (r > 110))
+    # Frame rules: a line across the whole crop near the top or bottom. The longest stroke of a glyph
+    # stays well inside the column. Everything past the rule is margin.
+    hz = int(round(0.3 * h))
+    hrules = []
+    for y in [*range(hz), *range(h - hz, h)]:
+        win = ink[max(0, y - 1): y + 2].any(axis=0)
+        longest = run = 0
+        for v in win:
+            run = run + 1 if v else 0
+            longest = max(longest, run)
+        if longest >= 0.82 * w:
+            hrules.append(y)
+    top_rules = [y for y in hrules if y < h / 2]
+    bottom_rules = [y for y in hrules if y >= h / 2]
+    if top_rules:
+        ink[:max(top_rules) + 2] = False
+    if bottom_rules:
+        ink[max(0, min(bottom_rules) - 1):] = False
     # Column rules: near-full-height ink columns in the side strips.
     sw = max(2, int(round(side * w)))
     colfrac = ink.mean(axis=0)

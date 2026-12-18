@@ -61,3 +61,20 @@ def test_nearby_dot_stays_and_distant_speck_goes() -> None:
     a[18:21, 66:72] = 20      # speck from a neighbour, far off at the corner
     out = np.asarray(isolate(Image.fromarray(a)))
     assert glyph_box(out) == (46, 30)
+
+
+def test_frame_rule_across_the_crop_is_removed():
+    a = np.full((100, 80), 230, np.uint8)
+    a[20:80, 20:60] = 20     # the glyph
+    a[90:92, :] = 20         # frame rule along the bottom of the block
+    out = np.asarray(isolate(Image.fromarray(a)))
+    assert glyph_box(out) == (60, 40)
+
+
+def test_long_stroke_of_the_glyph_is_not_a_frame_rule():
+    a = np.full((100, 80), 230, np.uint8)
+    a[30:80, 36:40] = 20     # vertical stroke
+    a[80:82, 14:66] = 20     # long bottom stroke, as in 上
+    out = np.asarray(isolate(Image.fromarray(a)))
+    assert glyph_box(out) == (52, 52)
+
