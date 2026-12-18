@@ -94,8 +94,8 @@ uv run --extra onnx python scripts/export_onnx.py
 
 The script writes a split encoder/decoder, an int8 copy, the vocabulary and a manifest to
 `build/onnx/`. The int8 pair totals 40.2 MB; both files are under [Cloudflare Pages' 25 MiB
-per-file limit](https://developers.cloudflare.com/pages/platform/limits/). The int8 copy matched fp32
-on a 200-row test sample. The demo page runs it in a Web Worker with ONNX Runtime Web; the int8
+per-file limit](https://developers.cloudflare.com/pages/platform/limits/). For v0.14-zitools the int8 copy
+scores within 0.4 points of fp32 on 900 benchmark images; see `docs/v0.14-options.md`. The demo page runs it in a Web Worker with ONNX Runtime Web; the int8
 export is not the canonical PyTorch checkpoint.
 
 ## Preprocessing
