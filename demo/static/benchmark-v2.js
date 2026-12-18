@@ -141,6 +141,10 @@ if (els.search) {
 if (els.coverageFolded) {
   els.coverageFolded.addEventListener('click', () => {
     showFolded = !showFolded;
+    if (matrixSort.kind === 'reader' && !visibleReaders().some(reader => reader.id === matrixSort.id)) {
+      matrixSort = { kind: 'default', id: null, dir: 'descending' };
+      if (els.coverageStatus) els.coverageStatus.textContent = `${t('bench.coverage')}: default order`;
+    }
     renderTracks();
   });
 }
@@ -717,9 +721,14 @@ function compareNullableNumbers(a, b, dir, tieA, tieB) {
   return tieA - tieB;
 }
 
+function visibleReaders() {
+  return data.readers.filter(reader => showFolded || !reader.folded);
+}
+
 function applyMatrixSortInPlace(table, announceLabel = null) {
   if (!data || !table) return;
-  const { tracks, readers } = data;
+  const { tracks } = data;
+  const readers = visibleReaders();
   const readerIndex = new Map(readers.map((r, i) => [r.id, i]));
   const trackIndex = new Map(tracks.map((tr, i) => [tr.id, i]));
   const trackById = new Map(tracks.map(tr => [tr.id, tr]));
@@ -818,7 +827,7 @@ function handleMatrixSort(table, button) {
 function renderTracks() {
   if (!data) return;
   const { tracks } = data;
-  const readers = data.readers.filter(reader => showFolded || !reader.folded);
+  const readers = visibleReaders();
   const locale = document.documentElement.lang;
   const cells = tracks.reduce((total, track) => total + readers.filter(r => Object.hasOwn(track.rows, r.id)).length, 0);
   if (els.coverageFolded) {

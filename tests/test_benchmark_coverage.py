@@ -54,7 +54,7 @@ class CoverageTests(unittest.TestCase):
         matrix = build_matrix(self.archive, self.others)
         self.assertEqual(matrix["readers"][0]["label"], "v0.15")
         self.assertEqual([r["id"] for r in matrix["readers"] if r["group"] == "han2ids" and not r["folded"]],
-                         ["v0.15", "v0.10"])
+                         ["v0.15", "v0.14-zitools", "v0.10"])
         extj = next(t for t in matrix["tracks"] if t["id"] == "extj")
         self.assertEqual(extj["rows"]["v0.15"]["exact"], 0)
 
