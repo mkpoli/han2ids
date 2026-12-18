@@ -43,13 +43,17 @@ The 4,339 crops come from a Song woodblock edition of 《攻媿集》, one image
 
 The labels follow a normalized e-text, while the print often uses a variant form such as 箇 for 個. A reader that reads the printed variant correctly is counted as wrong on this track. The v0.6 column is omitted because these crops were not screened against its training pool.
 
+## GenWan Serif ink spread
+
+The track renders 1,000 characters in each of the five weights of [源雲明體 (GenWan Serif) 2.100](https://github.com/ButTaiwan/genwan-font), 5,000 images, with the [track script](../../../scripts/build_genwan_track.py). The font redraws Source Han Serif with outlines that imitate ink spreading on letterpress paper. Training includes Noto Serif CJK renders of the same base design, so the characters come only from the han2ids held-out test split. Scoring follows the book-crop tracks, and the v0.6 column is omitted.
+
 ## Sources and reproduction
 
-The project’s December 2026 aggregate snapshots cover 20 tracks and 34,267 image entries. The [han2ids summary](han2ids.json) records counts and versions. The [external summary](competitors.json) references tracks by name and omits per-run counts.
+The project’s December 2026 aggregate snapshots cover 21 tracks and 39,267 image entries. The [han2ids summary](han2ids.json) records counts and versions. The [external summary](competitors.json) references tracks by name and omits per-run counts.
 
 | Snapshot | SHA-256 |
 | --- | --- |
-| han2ids | `cffdc8c9499493d3e0fc39faf91e7038c99981f61d7dd50595c1ac82eaeee7fa` |
+| han2ids | `9feb4a10de0571eb38605163925415de6df278fba66e10f3fd2e0deb9248eb6e` |
 | External readers | `dc84e267b538d2092c17f8f7f8045816fc4fd73399114c78bef0d3b3337e435e` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
