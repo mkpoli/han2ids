@@ -55,7 +55,8 @@ def cell_owned(ink: np.ndarray, g: np.ndarray, cut: np.ndarray, threshold: int,
     but a glyph can run past its cell. So each glyph is judged by its core, the middle of its cell,
     and each stroke, measured whole across the stitched column, by the cores it reaches. A stroke
     that reaches only this core is kept whole and one that reaches only a neighbour's is dropped. A
-    stroke that joins both is cut at its narrowest row between them. A piece that reaches no core
+    stroke that joins both, or holds a real share of this cell's ink, is cut at its narrowest row
+    between them. A piece that reaches no core
     goes with the nearer glyph. Returns the ink and the cell's top and bottom rows.
     """
     h, w = ink.shape
@@ -95,11 +96,24 @@ def cell_owned(ink: np.ndarray, g: np.ndarray, cut: np.ndarray, threshold: int,
     down = (rows >= b + deep) if bot != h else np.zeros_like(ours)
     lab, n = ndi.label(col, structure=np.ones((3, 3)))
     reach = [np.bincount(lab[np.broadcast_to(m, col.shape)], minlength=n + 1) for m in (ours, up, down)]
+    # A stroke with a real share of this cell's ink is part of this glyph even when it starts below
+    # the core: the foot of a glyph can be joined to the head of the next one.
+    in_cell = np.bincount(lab[t:b].ravel(), minlength=n + 1)
+    in_cell[0] = 0
+    # A sparse glyph has little ink, so the share also has a floor: 3% of the cell's area.
+    share = max(0.06 * in_cell.sum(), 0.03 * (bot - top) ** 2)
     out = np.zeros_like(col)
     other = np.zeros_like(col)
     loose = []
+    # Rows with no ink in the middle of the column, so that rules at the sides do not fill them.
+    mid = col[:, int(0.15 * w):int(0.85 * w)].sum(axis=1) <= 1
     for i in range(1, n + 1):
         mine, above_core, below_core = (r[i] > 0 for r in reach)
+        if not mine and in_cell[i] >= share:
+            # ...unless a blank band sets it apart from this core.
+            ys = np.flatnonzero((lab == i).any(axis=1))
+            gap = range(ys.max() + 1, core_t) if above_core else range(core_b, ys.min())
+            mine = not any(mid[r] for r in gap)
         piece = lab == i
         if not (above_core or below_core):
             if mine:
@@ -110,23 +124,25 @@ def cell_owned(ink: np.ndarray, g: np.ndarray, cut: np.ndarray, threshold: int,
         if not mine:
             other |= piece
             continue
-        # Joined to a neighbour: cut at the narrowest row between the cores, nearest the boundary.
+        # Joined to a neighbour: cut at the narrowest row near the boundary. Searching the whole margin
+        # would find the thin head of this glyph's own foot.
         keep = piece.copy()
         count = piece.sum(axis=1)
+        near = max(2, round(0.1 * (bot - top)))
         if above_core:
-            span = range(max(0, t - deep), core_t)
-            neck = min(span, key=lambda r: (count[r], abs(r - t)))
-            keep[:neck + 1] = False
+            span = [r for r in range(max(0, t - deep), min(core_t, t + near + 1)) if count[r]]
+            if span:
+                neck = min(span, key=lambda r: (count[r], abs(r - t)))
+                keep[:neck + 1] = False
         if below_core:
-            span = range(core_b, min(len(col), b + deep))
-            neck = min(span, key=lambda r: (count[r], abs(r - b)))
-            keep[neck:] = False
+            span = [r for r in range(max(core_b, b - near), min(len(col), b + deep)) if count[r]]
+            if span:
+                neck = min(span, key=lambda r: (count[r], abs(r - b)))
+                keep[neck:] = False
         out |= keep
         other |= piece & ~keep
     if loose and out.any():
-        # Glyphs are usually set apart by a blank band of rows. Take the band nearest each boundary,
-        # counting the middle of the column so rules do not fill it.
-        mid = col[:, int(0.15 * w):int(0.85 * w)].sum(axis=1) <= 1
+        # Glyphs are usually set apart by a blank band of rows. Take the band nearest each boundary.
         def band(edge: int) -> float | None:
             runs, start = [], None
             for y in range(max(0, edge - deep), min(len(col), edge + deep + 1)):
@@ -145,11 +161,17 @@ def cell_owned(ink: np.ndarray, g: np.ndarray, cut: np.ndarray, threshold: int,
             piece = lab == i
             cy = np.flatnonzero(piece.any(axis=1)).mean()
             side = "top" if abs(cy - t) < abs(cy - b) else "bot"
-            if split[side] is not None:
+            do, dt = d_ours[piece].min(), d_theirs[piece].min()
+            if do * 2 <= dt or dt * 2 <= do:
+                # Twice as close to one glyph: that settles it, even across a band inside a glyph.
+                mine = do < dt
+            elif split[side] is not None:
                 mine = cy > split[side] if side == "top" else cy < split[side]
             else:
-                # No blank band: a piece goes with the nearer glyph; a tie goes to this one.
-                mine = d_ours[piece].min() <= d_theirs[piece].min()
+                # No blank band: a piece goes with the nearer glyph. Past the boundary it must touch
+                # this one or be clearly nearer to it.
+                beyond = cy < t if side == "top" else cy >= b
+                mine = do <= 4 or do * 1.5 <= dt if beyond else do <= dt
             if mine:
                 out |= piece
     return out[-y0:-y0 + h], top, bot

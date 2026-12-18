@@ -106,6 +106,7 @@ def test_first_stroke_of_the_glyph_below_goes_with_it():
     out = np.asarray(isolate(ours, above=above, below=below))
     assert glyph_box(out) == (58, 44)
 
+
 def test_stroke_near_the_side_is_not_a_rule():
     a = np.full((80, 72), 230, np.uint8)
     a[22:64, 30:34] = 20     # left stroke
