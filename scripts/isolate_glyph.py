@@ -317,13 +317,14 @@ def isolate(im: Image.Image, edge: float = 0.28, side: float = 0.16,
     rules = []
     for x in range(w):
         win = ink[:, max(0, x - 1): x + 2].any(axis=1)
-        side_rule = (x < sw or x >= w - sw) and colfrac[x] >= 0.42
+        longest = run = 0
+        for v in win:
+            run = run + 1 if v else 0
+            longest = max(longest, run)
+        # A stroke of the glyph near the side can fill half the strip's rows, but not in one run.
+        side_rule = (x < sw or x >= w - sw) and colfrac[x] >= 0.42 and longest >= 0.45 * h
         full = abs(x - w / 2) > 0.24 * w and win.mean() >= 0.85 and win[:band].any() and win[-band:].any()
         if full:
-            longest = run = 0
-            for v in win:
-                run = run + 1 if v else 0
-                longest = max(longest, run)
             full = longest >= 0.45 * h
         if full:
             widths = [run_width(ink[y], x) for y in np.flatnonzero(ink[:, x])]

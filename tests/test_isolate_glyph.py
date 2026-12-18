@@ -105,3 +105,13 @@ def test_first_stroke_of_the_glyph_below_goes_with_it():
     above, ours, below = column_crops(page)
     out = np.asarray(isolate(ours, above=above, below=below))
     assert glyph_box(out) == (58, 44)
+
+def test_stroke_near_the_side_is_not_a_rule():
+    a = np.full((80, 72), 230, np.uint8)
+    a[22:64, 30:34] = 20     # left stroke
+    a[56:58, 30:62] = 20     # bottom stroke
+    a[22:36, 58:62] = 20     # right stroke, broken in the middle
+    a[42:64, 58:62] = 20
+    a[:, 70:72] = 20         # column rule
+    out = np.asarray(isolate(Image.fromarray(a)))
+    assert glyph_box(out) == (42, 32)
