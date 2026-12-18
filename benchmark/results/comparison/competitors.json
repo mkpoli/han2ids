@@ -89,6 +89,10 @@
     "tongjia-unencoded": {
       "exact": 66.88,
       "top5": 74.53
+    },
+    "genwan-ink": {
+      "exact": 95.68,
+      "top5": 96.38
     }
   },
   "fang_ppocrv6": {
@@ -181,6 +185,10 @@
     "yongle-manuscript": {
       "exact": 33.22,
       "top5": 45.16
+    },
+    "genwan-ink": {
+      "exact": 83.3,
+      "top5": 85.32
     }
   },
   "vitnest2": {
@@ -221,6 +229,10 @@
     "yongle-manuscript": {
       "exact": 7.62,
       "top5": 11.59
+    },
+    "genwan-ink": {
+      "exact": 80.68,
+      "top5": 84.7
     }
   },
   "openglyph-omni": {

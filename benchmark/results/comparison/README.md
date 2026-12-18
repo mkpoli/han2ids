@@ -54,7 +54,7 @@ The project’s December 2026 aggregate snapshots cover 21 tracks and 39,267 ima
 | Snapshot | SHA-256 |
 | --- | --- |
 | han2ids | `9feb4a10de0571eb38605163925415de6df278fba66e10f3fd2e0deb9248eb6e` |
-| External readers | `dc84e267b538d2092c17f8f7f8045816fc4fd73399114c78bef0d3b3337e435e` |
+| External readers | `09a813df074f67ac474d1979f3345225e1b89d646ca0ae11153f592ade375945` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 
