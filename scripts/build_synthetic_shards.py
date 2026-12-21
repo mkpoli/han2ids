@@ -44,29 +44,30 @@ def _render_style_shard(
     images: list[np.ndarray] = []
     records: list[dict] = []
     n_chunks = max(1, (len(specs) + chunk_size - 1) // chunk_size)
-    for c_idx, start in enumerate(range(0, len(specs), chunk_size), start=1):
-        chunk = specs[start : start + chunk_size]
-        ct0 = time.monotonic()
-        rendered = renderer.compose_batch([c[0] for c in chunk], style=style, size=SIZE)
-        ok = 0
-        for (expr, cat, depth), arr in zip(chunk, rendered):
-            if arr is None:
-                continue
-            records.append({
-                "index": len(images),
-                "ids": expr,
-                "style": style,
-                "category": cat,
-                "depth": depth,
-            })
-            images.append(arr)
-            ok += 1
-        dt = time.monotonic() - ct0
-        print(
-            f"[{style}] chunk {c_idx}/{n_chunks}: {ok}/{len(chunk)} rendered in {dt:.1f}s "
-            f"({dt / max(1, len(chunk)):.2f}s/glyph)",
-            flush=True,
-        )
+    with renderer.open_session(style=style, size=SIZE) as session:
+        for c_idx, start in enumerate(range(0, len(specs), chunk_size), start=1):
+            chunk = specs[start : start + chunk_size]
+            ct0 = time.monotonic()
+            ok = 0
+            for expr, cat, depth in chunk:
+                arr = session.compose_one(expr)
+                if arr is None:
+                    continue
+                records.append({
+                    "index": len(images),
+                    "ids": expr,
+                    "style": style,
+                    "category": cat,
+                    "depth": depth,
+                })
+                images.append(arr)
+                ok += 1
+            dt = time.monotonic() - ct0
+            print(
+                f"[{style}] chunk {c_idx}/{n_chunks}: {ok}/{len(chunk)} rendered in {dt:.1f}s "
+                f"({dt / max(1, len(chunk)):.2f}s/glyph)",
+                flush=True,
+            )
     out_npy = out_dir / f"{style}.npy"
     out_jsonl = out_dir / f"{style}.jsonl"
     stack = np.stack(images, axis=0) if images else np.zeros((0, SIZE, SIZE), dtype=np.uint8)
