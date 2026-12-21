@@ -5,7 +5,7 @@
     "": {
       "name": "han2ids-review",
       "dependencies": {
-        "@han-compose/composer": "github:mkpoli/han-compose#0d6ce68944b42de0e64d1f0fbafb427d66cf355e",
+        "@han-compose/composer": "github:mkpoli/han-compose#7452807503097630591169067872809f90acd714",
         "ids-input": "github:mkpoli/ids-input#0f950201799ee53230caf35cbcb1bfe06acaab11",
       },
       "devDependencies": {
@@ -24,7 +24,7 @@
 
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@2.2.0", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw=="],
 
-    "@han-compose/composer": ["han-compose@github:mkpoli/han-compose#0d6ce68", { "dependencies": { "clipper-lib": "6.4.2", "d3-contour": "4.0.2" } }, "mkpoli-han-compose-0d6ce68", "sha512-kr2s2XO9Ah7yvmnXlXvlJsVItMToFZldbi3oKJWFci8Bj3vTt9Lrav8SZwK5D51IBnYAKQpI9xq+8XQM2D/kTA=="],
+    "@han-compose/composer": ["han-compose@github:mkpoli/han-compose#7452807", { "dependencies": { "clipper-lib": "6.4.2", "d3-contour": "4.0.2" }, "bin": { "han-compose-typst": "bin/han-compose-typst.js" } }, "mkpoli-han-compose-7452807", "sha512-E4WIGd0J9woy1dm/PsBgYhkZw+M38+Cqq2PnxSwyA4w0euzEZwEww1dNIeVUFnffjzh1LhtdSzLLL+ql+jhW8g=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 
