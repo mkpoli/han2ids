@@ -58,7 +58,7 @@ def test_load_synthetic_shards_filters_held_out_and_vocab(tmp_path):
     assert loaded[0][2] == "⿰木口"
 
 
-def test_zitools_dataset_uses_shards_break_strokes_and_broken_medians(tmp_path):
+def test_zitools_dataset_uses_shards_and_broken_medians(tmp_path):
     arr = np.stack([_sample_glyph()], axis=0)
     npy = tmp_path / "serif.npy"
     np.save(npy, arr)
@@ -69,7 +69,7 @@ def test_zitools_dataset_uses_shards_break_strokes_and_broken_medians(tmp_path):
         [[510, 860], [510, 480], [510, 90]],
         [[500, 600], [340, 390], [160, 210]],
     ]
-    ds_clean = ZiToolsDataset(
+    ds = ZiToolsDataset(
         font_items=[("木", "noto", "⿰木口")],
         crop_items=[],
         hw_items=[(medians, "⿰木口")],
@@ -79,36 +79,14 @@ def test_zitools_dataset_uses_shards_break_strokes_and_broken_medians(tmp_path):
         compose_faces=["noto"],
         shard_items=[(npy, 0, "⿰木口")],
         corrupt_prob=0.0,
-        break_prob=0.0,
-        hw_break_prob=0.0,
-        seed=7,
-    )
-    ds_broken = ZiToolsDataset(
-        font_items=[("木", "noto", "⿰木口")],
-        crop_items=[],
-        hw_items=[(medians, "⿰木口")],
-        synth_recipes=[],
-        vocab=vocab,
-        renderer=_DummyRenderer(),
-        compose_faces=["noto"],
-        shard_items=[(npy, 0, "⿰木口")],
-        corrupt_prob=0.0,
-        break_prob=1.0,
         hw_break_prob=1.0,
         seed=7,
     )
 
-    assert len(ds_broken) == 3
-    # Font item (idx 0) and shard item (idx 2) should have fewer dark pixels when break_prob=1.0.
-    x_clean_font, _ = ds_clean[0]
-    x_brk_font, _ = ds_broken[0]
-    assert (x_brk_font < 0.0).sum() < (x_clean_font < 0.0).sum()
-
-    x_clean_shard, y_shard = ds_clean[2]
-    x_brk_shard, _ = ds_broken[2]
-    assert (x_brk_shard < 0.0).sum() < (x_clean_shard < 0.0).sum()
+    assert len(ds) == 3
+    x_shard, y_shard = ds[2]
+    assert tuple(x_shard.shape) == (3, SIZE, SIZE)
     assert y_shard.numel() >= 4
 
-    # Handwriting item (idx 1) should render cleanly under hw_break_prob=1.0.
-    x_brk_hw, _ = ds_broken[1]
+    x_brk_hw, _ = ds[1]
     assert tuple(x_brk_hw.shape) == (3, SIZE, SIZE)

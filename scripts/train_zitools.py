@@ -35,7 +35,7 @@ from han2ids.forms import unify
 from han2ids.grammar import valid_ids
 from han2ids.model import GlyphIDS
 from han2ids.onnx_cleanup import OnnxCleanup
-from han2ids.synthetic import break_strokes, render_broken_medians
+from han2ids.synthetic import render_broken_medians
 from han2ids.tokenizer import BOS, EOS, PAD, UNK, Vocabulary, split as tok_split
 
 from train_v9 import (
@@ -264,7 +264,6 @@ class ZiToolsDataset(Dataset):
         held_out: set[str] | None = None,
         corrupt_prob: float = 0.25,
         special_corrupt_prob: float | None = None,
-        break_prob: float = 0.0,
         hw_break_prob: float = 0.0,
         crop_jitter_prob: float = 0.60,
         return_clean: bool = False,
@@ -283,7 +282,6 @@ class ZiToolsDataset(Dataset):
         self.held_out = held_out or set()
         self.corrupt_prob = corrupt_prob
         self.special_corrupt_prob = corrupt_prob if special_corrupt_prob is None else special_corrupt_prob
-        self.break_prob = break_prob
         self.hw_break_prob = hw_break_prob
         self.crop_jitter_prob = crop_jitter_prob
         self.return_clean = return_clean
@@ -324,9 +322,6 @@ class ZiToolsDataset(Dataset):
             if rng.random() < p_corrupt:
                 img = degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=False)
                 arr = np.asarray(img, dtype=np.uint8)
-            if self.break_prob > 0.0 and rng.random() < self.break_prob:
-                sev = rng.choice(("mild", "medium", "heavy"))
-                arr = break_strokes(arr, rng, severity=sev)
             return self._pack(arr, clean_arr, lbl)
 
         idx -= self.n_font
@@ -350,9 +345,6 @@ class ZiToolsDataset(Dataset):
                     if rng.random() < self.crop_jitter_prob:
                         g = degrade_scan(g, rng, mild=True)
                     arr = np.asarray(g, dtype=np.uint8)
-                    if self.break_prob > 0.0 and rng.random() < self.break_prob:
-                        sev = rng.choice(("mild", "medium"))
-                        arr = break_strokes(arr, rng, severity=sev)
             except Exception:
                 arr = np.full((SIZE, SIZE), 255, dtype=np.uint8)
                 clean_arr = arr
@@ -407,9 +399,6 @@ class ZiToolsDataset(Dataset):
             clean_arr = arr
             if rng.random() < self.corrupt_prob:
                 arr = np.asarray(degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=False), dtype=np.uint8)
-            if self.break_prob > 0.0 and rng.random() < self.break_prob:
-                sev = rng.choice(("mild", "medium", "heavy"))
-                arr = break_strokes(arr, rng, severity=sev)
             return self._pack(arr, clean_arr, lbl)
 
         # General online binary/ternary structural composition (v0.7-style Ext J / WS2024 boost)
@@ -534,7 +523,6 @@ def main() -> None:
     p.add_argument("--hist-repeat", type=int, default=2)
     p.add_argument("--corrupt", type=float, default=0.25)
     p.add_argument("--special-corrupt", type=float, default=None, help="override corruption probability for #()/[] items")
-    p.add_argument("--break-prob", type=float, default=0.0, help="probability of ink-targeted break_strokes on fonts, crops, and shards")
     p.add_argument("--hw-break-prob", type=float, default=0.0, help="probability of partial stroke-segment dropout on MakeMeAHanzi items")
     p.add_argument("--auto-synth-recipes", type=int, default=0, help="auto-generate N train-only #()/[] binary recipes when --synth-recipes is omitted")
     p.add_argument("--save-every", type=int, default=0, help="save resumable mid-epoch checkpoint every N steps")
@@ -748,7 +736,6 @@ def main() -> None:
         held_out=held_out,
         corrupt_prob=args.corrupt,
         special_corrupt_prob=args.special_corrupt,
-        break_prob=args.break_prob,
         hw_break_prob=args.hw_break_prob,
         return_clean=args.kl_weight > 0.0,
         seed=args.seed,

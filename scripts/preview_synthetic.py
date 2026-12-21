@@ -13,7 +13,6 @@ from han2ids.synthetic import (
     HAN_COMPOSE_STYLES,
     SIZE,
     HanComposeRenderer,
-    break_strokes,
     render_broken_medians,
     sample_complicated_ids,
     sample_weird_ids,
@@ -150,60 +149,6 @@ def main() -> None:
         "Non-canonical radical slots, rare enclosures, repeat grids, and extreme rare pairings.",
         weird_items,
     ))
-
-    broken_tiles: list[tuple[np.ndarray, str]] = []
-    broken_items: list[tuple[str, str, str]] = []
-    for i, (arr, expr, _cat, _depth) in enumerate(comp_samples[:6]):
-        sev = ("mild", "medium", "heavy")[i % 3]
-        brk = break_strokes(arr, rng, severity=sev)
-        f_orig = f"broken-synth-{i:02d}-orig.png"
-        f_brk = f"broken-synth-{i:02d}-brk.png"
-        Image.fromarray(arr, mode="L").save(img_dir / f_orig)
-        Image.fromarray(brk, mode="L").save(img_dir / f_brk)
-        broken_tiles.append((arr, f"orig #{i}"))
-        broken_tiles.append((brk, f"broken ({sev})"))
-        broken_items.append((f_orig, expr, "original"))
-        broken_items.append((f_brk, expr, f"broken ({sev})"))
-    _make_grid(broken_tiles, cols=4).save(out / "sheet-broken-synth.png")
-    sections.append((
-        "Ink-targeted broken strokes (han-compose glyphs)",
-        "Before/after pairs with rotated slits, chips, dry-ink fades, and local erosion anchored on ink.",
-        broken_items,
-    ))
-
-    crop_paths: list[tuple[str, Path]] = []
-    for tag, rel in (
-        ("gongkui", "build/gongkui-bench/isolated/images"),
-        ("yongle", "build/yongle-bench/isolated/images"),
-    ):
-        d = args.repo_root / rel
-        if d.is_dir():
-            cands = sorted(d.glob("*.png"))
-            rich = [p_img for p_img in cands[:40] if (_load_crop(p_img) < 180).sum() > 2500]
-            for p_img in (rich or cands)[:3]:
-                crop_paths.append((tag, p_img))
-
-    if crop_paths:
-        crop_tiles: list[tuple[np.ndarray, str]] = []
-        crop_items: list[tuple[str, str, str]] = []
-        for i, (tag, p_img) in enumerate(crop_paths):
-            orig = _load_crop(p_img)
-            sev = ("mild", "medium", "heavy")[i % 3]
-            brk = break_strokes(orig, rng, severity=sev)
-            f_orig = f"crop-{i:02d}-orig.png"
-            f_brk = f"crop-{i:02d}-brk.png"
-            Image.fromarray(orig, mode="L").save(img_dir / f_orig)
-            Image.fromarray(brk, mode="L").save(img_dir / f_brk)
-            crop_tiles.append((orig, f"{tag} orig"))
-            crop_tiles.append((brk, f"{tag} {sev}"))
-            crop_items.append((f_orig, f"{tag}/{p_img.name}", "original crop"))
-            crop_items.append((f_brk, f"{tag}/{p_img.name}", f"broken ({sev})"))
-        _make_grid(crop_tiles, cols=4).save(out / "sheet-broken-crops.png")
-        sections.append((
-            "Ink-targeted broken strokes (real woodblock & manuscript crops)",
-            "Paper-tone-aware stroke breaks applied directly to real scanned crops.",
-            crop_items,
-        ))
 
     hw_tiles: list[tuple[np.ndarray, str]] = []
     hw_items: list[tuple[str, str, str]] = []
