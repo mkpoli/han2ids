@@ -327,12 +327,12 @@ class HanComposeRenderer:
         root = find_han_compose_dir(han_compose_dir)
         if root is None:
             raise FileNotFoundError("Could not locate a local han-compose checkout")
-        self.root = root
-        self.script = root / "scripts" / "compose_ids.py"
+        self.root = root.resolve()
+        self.script = self.root / "scripts" / "compose_ids.py"
         if python_executable is not None:
             self.python = python_executable
         else:
-            venv_py = root / ".venv" / "bin" / "python"
+            venv_py = self.root / ".venv" / "bin" / "python"
             self.python = venv_py if venv_py.is_file() else Path(shutil.which("python3") or "python3")
 
     def compose_svgs(

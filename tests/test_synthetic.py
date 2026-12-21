@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import random
 import subprocess
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -42,15 +43,24 @@ def test_sample_complicated_and_weird_ids():
     assert all(valid_ids(expr) and unify(expr) not in held for expr, _, _ in weird)
 
 
-def test_rasterize_svg_and_han_compose_renderer_mock(monkeypatch, tmp_path):
+def test_rasterize_svg_requires_tool_or_renders():
+    import shutil
+
+    assert rasterize_svg("") is None
+    if not (shutil.which("rsvg-convert") or shutil.which("magick")):
+        pytest.skip("rsvg-convert and magick are not installed")
     svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" fill="#000"/></svg>'
     arr = rasterize_svg(svg, size=SIZE, padding=12)
     assert arr is not None
     assert arr.shape == (SIZE, SIZE)
     assert arr.dtype == np.uint8
     assert (arr < 128).sum() > 500
-    assert rasterize_svg("") is None
 
+
+def test_han_compose_renderer_mock(monkeypatch, tmp_path):
+    import han2ids.synthetic as syn
+
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" fill="#000"/></svg>'
     fake_root = tmp_path / "han-compose"
     (fake_root / "scripts").mkdir(parents=True)
     (fake_root / "scripts" / "compose_ids.py").write_text("# stub\n", encoding="utf-8")
@@ -60,18 +70,20 @@ def test_rasterize_svg_and_han_compose_renderer_mock(monkeypatch, tmp_path):
         stdout = b""
         stderr = b""
 
-    real_run = subprocess.run
-
     def _fake_run(cmd, **kwargs):
-        if any("compose_ids.py" in str(c) for c in cmd):
-            assert "draw-json" in cmd
-            assert "--style" in cmd
-            p = _FakeProc()
-            p.stdout = json.dumps([svg, None]).encode("utf-8")
-            return p
-        return real_run(cmd, **kwargs)
+        assert "draw-json" in cmd
+        assert "--style" in cmd
+        assert Path(cmd[1]).is_absolute()
+        p = _FakeProc()
+        p.stdout = json.dumps([svg, None]).encode("utf-8")
+        return p
 
     monkeypatch.setattr(subprocess, "run", _fake_run)
+    monkeypatch.setattr(
+        syn,
+        "rasterize_svg",
+        lambda text, size=SIZE, padding=12: np.full((size, size), 128, dtype=np.uint8) if text else None,
+    )
     renderer = HanComposeRenderer(fake_root)
     imgs = renderer.compose_batch(["⿺走⿲青⿱衣竹谷", "⿸虍⿰片里"], style="serif")
     assert len(imgs) == 2

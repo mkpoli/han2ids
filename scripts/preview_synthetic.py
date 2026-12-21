@@ -74,7 +74,7 @@ def main() -> None:
     p.add_argument(
         "--repo-root",
         type=Path,
-        default=Path.home() / "projects/Philology/han2ids",
+        default=Path(__file__).resolve().parents[1],
     )
     p.add_argument("--seed", type=int, default=2026)
     p.add_argument("--style", choices=HAN_COMPOSE_STYLES, default="serif")
