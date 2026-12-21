@@ -35,6 +35,7 @@ from han2ids.forms import unify
 from han2ids.grammar import valid_ids
 from han2ids.model import GlyphIDS
 from han2ids.onnx_cleanup import OnnxCleanup
+from han2ids.synthetic import break_strokes, render_broken_medians
 from han2ids.tokenizer import BOS, EOS, PAD, UNK, Vocabulary, split as tok_split
 
 from train_v9 import (
@@ -210,6 +211,42 @@ def build_auto_synth_recipes(
     return recipes
 
 
+def load_synthetic_shards(
+    path: Path,
+    *,
+    held_out: set[str],
+    fits_vocab_fn,
+) -> list[tuple[Path, int, str]]:
+    """Load pre-rendered han-compose synthetic shards (images.npy + labels.jsonl).
+
+    Accepts either a directory containing one or more ``*.jsonl`` manifests
+    (each paired with ``<stem>.npy`` or ``images.npy``) or a single ``.jsonl`` file.
+    """
+    manifests = sorted(path.glob("*.jsonl")) if path.is_dir() else [path]
+    items: list[tuple[Path, int, str]] = []
+    for mf in manifests:
+        if not mf.is_file():
+            continue
+        npy = mf.with_suffix(".npy")
+        if not npy.is_file():
+            npy = mf.parent / "images.npy"
+        if not npy.is_file():
+            continue
+        for line in mf.open(encoding="utf-8"):
+            line = line.strip()
+            if not line:
+                continue
+            r = json.loads(line)
+            lbl = (r.get("ids") or "").strip()
+            row_idx = r.get("index")
+            if not isinstance(row_idx, int) or row_idx < 0:
+                continue
+            if not lbl or not valid_ids(lbl) or not fits_vocab_fn(lbl) or unify(lbl) in held_out:
+                continue
+            items.append((npy, row_idx, lbl))
+    return items
+
+
 class ZiToolsDataset(Dataset):
     def __init__(
         self,
@@ -221,11 +258,14 @@ class ZiToolsDataset(Dataset):
         renderer: SharpRenderer,
         compose_faces: list[str],
         *,
+        shard_items: list[tuple[Path, int, str]] | None = None,
         general_compose: int = 0,
         compose_leaves: list[str] | None = None,
         held_out: set[str] | None = None,
         corrupt_prob: float = 0.25,
         special_corrupt_prob: float | None = None,
+        break_prob: float = 0.0,
+        hw_break_prob: float = 0.0,
         crop_jitter_prob: float = 0.60,
         return_clean: bool = False,
         seed: int = 42,
@@ -234,6 +274,7 @@ class ZiToolsDataset(Dataset):
         self.crop_items = crop_items
         self.hw_items = hw_items
         self.synth_recipes = synth_recipes
+        self.shard_items = shard_items or []
         self.vocab = vocab
         self.renderer = renderer
         self.compose_faces = compose_faces
@@ -242,17 +283,21 @@ class ZiToolsDataset(Dataset):
         self.held_out = held_out or set()
         self.corrupt_prob = corrupt_prob
         self.special_corrupt_prob = corrupt_prob if special_corrupt_prob is None else special_corrupt_prob
+        self.break_prob = break_prob
+        self.hw_break_prob = hw_break_prob
         self.crop_jitter_prob = crop_jitter_prob
         self.return_clean = return_clean
         self.seed = seed
         self.epoch = 0
+        self._shard_arrays: dict[Path, np.ndarray] = {}
         self.n_font = len(font_items)
         self.n_crop = len(crop_items)
         self.n_hw = len(hw_items)
         self.n_synth = len(synth_recipes)
+        self.n_shard = len(self.shard_items)
 
     def __len__(self) -> int:
-        return self.n_font + self.n_crop + self.n_hw + self.n_synth + self.general_compose
+        return self.n_font + self.n_crop + self.n_hw + self.n_synth + self.n_shard + self.general_compose
 
     def _encode(self, label: str) -> torch.Tensor:
         pid = self.vocab.stoi[ZITOOLS_PREFIX]
@@ -279,6 +324,9 @@ class ZiToolsDataset(Dataset):
             if rng.random() < p_corrupt:
                 img = degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=False)
                 arr = np.asarray(img, dtype=np.uint8)
+            if self.break_prob > 0.0 and rng.random() < self.break_prob:
+                sev = rng.choice(("mild", "medium", "heavy"))
+                arr = break_strokes(arr, rng, severity=sev)
             return self._pack(arr, clean_arr, lbl)
 
         idx -= self.n_font
@@ -302,6 +350,9 @@ class ZiToolsDataset(Dataset):
                     if rng.random() < self.crop_jitter_prob:
                         g = degrade_scan(g, rng, mild=True)
                     arr = np.asarray(g, dtype=np.uint8)
+                    if self.break_prob > 0.0 and rng.random() < self.break_prob:
+                        sev = rng.choice(("mild", "medium"))
+                        arr = break_strokes(arr, rng, severity=sev)
             except Exception:
                 arr = np.full((SIZE, SIZE), 255, dtype=np.uint8)
                 clean_arr = arr
@@ -310,6 +361,12 @@ class ZiToolsDataset(Dataset):
         idx -= self.n_crop
         if idx < self.n_hw:
             medians, lbl = self.hw_items[idx]
+            if self.hw_break_prob > 0.0 and rng.random() < self.hw_break_prob:
+                arr = render_broken_medians(medians, rng, break_prob=1.0)
+                clean_arr = arr
+                if rng.random() < 0.55:
+                    arr = np.asarray(degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=True), dtype=np.uint8)
+                return self._pack(arr, clean_arr, lbl)
             img = render_handwriting_medians(medians, rng)
             clean_arr = np.asarray(img, dtype=np.uint8)
             if rng.random() < 0.55:
@@ -337,6 +394,22 @@ class ZiToolsDataset(Dataset):
                 p_corrupt = self.special_corrupt_prob if (("#(" in lbl) or ("[" in lbl)) else self.corrupt_prob
                 if rng.random() < p_corrupt:
                     arr = np.asarray(degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=False), dtype=np.uint8)
+            return self._pack(arr, clean_arr, lbl)
+
+        idx -= self.n_synth
+        if idx < self.n_shard:
+            npy_path, row_idx, lbl = self.shard_items[idx]
+            mmap = self._shard_arrays.get(npy_path)
+            if mmap is None:
+                mmap = np.load(npy_path, mmap_mode="r")
+                self._shard_arrays[npy_path] = mmap
+            arr = np.asarray(mmap[row_idx], dtype=np.uint8).copy()
+            clean_arr = arr
+            if rng.random() < self.corrupt_prob:
+                arr = np.asarray(degrade_scan(Image.fromarray(arr, mode="L"), rng, mild=False), dtype=np.uint8)
+            if self.break_prob > 0.0 and rng.random() < self.break_prob:
+                sev = rng.choice(("mild", "medium", "heavy"))
+                arr = break_strokes(arr, rng, severity=sev)
             return self._pack(arr, clean_arr, lbl)
 
         # General online binary/ternary structural composition (v0.7-style Ext J / WS2024 boost)
@@ -448,6 +521,7 @@ def main() -> None:
     p.add_argument("--makemeahanzi", type=Path, default=None)
     p.add_argument("--extra-crops-manifest", type=Path, default=None)
     p.add_argument("--synth-recipes", type=Path, default=None)
+    p.add_argument("--synthetic-shards", type=Path, default=None, help="dir or .jsonl manifest of han-compose pre-rendered synthetic shards")
     p.add_argument("--regional-pairs", type=Path, default=None)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--log", type=Path, required=True)
@@ -460,6 +534,8 @@ def main() -> None:
     p.add_argument("--hist-repeat", type=int, default=2)
     p.add_argument("--corrupt", type=float, default=0.25)
     p.add_argument("--special-corrupt", type=float, default=None, help="override corruption probability for #()/[] items")
+    p.add_argument("--break-prob", type=float, default=0.0, help="probability of ink-targeted break_strokes on fonts, crops, and shards")
+    p.add_argument("--hw-break-prob", type=float, default=0.0, help="probability of partial stroke-segment dropout on MakeMeAHanzi items")
     p.add_argument("--auto-synth-recipes", type=int, default=0, help="auto-generate N train-only #()/[] binary recipes when --synth-recipes is omitted")
     p.add_argument("--save-every", type=int, default=0, help="save resumable mid-epoch checkpoint every N steps")
     p.add_argument("--resume", type=Path, default=None, help="resume model/optimizer/scheduler state from a mid-epoch checkpoint")
@@ -650,6 +726,14 @@ def main() -> None:
             seed=args.seed,
         )
 
+    shard_items: list[tuple[Path, int, str]] = []
+    if args.synthetic_shards and args.synthetic_shards.exists():
+        shard_items = load_synthetic_shards(
+            args.synthetic_shards,
+            held_out=held_out,
+            fits_vocab_fn=fits_vocab,
+        )
+
     # Leaf pool for general online composition (renderable in core_faces, in vocab, single Han char)
     compose_leaves = [
         t for t in vocab.itos[4:]
@@ -658,11 +742,14 @@ def main() -> None:
 
     ds = ZiToolsDataset(
         font_items, crop_items, hw_items, synth_recipes, vocab, renderer, compose_faces,
+        shard_items=shard_items,
         general_compose=args.general_compose,
         compose_leaves=compose_leaves,
         held_out=held_out,
         corrupt_prob=args.corrupt,
         special_corrupt_prob=args.special_corrupt,
+        break_prob=args.break_prob,
+        hw_break_prob=args.hw_break_prob,
         return_clean=args.kl_weight > 0.0,
         seed=args.seed,
     )
