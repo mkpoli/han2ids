@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 
+from han2ids.movable_degrade import MOVABLE_REGIMES, degrade_ming_movable
 from han2ids.synthetic import (
     HAN_COMPOSE_STYLES,
     SIZE,
@@ -148,6 +149,30 @@ def main() -> None:
         "Weird combinations",
         "Non-canonical radical slots, rare enclosures, repeat grids, and extreme rare pairings.",
         weird_items,
+    ))
+
+    # 3. Combined han-compose -> movable_degrade matrix (clean + 4 scan regimes)
+    regime_names = tuple(MOVABLE_REGIMES.keys())
+    deg_tiles: list[tuple[np.ndarray, str]] = []
+    deg_items: list[tuple[str, str, str]] = []
+    for i, (arr, expr, _cat, _depth) in enumerate(comp_samples[:4]):
+        pil_clean = Image.fromarray(arr, mode="L")
+        f_clean = f"movable-{i:02d}-clean.png"
+        pil_clean.save(img_dir / f_clean)
+        deg_tiles.append((arr, f"#{i} clean"))
+        deg_items.append((f_clean, expr, "clean"))
+        for regime in regime_names:
+            deg_img = degrade_ming_movable(pil_clean, rng, regime=regime)
+            deg_arr = np.asarray(deg_img, dtype=np.uint8)
+            fname = f"movable-{i:02d}-{regime}.png"
+            deg_img.save(img_dir / fname)
+            deg_tiles.append((deg_arr, regime))
+            deg_items.append((fname, expr, regime))
+    _make_grid(deg_tiles, cols=1 + len(regime_names)).save(out / "sheet-movable-degrade.png")
+    sections.append((
+        "Combined han-compose + Ming movable-type scan degradation",
+        "Each han-compose synthetic glyph across clean, microfilm, 1bit_shatter, 1bit_clump, and letterpress.",
+        deg_items,
     ))
 
     hw_tiles: list[tuple[np.ndarray, str]] = []
