@@ -90,9 +90,74 @@ def test_anisotropic_horizontal_thinning_spares_vertical_stem():
     assert thinned[20:44, 42:50].mean() < 10.0
 
 
-def test_random_dispatch_covers_all_regimes_and_rejects_unknown():
+def test_1bit_shatter_retains_ink_on_thin_horizontal_glyph():
+    """Thin horizontal-only glyphs (e.g. 一) must never be erased to blank white."""
+    for thickness in (2, 3, 4):
+        img = Image.new("L", (224, 224), 255)
+        ImageDraw.Draw(img).rectangle((35, 110, 189, 109 + thickness), fill=0)
+        for seed in range(30):
+            out = degrade_1bit_shattered(img, random.Random(seed))
+            arr = np.asarray(out)
+            assert set(np.unique(arr)).issubset({0, 255})
+            assert int(arr.min()) == 0, f"erased {thickness}px bar on seed={seed}"
+
+
+@pytest.mark.parametrize("regime", list(MOVABLE_REGIMES))
+def test_transparent_rgba_background_matches_white(regime: str):
+    rgba = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    ImageDraw.Draw(rgba).rectangle((52, 24, 76, 104), fill=(0, 0, 0, 255))
+    white = Image.new("L", (128, 128), 255)
+    ImageDraw.Draw(white).rectangle((52, 24, 76, 104), fill=0)
+    assert (
+        degrade_ming_movable(rgba, random.Random(11), regime=regime).tobytes()
+        == degrade_ming_movable(white, random.Random(11), regime=regime).tobytes()
+    )
+
+
+def test_random_dispatch_covers_all_regimes_and_rejects_unknown(monkeypatch):
     glyph = _sample_ming_glyph()
-    outputs = {degrade_ming_movable(glyph, random.Random(s)).tobytes() for s in range(16)}
-    assert len(outputs) == 16
+    seen: list[str] = []
+    wrapped = {}
+    for name, fn in MOVABLE_REGIMES.items():
+        def _make(n: str, f):
+            def _wrapped(im, r):
+                seen.append(n)
+                return f(im, r)
+            return _wrapped
+        wrapped[name] = _make(name, fn)
+    monkeypatch.setattr("han2ids.movable_degrade.MOVABLE_REGIMES", wrapped)
+    for seed in range(40):
+        degrade_ming_movable(glyph, random.Random(seed))
+    assert set(seen) == set(wrapped)
     with pytest.raises(ValueError, match="Unknown Ming movable-type regime"):
         degrade_ming_movable(glyph, random.Random(0), regime="invalid")
+
+
+def test_train_v9_degrade_scan_dispatch_and_mild_bypass(monkeypatch):
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "train_v9_movable_test",
+        Path(__file__).resolve().parents[1] / "scripts/train_v9.py",
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    calls = 0
+    orig = mod.degrade_ming_movable
+
+    def _spy(im, r):
+        nonlocal calls
+        calls += 1
+        return orig(im, r)
+
+    monkeypatch.setattr(mod, "degrade_ming_movable", _spy)
+    glyph = _sample_ming_glyph()
+    for seed in range(40):
+        mod.degrade_scan(glyph, random.Random(seed), mild=True)
+    assert calls == 0
+    for seed in range(80):
+        mod.degrade_scan(glyph, random.Random(seed), mild=False)
+    assert 8 <= calls <= 36

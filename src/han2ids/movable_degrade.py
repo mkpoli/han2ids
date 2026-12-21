@@ -112,8 +112,10 @@ def degrade_1bit_shattered(image: Image.Image, rng: random.Random) -> Image.Imag
     np_rng = np.random.default_rng(rng.randrange(1 << 30))
     img = _jitter_geom(img, rng, max_rot=2.0)
 
-    arr = np.asarray(img, dtype=np.float32)
-    arr = _anisotropic_h_thin(arr, strength=rng.uniform(0.45, 0.72))
+    raw_arr = np.asarray(img, dtype=np.float32)
+    has_ink = float(raw_arr.min()) < 245.0
+
+    arr = _anisotropic_h_thin(raw_arr, strength=rng.uniform(0.45, 0.72))
     pressure = _smooth_field(np_rng, size, 5, 0.50, 1.15)
     ink = (255.0 - arr) * pressure
     fiber = np_rng.normal(0.0, rng.uniform(22.0, 36.0), (size, size)).astype(np.float32)
@@ -124,6 +126,16 @@ def degrade_1bit_shattered(image: Image.Image, rng: random.Random) -> Image.Imag
     s_arr = np.asarray(small, dtype=np.float32)
     thresh = rng.uniform(120.0, 152.0)
     b_arr = np.where(s_arr < thresh, 0, 255).astype(np.uint8)
+
+    # Ink-retention safeguard: never erase thin horizontal-only glyphs (e.g. 一) to blank white.
+    if has_ink and int(b_arr.min()) == 255:
+        fallback = np.asarray(
+            img.resize((low, low), Image.Resampling.BILINEAR), dtype=np.float32
+        )
+        fb_min = float(fallback.min())
+        fb_thresh = min(245.0, fb_min + max(18.0, (255.0 - fb_min) * 0.45))
+        b_arr = np.where(fallback <= fb_thresh, 0, 255).astype(np.uint8)
+
     return Image.fromarray(b_arr, mode="L").resize((size, size), Image.Resampling.NEAREST)
 
 
