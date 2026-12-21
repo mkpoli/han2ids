@@ -15,7 +15,6 @@ from han2ids.grammar import valid_ids
 from han2ids.synthetic import (
     SIZE,
     HanComposeRenderer,
-    break_strokes,
     rasterize_svg,
     render_broken_medians,
     sample_complicated_ids,
@@ -92,27 +91,6 @@ def test_han_compose_renderer_mock(monkeypatch, tmp_path):
 
     with pytest.raises(ValueError):
         renderer.compose_svgs(["⿰木口"], style="not-a-style")
-
-
-def test_break_strokes_targets_ink_and_respects_budget():
-    arr = np.full((SIZE, SIZE), 215, dtype=np.uint8)
-    img = Image.fromarray(arr, mode="L")
-    draw = ImageDraw.Draw(img)
-    for y in (50, 110, 170):
-        draw.line((30, y, SIZE - 30, y), fill=25, width=10)
-    for x in (60, 112, 164):
-        draw.line((x, 30, x, SIZE - 30), fill=25, width=10)
-    orig = np.asarray(img, dtype=np.uint8)
-    orig_ink = int((orig < 140).sum())
-
-    broken_a = break_strokes(orig, random.Random(99), severity="medium", max_ink_loss=0.25)
-    broken_b = break_strokes(orig, random.Random(99), severity="medium", max_ink_loss=0.25)
-    assert np.array_equal(broken_a, broken_b)
-
-    new_ink = int((broken_a < 140).sum())
-    assert new_ink < orig_ink
-    assert new_ink >= orig_ink * 0.72
-    assert np.percentile(broken_a, 98) < 240
 
 
 def test_render_broken_medians_breaks_polylines():

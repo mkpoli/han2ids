@@ -1,6 +1,6 @@
-"""Synthetic IDS sampling, han-compose batch rendering, and ink-targeted stroke breakage.
+"""Synthetic IDS sampling, han-compose batch rendering, and vector stroke dropout.
 
-Provides three complementary building blocks for IDS OCR generalization:
+Provides three building blocks for IDS OCR generalization:
 1. ``sample_complicated_ids`` and ``sample_weird_ids``: procedural IDS generators
    producing deeply nested (depth 2-4, 5-12+ tokens) and unusual/adversarial
    combinations (non-canonical radical slots, rare enclosures, repeat grids)
@@ -9,10 +9,9 @@ Provides three complementary building blocks for IDS OCR generalization:
    (``scripts/compose_ids.py draw-json``) across its six styles so structure-
    conditioned component variants (``走`` in ``⿺0``, ``虍`` in ``⿸0``, ``L/R/T/B``
    radicals) and stroke-weight balancing match real typography.
-3. ``break_strokes`` and ``render_broken_medians``: ink-targeted partial stroke
-   breakage/occlusion (transverse slits, chips, dry-ink fades, local erosion)
-   for both rendered glyphs and real scanned crops, plus vector stroke-segment
-   dropout on MakeMeAHanzi polyline medians.
+3. ``render_broken_medians``: vector stroke-segment dropout directly on
+   MakeMeAHanzi polyline medians. Print/scan bitmap degradations (including
+   shattered 1-bit strokes) live in ``han2ids.movable_degrade`` / ``degrade_scan``.
 """
 from __future__ import annotations
 
@@ -376,124 +375,6 @@ class HanComposeRenderer:
             rasterize_svg(svg, size=size, padding=padding) if svg else None
             for svg in svgs
         ]
-
-
-def _estimate_paper_tone(arr: np.ndarray) -> float:
-    """Estimate the local light paper background intensity (works on aged/noisy crops)."""
-    border = np.concatenate([arr[0, :], arr[-1, :], arr[:, 0], arr[:, -1]])
-    return float(max(np.percentile(border, 80), np.percentile(arr, 90)))
-
-
-def break_strokes(
-    image: Image.Image | np.ndarray,
-    rng: random.Random,
-    *,
-    severity: str = "medium",
-    max_ink_loss: float = 0.25,
-) -> np.ndarray:
-    """Apply ink-targeted partial stroke breakage and occlusion.
-
-    Samples anchor points directly on dark ink pixels so cuts reliably break
-    actual strokes instead of landing in empty whitespace, and fills breaks with
-    the image's estimated paper tone so the augmentation matches both clean
-    renders and aged/scanned woodblock crops.
-    """
-    arr = np.asarray(image.convert("L") if isinstance(image, Image.Image) else image, dtype=np.uint8).copy()
-    h, w = arr.shape
-    bg = _estimate_paper_tone(arr)
-    ink_min = float(arr.min())
-    contrast = bg - ink_min
-    if contrast < 30.0:
-        return arr
-
-    ink_thresh = bg - max(30.0, 0.38 * contrast)
-    ink_mask = arr < ink_thresh
-    orig_ink = int(ink_mask.sum())
-    if orig_ink < 30:
-        return arr
-
-    ys, xs = np.nonzero(ink_mask)
-    np_rng = np.random.default_rng(rng.randrange(1 << 30))
-
-    if severity == "mild":
-        n_ops = rng.randint(1, 3)
-    elif severity == "heavy":
-        n_ops = rng.randint(4, 8)
-    else:
-        n_ops = rng.randint(2, 5)
-
-    out = arr.astype(np.float32)
-
-    for _ in range(n_ops):
-        cur_ink = int((out < ink_thresh).sum())
-        if cur_ink <= orig_ink * (1.0 - max_ink_loss):
-            break
-
-        idx = rng.randrange(len(xs))
-        cx, cy = int(xs[idx]), int(ys[idx])
-        mode = rng.choices(("slit", "chip", "fade", "local_erode"), weights=(42, 26, 20, 12), k=1)[0]
-
-        ny0, ny1 = max(0, cy - 20), min(h, cy + 21)
-        nx0, nx1 = max(0, cx - 20), min(w, cx + 21)
-        local_bg = float(np.percentile(arr[ny0:ny1, nx0:nx1], 92))
-        fill_val = min(255.0, max(bg * 0.90, local_bg))
-
-        candidate = out.copy()
-
-        if mode == "slit":
-            angle = rng.uniform(0.0, math.pi)
-            half_len = rng.uniform(4.0, 10.0) if severity != "heavy" else rng.uniform(6.0, 13.0)
-            width = rng.randint(2, 5) if severity != "heavy" else rng.randint(3, 6)
-            dx = math.cos(angle) * half_len
-            dy = math.sin(angle) * half_len
-            mask_img = Image.new("L", (w, h), 0)
-            ImageDraw.Draw(mask_img).line(
-                [(cx - dx, cy - dy), (cx + dx, cy + dy)],
-                fill=255,
-                width=width,
-            )
-            mask_img = mask_img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(0.3, 0.9)))
-            alpha = np.asarray(mask_img, dtype=np.float32) / 255.0
-            strength = rng.uniform(0.80, 1.0)
-            target = fill_val + np_rng.normal(0.0, 3.0, size=(h, w)).astype(np.float32)
-            candidate = np.maximum(out, out * (1.0 - alpha * strength) + target * (alpha * strength))
-
-        elif mode == "chip":
-            mask_img = Image.new("L", (w, h), 0)
-            draw = ImageDraw.Draw(mask_img)
-            for _ in range(rng.randint(2, 4)):
-                ox = cx + rng.randint(-5, 5)
-                oy = cy + rng.randint(-5, 5)
-                rx = rng.randint(2, 5)
-                ry = rng.randint(2, 5)
-                draw.ellipse((ox - rx, oy - ry, ox + rx, oy + ry), fill=255)
-            mask_img = mask_img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(0.2, 0.7)))
-            alpha = np.asarray(mask_img, dtype=np.float32) / 255.0
-            strength = rng.uniform(0.75, 1.0)
-            candidate = np.maximum(out, out * (1.0 - alpha * strength) + fill_val * (alpha * strength))
-
-        elif mode == "fade":
-            rx = rng.randint(6, 16)
-            ry = rng.randint(6, 16)
-            mask_img = Image.new("L", (w, h), 0)
-            ImageDraw.Draw(mask_img).ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=255)
-            mask_img = mask_img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(1.5, 3.5)))
-            alpha = np.asarray(mask_img, dtype=np.float32) / 255.0
-            strength = rng.uniform(0.45, 0.80)
-            candidate = np.maximum(out, out * (1.0 - alpha * strength) + fill_val * (alpha * strength))
-
-        else:  # local_erode
-            rad = rng.randint(10, 22)
-            ey0, ey1 = max(0, cy - rad), min(h, cy + rad)
-            ex0, ex1 = max(0, cx - rad), min(w, cx + rad)
-            patch = Image.fromarray(np.clip(out[ey0:ey1, ex0:ex1], 0, 255).astype(np.uint8), mode="L")
-            eroded = np.asarray(patch.filter(ImageFilter.MaxFilter(3)), dtype=np.float32)
-            candidate[ey0:ey1, ex0:ex1] = np.maximum(out[ey0:ey1, ex0:ex1], eroded)
-
-        if int((candidate < ink_thresh).sum()) >= orig_ink * (1.0 - max_ink_loss):
-            out = candidate
-
-    return np.clip(out, 0, 255).astype(np.uint8)
 
 
 def _resample_polyline(pts: list[tuple[float, float]], step: float = 3.0) -> list[tuple[float, float]]:
