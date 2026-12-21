@@ -129,3 +129,46 @@ def test_render_broken_medians_breaks_polylines():
     assert intact.shape == (SIZE, SIZE)
     assert broken.shape == (SIZE, SIZE)
     assert (broken < 180).sum() < (intact < 180).sum()
+
+
+def test_han_compose_session_streams_multiple_sequences(monkeypatch, tmp_path):
+    import io
+    import han2ids.synthetic as syn
+
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" fill="#000"/></svg>'
+    fake_root = tmp_path / "han-compose"
+    (fake_root / "scripts").mkdir(parents=True)
+    (fake_root / "scripts" / "compose_ids.py").write_text("# stub\n", encoding="utf-8")
+
+    class _FakePopen:
+        def __init__(self, cmd, **kwargs):
+            assert "draw-stream" in cmd
+            self.stdin = io.StringIO()
+            self.stdout = io.StringIO(
+                json.dumps({"sequence": "⿰木口", "svg": svg}) + "\n"
+                + json.dumps({"sequence": "BAD", "svg": None}) + "\n"
+            )
+            self.stderr = io.StringIO("")
+            self.waited = False
+
+        def wait(self, timeout=None):
+            self.waited = True
+            return 0
+
+        def kill(self):
+            pass
+
+    monkeypatch.setattr(syn, "find_svg_rasterizer", lambda: ("magick", "/usr/bin/magick"))
+    monkeypatch.setattr(subprocess, "Popen", _FakePopen)
+    monkeypatch.setattr(
+        syn,
+        "rasterize_svg",
+        lambda text, size=SIZE, padding=12: np.full((size, size), 128, dtype=np.uint8) if text else None,
+    )
+
+    renderer = HanComposeRenderer(fake_root)
+    with renderer.open_session(style="serif") as session:
+        a = session.compose_one("⿰木口")
+        b = session.compose_one("BAD")
+    assert a is not None and a.shape == (SIZE, SIZE)
+    assert b is None

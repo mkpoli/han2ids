@@ -393,6 +393,85 @@ class HanComposeRenderer:
             for svg in svgs
         ]
 
+    def open_session(
+        self,
+        *,
+        style: str = "serif",
+        size: int = SIZE,
+        padding: int = 12,
+    ) -> HanComposeSession:
+        """Open a persistent ``draw-stream`` session keeping one warm Composer per style."""
+        if style not in HAN_COMPOSE_STYLES:
+            raise ValueError(f"unknown han-compose style: {style!r}")
+        find_svg_rasterizer()
+        return HanComposeSession(self, style=style, size=size, padding=padding)
+
+
+class HanComposeSession:
+    """Persistent JSONL streaming session against ``compose_ids.py draw-stream``."""
+
+    def __init__(
+        self,
+        renderer: HanComposeRenderer,
+        *,
+        style: str = "serif",
+        size: int = SIZE,
+        padding: int = 12,
+    ):
+        self._renderer = renderer
+        self.style = style
+        self.size = size
+        self.padding = padding
+        self._proc: subprocess.Popen[str] | None = None
+
+    def __enter__(self) -> HanComposeSession:
+        self._proc = subprocess.Popen(
+            [str(self._renderer.python), str(self._renderer.script), "draw-stream", "--style", self.style],
+            cwd=str(self._renderer.root),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            bufsize=1,
+        )
+        return self
+
+    def compose_svg(self, sequence: str) -> str | None:
+        if self._proc is None or self._proc.stdin is None or self._proc.stdout is None:
+            raise RuntimeError("HanComposeSession must be used as a context manager")
+        self._proc.stdin.write(json.dumps({"sequence": sequence, "exclude": []}, ensure_ascii=False) + "\n")
+        self._proc.stdin.flush()
+        line = self._proc.stdout.readline()
+        if not line:
+            err = self._proc.stderr.read().strip() if self._proc.stderr else ""
+            raise RuntimeError(f"han-compose draw-stream exited unexpectedly: {err}")
+        payload = json.loads(line)
+        return payload.get("svg")
+
+    def compose_one(self, sequence: str) -> np.ndarray | None:
+        svg = self.compose_svg(sequence)
+        return rasterize_svg(svg, size=self.size, padding=self.padding) if svg else None
+
+    def close(self) -> None:
+        if self._proc is None:
+            return
+        proc = self._proc
+        self._proc = None
+        if proc.stdin is not None:
+            try:
+                proc.stdin.close()
+            except OSError:
+                pass
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.close()
+
 
 def _resample_polyline(pts: list[tuple[float, float]], step: float = 3.0) -> list[tuple[float, float]]:
     """Densify a stroke polyline so partial arc-length segments can be dropped cleanly."""
