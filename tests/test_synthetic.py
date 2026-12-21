@@ -1,0 +1,117 @@
+"""Tests for synthetic IDS sampling, han-compose rendering, and stroke breakage."""
+from __future__ import annotations
+
+import json
+import random
+import subprocess
+
+import numpy as np
+import pytest
+from PIL import Image, ImageDraw
+
+from han2ids.forms import unify
+from han2ids.grammar import valid_ids
+from han2ids.synthetic import (
+    SIZE,
+    HanComposeRenderer,
+    break_strokes,
+    rasterize_svg,
+    render_broken_medians,
+    sample_complicated_ids,
+    sample_weird_ids,
+)
+from han2ids.tokenizer import split as tok_split
+
+
+def test_sample_complicated_and_weird_ids():
+    leaves = list("木口土火日金水竹女心手石目禾米糸王虫足車馬言鳥魚龍龜齊")
+    held = {unify("⿰木木")}
+    comp = sample_complicated_ids(
+        leaves, random.Random(11), count=25, rare_leaves=leaves[-8:], held_out=held
+    )
+    assert len(comp) == 25
+    assert any(d >= 3 for _, _, d in comp)
+    assert any(len(tok_split(expr)) >= 5 for expr, _, _ in comp)
+    assert all(valid_ids(expr) and unify(expr) not in held for expr, _, _ in comp)
+
+    weird = sample_weird_ids(
+        leaves, random.Random(12), count=25, rare_leaves=leaves[-8:], held_out=held
+    )
+    assert len(weird) == 25
+    assert len({cat for _, cat, _ in weird}) >= 3
+    assert all(valid_ids(expr) and unify(expr) not in held for expr, _, _ in weird)
+
+
+def test_rasterize_svg_and_han_compose_renderer_mock(monkeypatch, tmp_path):
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" fill="#000"/></svg>'
+    arr = rasterize_svg(svg, size=SIZE, padding=12)
+    assert arr is not None
+    assert arr.shape == (SIZE, SIZE)
+    assert arr.dtype == np.uint8
+    assert (arr < 128).sum() > 500
+    assert rasterize_svg("") is None
+
+    fake_root = tmp_path / "han-compose"
+    (fake_root / "scripts").mkdir(parents=True)
+    (fake_root / "scripts" / "compose_ids.py").write_text("# stub\n", encoding="utf-8")
+
+    class _FakeProc:
+        returncode = 0
+        stdout = b""
+        stderr = b""
+
+    real_run = subprocess.run
+
+    def _fake_run(cmd, **kwargs):
+        if any("compose_ids.py" in str(c) for c in cmd):
+            assert "draw-json" in cmd
+            assert "--style" in cmd
+            p = _FakeProc()
+            p.stdout = json.dumps([svg, None]).encode("utf-8")
+            return p
+        return real_run(cmd, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", _fake_run)
+    renderer = HanComposeRenderer(fake_root)
+    imgs = renderer.compose_batch(["⿺走⿲青⿱衣竹谷", "⿸虍⿰片里"], style="serif")
+    assert len(imgs) == 2
+    assert imgs[0] is not None and imgs[0].shape == (SIZE, SIZE)
+    assert imgs[1] is None
+
+    with pytest.raises(ValueError):
+        renderer.compose_svgs(["⿰木口"], style="not-a-style")
+
+
+def test_break_strokes_targets_ink_and_respects_budget():
+    arr = np.full((SIZE, SIZE), 215, dtype=np.uint8)
+    img = Image.fromarray(arr, mode="L")
+    draw = ImageDraw.Draw(img)
+    for y in (50, 110, 170):
+        draw.line((30, y, SIZE - 30, y), fill=25, width=10)
+    for x in (60, 112, 164):
+        draw.line((x, 30, x, SIZE - 30), fill=25, width=10)
+    orig = np.asarray(img, dtype=np.uint8)
+    orig_ink = int((orig < 140).sum())
+
+    broken_a = break_strokes(orig, random.Random(99), severity="medium", max_ink_loss=0.25)
+    broken_b = break_strokes(orig, random.Random(99), severity="medium", max_ink_loss=0.25)
+    assert np.array_equal(broken_a, broken_b)
+
+    new_ink = int((broken_a < 140).sum())
+    assert new_ink < orig_ink
+    assert new_ink >= orig_ink * 0.72
+    assert np.percentile(broken_a, 98) < 240
+
+
+def test_render_broken_medians_breaks_polylines():
+    medians = [
+        [[150, 750], [500, 750], [850, 750]],
+        [[500, 820], [500, 450], [500, 120]],
+        [[200, 480], [500, 480], [800, 480]],
+        [[200, 200], [500, 200], [800, 200]],
+    ]
+    intact = render_broken_medians(medians, random.Random(5), break_prob=0.0)
+    broken = render_broken_medians(medians, random.Random(5), break_prob=1.0)
+    assert intact.shape == (SIZE, SIZE)
+    assert broken.shape == (SIZE, SIZE)
+    assert (broken < 180).sum() < (intact < 180).sum()
