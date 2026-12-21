@@ -260,11 +260,9 @@ def find_svg_rasterizer() -> tuple[str, str]:
         Path.home() / ".nix-profile" / "bin",
         Path("/usr/local/bin"),
     ]
-    search_path = os.environ.get("PATH", "")
     extra = os.pathsep.join(str(d) for d in extra_dirs if d.is_dir())
-    combined = f"{search_path}{os.pathsep}{extra}" if extra else search_path
     for tool in ("rsvg-convert", "magick"):
-        found = shutil.which(tool, path=combined)
+        found = shutil.which(tool) or (shutil.which(tool, path=extra) if extra else None)
         if found:
             return tool, found
     raise RuntimeError(

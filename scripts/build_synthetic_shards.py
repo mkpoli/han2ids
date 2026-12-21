@@ -98,6 +98,8 @@ def main() -> None:
     args = p.parse_args()
 
     styles = [s.strip() for s in args.styles.split(",") if s.strip()]
+    if len(set(styles)) != len(styles):
+        raise ValueError(f"duplicate styles in --styles: {styles!r}")
     for s in styles:
         if s not in HAN_COMPOSE_STYLES:
             raise ValueError(f"unknown style {s!r}; expected one of {HAN_COMPOSE_STYLES}")
