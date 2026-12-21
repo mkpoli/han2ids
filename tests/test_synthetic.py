@@ -43,10 +43,12 @@ def test_sample_complicated_and_weird_ids():
 
 
 def test_rasterize_svg_requires_tool_or_renders():
-    import shutil
+    from han2ids.synthetic import find_svg_rasterizer
 
     assert rasterize_svg("") is None
-    if not (shutil.which("rsvg-convert") or shutil.which("magick")):
+    try:
+        find_svg_rasterizer()
+    except RuntimeError:
         pytest.skip("rsvg-convert and magick are not installed")
     svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" fill="#000"/></svg>'
     arr = rasterize_svg(svg, size=SIZE, padding=12)
@@ -54,6 +56,27 @@ def test_rasterize_svg_requires_tool_or_renders():
     assert arr.shape == (SIZE, SIZE)
     assert arr.dtype == np.uint8
     assert (arr < 128).sum() > 500
+
+
+def test_compose_batch_fails_fast_without_rasterizer(monkeypatch, tmp_path):
+    import han2ids.synthetic as syn
+
+    fake_root = tmp_path / "han-compose"
+    (fake_root / "scripts").mkdir(parents=True)
+    (fake_root / "scripts" / "compose_ids.py").write_text("# stub\n", encoding="utf-8")
+
+    called = {"run": False}
+
+    def _never_run(*args, **kwargs):
+        called["run"] = True
+        raise AssertionError("han-compose should not be invoked when no rasterizer exists")
+
+    monkeypatch.setattr(syn, "find_svg_rasterizer", lambda: (_ for _ in ()).throw(RuntimeError("no rasterizer")))
+    monkeypatch.setattr(subprocess, "run", _never_run)
+    renderer = HanComposeRenderer(fake_root)
+    with pytest.raises(RuntimeError, match="no rasterizer"):
+        renderer.compose_batch(["⿰木口"], style="serif")
+    assert not called["run"]
 
 
 def test_han_compose_renderer_mock(monkeypatch, tmp_path):
@@ -77,6 +100,7 @@ def test_han_compose_renderer_mock(monkeypatch, tmp_path):
         p.stdout = json.dumps([svg, None]).encode("utf-8")
         return p
 
+    monkeypatch.setattr(syn, "find_svg_rasterizer", lambda: ("magick", "/usr/bin/magick"))
     monkeypatch.setattr(subprocess, "run", _fake_run)
     monkeypatch.setattr(
         syn,
