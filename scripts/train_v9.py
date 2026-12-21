@@ -34,6 +34,7 @@ from torch.utils.data import DataLoader, Dataset
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from han2ids.dialects import convert_dialect
+from han2ids.movable_degrade import degrade_ming_movable
 from han2ids.forms import unify
 from han2ids.grammar import valid_ids
 from han2ids.labels import base_labels
@@ -130,6 +131,8 @@ def otsu_binarize(arr: np.ndarray) -> np.ndarray:
 
 def degrade_scan(img: Image.Image, rng: random.Random, *, mild: bool = False) -> Image.Image:
     """Realistic historical/woodblock scan degradation (downscale, broken strokes, paper tone, grain)."""
+    if not mild and rng.random() < 0.25:
+        return degrade_ming_movable(img, rng)
     np_rng = np.random.default_rng(rng.randrange(1 << 30))
 
     # Geometric jitter (rotation + aspect squeeze + occasional 0-8% edge cut-off / off-center shift)
