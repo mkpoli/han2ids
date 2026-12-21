@@ -254,28 +254,41 @@ def sample_weird_ids(
     return out
 
 
+def find_svg_rasterizer() -> tuple[str, str]:
+    """Locate ``rsvg-convert`` or ImageMagick ``magick``, including Nix/local profiles."""
+    extra_dirs = [
+        Path.home() / ".nix-profile" / "bin",
+        Path("/usr/local/bin"),
+    ]
+    extra = os.pathsep.join(str(d) for d in extra_dirs if d.is_dir())
+    for tool in ("rsvg-convert", "magick"):
+        found = shutil.which(tool) or (shutil.which(tool, path=extra) if extra else None)
+        if found:
+            return tool, found
+    raise RuntimeError(
+        "SVG rasterization requires `rsvg-convert` or ImageMagick `magick` on PATH or in ~/.nix-profile/bin"
+    )
+
+
 def rasterize_svg(svg_text: str, *, size: int = SIZE, padding: int = 12) -> np.ndarray | None:
     """Rasterize an SVG string to a padded ``size x size`` uint8 grayscale array."""
     if not svg_text or "<svg" not in svg_text:
         return None
-    magick = shutil.which("magick")
-    rsvg = shutil.which("rsvg-convert")
-    if rsvg:
+    tool, exe = find_svg_rasterizer()
+    if tool == "rsvg-convert":
         proc = subprocess.run(
-            [rsvg, "-w", str(size), "-h", str(size), "-b", "white"],
-            input=svg_text.encode("utf-8"),
-            capture_output=True,
-            check=False,
-        )
-    elif magick:
-        proc = subprocess.run(
-            [magick, "-background", "white", "svg:-", "-flatten", "-resize", f"{size}x{size}", "png:-"],
+            [exe, "-w", str(size), "-h", str(size), "-b", "white"],
             input=svg_text.encode("utf-8"),
             capture_output=True,
             check=False,
         )
     else:
-        raise RuntimeError("SVG rasterization requires `rsvg-convert` or ImageMagick `magick` on PATH")
+        proc = subprocess.run(
+            [exe, "-background", "white", "svg:-", "-flatten", "-resize", f"{size}x{size}", "png:-"],
+            input=svg_text.encode("utf-8"),
+            capture_output=True,
+            check=False,
+        )
 
     if proc.returncode != 0 or not proc.stdout:
         return None
@@ -370,6 +383,10 @@ class HanComposeRenderer:
         padding: int = 12,
     ) -> list[np.ndarray | None]:
         """Batch-render IDS sequences into padded grayscale arrays."""
+        if not sequences:
+            return []
+        # Fail fast before spawning a long han-compose batch if no SVG rasterizer exists.
+        find_svg_rasterizer()
         svgs = self.compose_svgs(sequences, style=style)
         return [
             rasterize_svg(svg, size=size, padding=padding) if svg else None
