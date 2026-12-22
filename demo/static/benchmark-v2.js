@@ -19,21 +19,18 @@ let measure = MEASURES[0];
 let showFolded = false;
 
 const board = document.querySelector('#board');
-const v1Metrics = ['exact', 'sameAxis', 'top5', 'f1', 'tree'];
 const strokeChainMetrics = ['exact', 'pure', 'embedded', 'attested', 'synthetic', 'normalized', 'chainSim', 'chainValid'];
-const sources = ['either', 'zitools', 'babelstone'];
+const sources = ['zitools'];
 const trackSelector = document.querySelector('#board-track');
 const viewSelector = document.querySelector('#board-view');
 const params = new URLSearchParams(location.search);
 const track = ['styles', 'stroke-chain'].includes(params.get('track')) ? params.get('track') : 'clean';
-const view = ['top5', 'v1'].includes(params.get('view')) ? params.get('view') : 'exact';
+const view = params.get('view') === 'top5' ? 'top5' : 'exact';
 trackSelector.querySelector(`[value="${track}"]`).checked = true;
 viewSelector.querySelector(`[value="${view}"]`).checked = true;
 
 const isStrokeChainTrack = () => trackSelector.querySelector(':checked').value === 'stroke-chain';
-const columns = () => isStrokeChainTrack()
-  ? strokeChainMetrics
-  : (viewSelector.querySelector(':checked').value === 'v1' ? v1Metrics : sources);
+const columns = () => (isStrokeChainTrack() ? strokeChainMetrics : sources);
 let boards;
 let sortKey = columns().includes(params.get('sort')) ? params.get('sort') : columns()[0];
 let boardDir = params.get('dir') === 'ascending' ? 'ascending' : 'descending';
@@ -212,9 +209,7 @@ function scoreCell(value, best, props = {}) {
 
 function metricLabel(key) {
   const labels = {
-    either: t('bench.either'),
     zitools: 'zi.tools',
-    babelstone: 'BabelStone',
     pure: t('bench.sc.pure'),
     embedded: t('bench.sc.embedded'),
     attested: t('bench.sc.attested'),
@@ -250,16 +245,10 @@ function renderKpiStrip(allEntries, mode, isStrokeChain = false) {
     if (bestPure) cards.push({ eyebrow: t('bench.sc.pure'), sub: '#1', model: bestPure.model, cat: bestPure.cat, value: bestPure.scores.pure });
     if (bestEmb) cards.push({ eyebrow: t('bench.sc.embedded'), sub: '#1', model: bestEmb.model, cat: bestEmb.cat, value: bestEmb.scores.embedded });
     if (bestSynth) cards.push({ eyebrow: t('bench.sc.synthetic'), sub: '#1', model: bestSynth.model, cat: bestSynth.cat, value: bestSynth.scores.synthetic });
-  } else if (mode !== 'v1') {
-    const bestZi = pickBest(cleanEntries, e => e.scores.zitools);
-    const bestBs = pickBest(cleanEntries, e => e.scores.babelstone);
-    if (bestZi) cards.push({ eyebrow: 'zi.tools', sub: '#1', model: bestZi.model, cat: bestZi.cat, value: bestZi.scores.zitools });
-    if (bestBs) cards.push({ eyebrow: 'BabelStone', sub: '#1', model: bestBs.model, cat: bestBs.cat, value: bestBs.scores.babelstone });
   } else {
-    const bestF1 = pickBest(cleanEntries, e => e.scores.f1);
-    const bestTree = pickBest(cleanEntries, e => e.scores.tree);
-    if (bestF1) cards.push({ eyebrow: t('bench.measure.f1'), sub: '#1', model: bestF1.model, cat: bestF1.cat, value: bestF1.scores.f1 });
-    if (bestTree) cards.push({ eyebrow: t('bench.measure.tree'), sub: '#1', model: bestTree.model, cat: bestTree.cat, value: bestTree.scores.tree });
+    const ocrs = cleanEntries.filter(e => e.cat === 'ocr');
+    const bestOcr = pickBest(ocrs, e => e.scores[sortKey]);
+    if (bestOcr) cards.push({ eyebrow: t('bench.filter.ocr'), sub: '#1', model: bestOcr.model, cat: bestOcr.cat, value: bestOcr.scores[sortKey] });
   }
 
   if (!isStrokeChain) {
@@ -381,11 +370,11 @@ function renderViz(entries, mode, bestScore, isStrokeChain = false) {
     return;
   }
 
-  // Scatter mode: Pure vs Embedded (stroke-chain), BabelStone vs zi.tools, or Exact vs Tree similarity
-  const xKey = isStrokeChain ? 'pure' : (mode === 'v1' ? 'exact' : 'babelstone');
-  const yKey = isStrokeChain ? 'embedded' : (mode === 'v1' ? 'tree' : 'zitools');
-  const xLabel = isStrokeChain ? `${t('bench.sc.pure')} (%)` : (mode === 'v1' ? t('bench.measure.exact') : 'BabelStone (%)');
-  const yLabel = isStrokeChain ? `${t('bench.sc.embedded')} (%)` : (mode === 'v1' ? t('bench.measure.tree') : 'zi.tools (%)');
+  // Scatter mode: Pure vs Embedded (stroke-chain), or Exact vs Top-5 (zi.tools)
+  const xKey = isStrokeChain ? 'pure' : 'ziExact';
+  const yKey = isStrokeChain ? 'embedded' : 'ziTop5';
+  const xLabel = isStrokeChain ? `${t('bench.sc.pure')} (%)` : `${t('bench.measure.exact')} (%)`;
+  const yLabel = isStrokeChain ? `${t('bench.sc.embedded')} (%)` : `${t('bench.measure.top5')} (%)`;
 
   const W = 720, H = 290, padL = 54, padR = 28, padT = 20, padB = 38;
   const xs = entries.map(e => e.scores[xKey]);
@@ -573,7 +562,9 @@ function sortBoardInPlace(table, metric) {
     const allEntries = boards[selected].entries.map(entry => ({
       model: entry.model, path: entry.path, cat: classifyModel(entry.model),
       overlap: Boolean(entry.overlap),
-      scores: isStrokeChain || mode === 'v1' ? entry.scores : entry.comparison[mode],
+      scores: isStrokeChain
+        ? entry.scores
+        : { ...entry.comparison[mode], ziExact: entry.comparison.exact.zitools, ziTop5: entry.comparison.top5.zitools },
     }));
     const filtered = filterEntries(allEntries).sort((a, b) => {
       const oa = a.overlap ? 1 : 0;
@@ -617,7 +608,9 @@ function renderBoard() {
   const allEntries = leaderboard.entries.map(entry => ({
     model: entry.model, path: entry.path, cat: classifyModel(entry.model),
     overlap: Boolean(entry.overlap),
-    scores: isStrokeChain || mode === 'v1' ? entry.scores : entry.comparison[mode],
+    scores: isStrokeChain
+      ? entry.scores
+      : { ...entry.comparison[mode], ziExact: entry.comparison.exact.zitools, ziTop5: entry.comparison.top5.zitools },
   }));
   const factor = boardDir === 'ascending' ? 1 : -1;
   const entries = filterEntries(allEntries).sort((a, b) => {
@@ -642,7 +635,6 @@ function renderBoard() {
       command: '--sort',
       'aria-description': 'Sortable',
       dataset: { metric: key },
-      ...(key === 'either' && { title: mode === 'top5' ? t('bench.eitherTop5Tip') : t('bench.eitherTip') }),
     });
     button.addEventListener('focus', () => {
       const left = headings[1].getBoundingClientRect().right + 6;
@@ -948,12 +940,13 @@ function renderTracks() {
       dataset: { reader: reader.id, group: reader.group, ...(reader.overlap && { overlap: 'true' }) },
     }, [btn]);
   });
+  const visibleTracks = tracks.filter(track => track.dialect === 'zitools');
   const coverage = readers.map(reader => {
-    const count = tracks.filter(track => Object.hasOwn(track.rows, reader.id)).length;
-    return element('td', { dataset: { reader: reader.id }, textContent: `${count}/${tracks.length}` });
+    const count = visibleTracks.filter(track => Object.hasOwn(track.rows, reader.id)).length;
+    return element('td', { dataset: { reader: reader.id }, textContent: `${count}/${visibleTracks.length}` });
   });
-  const bodies = ['zitools', 'babelstone'].map(dialect => {
-    const rows = tracks.filter(track => track.dialect === dialect).map(track => {
+  const bodies = ['zitools'].map(dialect => {
+    const rows = visibleTracks.map(track => {
       const name = track.id === 'casia-hwdb11-test' ? 'CASIA-HWDB1.1' : t(`bench.track.${track.id}`);
       const cleanReaders = readers.filter(r => !r.overlap && Object.hasOwn(track.rows, r.id));
       const best = cleanReaders.length ? Math.max(...cleanReaders.map(r => track.rows[r.id][measure])) : -1;
@@ -997,7 +990,7 @@ function renderTracks() {
     return element('tbody', {}, [
       element('tr', { className: 'matrix-source' }, [
         element('th', { scope: 'rowgroup', colSpan: headings.length + 2 }, [
-          element('span', { textContent: dialect === 'zitools' ? 'zi.tools' : 'BabelStone' }),
+          element('span', { textContent: 'zi.tools' }),
         ]),
       ]),
       ...rows,
