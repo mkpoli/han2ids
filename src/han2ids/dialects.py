@@ -10,15 +10,17 @@ from __future__ import annotations
 import re
 
 from .forms import unify
-from .grammar import operator_arity
-from .tokenizer import split
+from .grammar import operator_arity, valid_ids
+from .tokenizer import selector, split
 
-DIALECTS = ("raw", "unified", "unicode", "zitools", "chise")
+DIALECTS = ("raw", "unified", "unicode", "zitools", "chise", "atlas")
 
 _BRACKET_SUFFIX = re.compile(r"\[[^\[\]]+\]$")
 _IS_STROKE_CHAIN = re.compile(r"^#\([^()]+\)$")
 _IS_CHISE_ENTITY = re.compile(r"^&[A-Za-z0-9+_-]+;$")
+_IS_ATLAS_ENTITY = re.compile(r"^&X-\d{5};$")
 _IS_BRACE_REF = re.compile(r"^\{[^{}]+\}$")
+_VALID_MODIFIER = re.compile(r"^[⿴⿵⿶⿷⿼⿻㇯]\[[0-9:,._xabcdlr|-]+\]$")
 
 # CJK Radical Supplement and variant tokens that have zero occurrences in
 # yi-bai/ids lv1 mapped to their attested yi-bai/ids lv1 canonical component tokens.
@@ -86,6 +88,9 @@ def convert_dialect(
       normalizes CJK-radical / variant tokens to canonical ``yi-bai/ids`` components,
       and disallows ``&CDP-...;`` / ``&X-...;`` / ``{n}`` entities).
     - ``chise``: strips ``[...]`` params and ``#(...)``/``{n}``, preserves ``&...;`` entities.
+    - ``atlas``: Glyph Atlas canonical IDS (preserves ``[...]`` params, ``#(...)`` stroke chains,
+      ``&X-NNNNN;`` ledger entities, and IVS/SVS selectors; folds CJK-radical tokens; disallows
+      ``{n}`` and non-``&X-NNNNN;`` entities). See ``docs/ids-format.md``.
     """
     if dialect not in DIALECTS:
         raise ValueError(f"Unknown dialect {dialect!r}; expected one of {', '.join(DIALECTS)}")
@@ -94,8 +99,23 @@ def convert_dialect(
     if dialect == "unified":
         return unify(ids)
 
+    if dialect == "atlas":
+        out: list[str] = []
+        for tok in split(ids):
+            is_op = operator_arity(tok) is not None
+            if is_op or _IS_STROKE_CHAIN.match(tok) or _IS_ATLAS_ENTITY.match(tok):
+                out.append(tok)
+            elif _IS_CHISE_ENTITY.match(tok) or _IS_BRACE_REF.match(tok):
+                out.append(_handle_disallowed(tok, dialect, strict=strict, placeholder=placeholder))
+            elif len(tok) > 1 and selector(tok[-1]):
+                base_char, sel = tok[0], tok[1:]
+                out.append(ZITOOLS_CANONICAL_COMPONENTS.get(base_char, base_char) + sel)
+            else:
+                out.append(ZITOOLS_CANONICAL_COMPONENTS.get(tok, tok))
+        return "".join(out)
+
     base = unify(ids)
-    out: list[str] = []
+    out = []
     for tok in split(base):
         is_op = operator_arity(tok) is not None
         if dialect == "zitools":
@@ -120,3 +140,33 @@ def convert_dialect(
             else:
                 out.append(tok)
     return "".join(out)
+
+
+def validate_atlas_ids(text: str) -> tuple[bool, list[str]]:
+    """Validate an IDS string against the Atlas IDS v0.1 specification.
+
+    Returns ``(ok, errors)`` where ``errors`` is empty when ``ok`` is True.
+    """
+    errors: list[str] = []
+    if not text:
+        return False, ["empty sequence"]
+    for i, ch in enumerate(text):
+        if selector(ch) and (i == 0 or selector(text[i - 1]) or operator_arity(text[i - 1]) is not None
+                             or text[i - 1] in "]});"):
+            errors.append(f"orphan variation selector at index {i}")
+    tokens = split(text)
+    if not valid_ids(text):
+        errors.append("invalid IDC operand grammar")
+    for tok in tokens:
+        if operator_arity(tok) is not None:
+            if "[" in tok and not _VALID_MODIFIER.match(tok):
+                errors.append(f"invalid operator modifier {tok!r}")
+        elif _IS_STROKE_CHAIN.match(tok) or _IS_ATLAS_ENTITY.match(tok):
+            continue
+        elif _IS_BRACE_REF.match(tok):
+            errors.append(f"disallowed brace reference {tok!r}")
+        elif _IS_CHISE_ENTITY.match(tok):
+            errors.append(f"disallowed non-Atlas entity {tok!r}")
+        elif tok == "？" or tok == "?":
+            errors.append(f"disallowed placeholder {tok!r}")
+    return not errors, errors
