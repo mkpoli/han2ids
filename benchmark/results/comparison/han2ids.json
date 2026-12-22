@@ -1384,6 +1384,80 @@
         "exact": 95.7,
         "top5": 97.96
       }
+    },
+    "v0.15-zitools": {
+      "yibai-lv1-test": {
+        "n": 538,
+        "exact": 84.2,
+        "raw_exact": 84.2,
+        "top5": 89.59
+      },
+      "extj": {
+        "n": 1000,
+        "exact": 80.3,
+        "raw_exact": 78.0,
+        "top5": 86.8
+      },
+      "ws2024": {
+        "n": 300,
+        "exact": 76.67,
+        "raw_exact": 76.67,
+        "top5": 83.0
+      },
+      "unencoded": {
+        "n": 300,
+        "exact": 11.0,
+        "raw_exact": 11.0,
+        "top5": 12.67
+      },
+      "unencoded-crops": {
+        "n": 300,
+        "exact": 31.33,
+        "raw_exact": 31.0,
+        "top5": 43.67
+      },
+      "unencoded-crops-fresh": {
+        "n": 216,
+        "exact": 43.06,
+        "raw_exact": 41.67,
+        "top5": 52.78
+      },
+      "evidence-crops-1000": {
+        "n": 1000,
+        "exact": 41.7,
+        "raw_exact": 41.3,
+        "top5": 55.0
+      },
+      "tongjia-crops": {
+        "n": 5266,
+        "exact": 89.0,
+        "top5": 94.32
+      },
+      "tongjia-unencoded": {
+        "n": 640,
+        "exact": 64.06,
+        "top5": 74.69
+      },
+      "chuanchao-crops": {
+        "n": 1362,
+        "exact": 87.3,
+        "top5": 92.22
+      },
+      "gongkui-woodblock": {
+        "n": 4339,
+        "exact": 76.58,
+        "top5": 87.55
+      },
+      "yongle-manuscript": {
+        "n": 4289,
+        "exact": 81.14,
+        "top5": 88.81
+      },
+      "genwan-ink": {
+        "n": 5000,
+        "exact": 95.82,
+        "top5": 97.94
+      }
     }
   }
 }

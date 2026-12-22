@@ -1,13 +1,22 @@
 {
   "readers": [
     {
+      "id": "v0.15-zitools",
+      "label": "v0.15",
+      "detail": "zi.tools",
+      "name": "han2ids v0.15-zitools",
+      "group": "han2ids",
+      "method": "zitools",
+      "folded": false
+    },
+    {
       "id": "v0.14-zitools",
       "label": "v0.14",
       "detail": "zi.tools",
       "name": "han2ids v0.14-zitools",
       "group": "han2ids",
       "method": "zitools",
-      "folded": false
+      "folded": true
     },
     {
       "id": "v0.13-zitools",
@@ -169,6 +178,11 @@
       "images": 538,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 84.2,
+          "top5": 89.59,
+          "rawExact": 84.2
+        },
         "v0.14-zitools": {
           "exact": 84.39,
           "top5": 89.96,
@@ -235,6 +249,11 @@
       "images": 1000,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 80.3,
+          "top5": 86.8,
+          "rawExact": 78.0
+        },
         "v0.14-zitools": {
           "exact": 80.4,
           "top5": 86.9,
@@ -305,6 +324,11 @@
       "images": 300,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 76.67,
+          "top5": 83.0,
+          "rawExact": 76.67
+        },
         "v0.14-zitools": {
           "exact": 77.33,
           "top5": 83.33,
@@ -375,6 +399,11 @@
       "images": 300,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 11.0,
+          "top5": 12.67,
+          "rawExact": 11.0
+        },
         "v0.14-zitools": {
           "exact": 10.67,
           "top5": 13.0,
@@ -441,6 +470,11 @@
       "images": 300,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 31.33,
+          "top5": 43.67,
+          "rawExact": 31.0
+        },
         "v0.14-zitools": {
           "exact": 32.33,
           "top5": 43.0,
@@ -507,6 +541,11 @@
       "images": 216,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 43.06,
+          "top5": 52.78,
+          "rawExact": 41.67
+        },
         "v0.14-zitools": {
           "exact": 40.74,
           "top5": 49.54,
@@ -569,6 +608,11 @@
       "images": 1000,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 41.7,
+          "top5": 55.0,
+          "rawExact": 41.3
+        },
         "v0.14-zitools": {
           "exact": 41.5,
           "top5": 54.3,
@@ -635,6 +679,10 @@
       "images": 5266,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 89.0,
+          "top5": 94.32
+        },
         "v0.14-zitools": {
           "exact": 88.04,
           "top5": 93.54
@@ -698,6 +746,10 @@
       "images": 640,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 64.06,
+          "top5": 74.69
+        },
         "v0.14-zitools": {
           "exact": 61.25,
           "top5": 72.19
@@ -761,6 +813,10 @@
       "images": 1362,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 87.3,
+          "top5": 92.22
+        },
         "v0.14-zitools": {
           "exact": 84.73,
           "top5": 91.63
@@ -824,6 +880,10 @@
       "images": 4339,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 76.58,
+          "top5": 87.55
+        },
         "v0.14-zitools": {
           "exact": 75.78,
           "top5": 87.05
@@ -887,6 +947,10 @@
       "images": 4289,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 81.14,
+          "top5": 88.81
+        },
         "v0.14-zitools": {
           "exact": 80.16,
           "top5": 88.76
@@ -950,6 +1014,10 @@
       "images": 5000,
       "dialect": "zitools",
       "rows": {
+        "v0.15-zitools": {
+          "exact": 95.82,
+          "top5": 97.94
+        },
         "v0.14-zitools": {
           "exact": 95.7,
           "top5": 97.96

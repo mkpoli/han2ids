@@ -14,9 +14,9 @@ class CoverageTests(unittest.TestCase):
         data = build_matrix(self.archive, self.others)
         tracks = {t["id"]: t for t in data["tracks"]}
         self.assertEqual(len(tracks), 21)
-        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 257)
-        self.assertEqual([r["label"] for r in data["readers"][:9]],
-                         ["v0.14", "v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7", "v0.6"])
+        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 270)
+        self.assertEqual([r["label"] for r in data["readers"][:10]],
+                         ["v0.15", "v0.14", "v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7", "v0.6"])
         for reader, results in {**self.archive["models"], **self.others}.items():
             for key, row in results.items():
                 result = {k: row[k] for k in ("exact", "top5")}
@@ -47,16 +47,16 @@ class CoverageTests(unittest.TestCase):
     def test_folds_superseded_and_empty_readers(self):
         readers = build_matrix(self.archive, self.others)["readers"]
         shown = [r["id"] for r in readers if not r["folded"]]
-        self.assertEqual(shown, ["v0.14-zitools", "v0.10", "idscribe", "fang_ppocrv6", "vitnest2", "ids-ocr-v1.1-1221", "ids-ocr-v1.1-1222", "openglyph-omni"])
+        self.assertEqual(shown, ["v0.15-zitools", "v0.10", "idscribe", "fang_ppocrv6", "vitnest2", "ids-ocr-v1.1-1221", "ids-ocr-v1.1-1222", "openglyph-omni"])
 
     def test_new_version_gets_its_own_column(self):
-        self.archive["models"]["v0.15"] = {"extj": {"n": 1000, "exact": 0, "top5": 0}}
+        self.archive["models"]["v0.16"] = {"extj": {"n": 1000, "exact": 0, "top5": 0}}
         matrix = build_matrix(self.archive, self.others)
-        self.assertEqual(matrix["readers"][0]["label"], "v0.15")
+        self.assertEqual(matrix["readers"][0]["label"], "v0.16")
         self.assertEqual([r["id"] for r in matrix["readers"] if r["group"] == "han2ids" and not r["folded"]],
-                         ["v0.15", "v0.14-zitools", "v0.10"])
+                         ["v0.16", "v0.15-zitools", "v0.10"])
         extj = next(t for t in matrix["tracks"] if t["id"] == "extj")
-        self.assertEqual(extj["rows"]["v0.15"]["exact"], 0)
+        self.assertEqual(extj["rows"]["v0.16"]["exact"], 0)
 
     def test_rejects_invalid_aggregates(self):
         row = self.archive["models"]["v0.7"]["extj"]
