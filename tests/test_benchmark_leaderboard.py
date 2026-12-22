@@ -24,23 +24,33 @@ class LeaderboardTests(unittest.TestCase):
                 self.assertIn(table(board), guide)
                 self.assertEqual((board["images"], board["characters"]), counts)
                 self.assertIn(table(board, v1=True), guide)
-                scores = [entry["comparison"]["exact"]["either"] for entry in board["entries"]]
-                for entry, value in zip(board["entries"], scores):
+                ranked_entries = [e for e in board["entries"] if not e.get("overlap")]
+                exposed_entries = [e for e in board["entries"] if e.get("overlap")]
+                self.assertEqual(board["entries"], [*ranked_entries, *exposed_entries])
+                scores = [entry["comparison"]["exact"]["either"] for entry in ranked_entries]
+                for entry, value in zip(ranked_entries, scores):
                     self.assertEqual(entry["rank"], scores.index(value) + 1)
+                self.assertEqual(scores, sorted(scores, reverse=True))
+                exposed_scores = [entry["comparison"]["exact"]["either"] for entry in exposed_entries]
+                for entry in exposed_entries:
+                    self.assertIsNone(entry["rank"])
+                self.assertEqual(exposed_scores, sorted(exposed_scores, reverse=True))
+                for entry in board["entries"]:
                     for key in ("exact", "top5"):
                         comparison = entry["comparison"][key]
                         self.assertEqual(comparison["babelstone"], entry["scores"][key])
                         self.assertGreaterEqual(comparison["either"], max(comparison["zitools"], comparison["babelstone"]))
-                self.assertEqual(scores, sorted(scores, reverse=True))
 
     def test_table_marks_best_scores_per_column_including_ties(self):
         entries = [
             dict(rank=1, model="A", path="a", comparison={"exact": dict(either=90, zitools=80, babelstone=70)}),
             dict(rank=1, model="B", path="b", comparison={"exact": dict(either=90, zitools=75, babelstone=85)}),
+            dict(rank=None, model="C", path="c", overlap=True, comparison={"exact": dict(either=99, zitools=99, babelstone=99)}),
         ]
         rows = table({"entries": entries}).splitlines()
         self.assertEqual(rows[2], "| 1 | [A](a) | **90.00%** | **80.00%** | 70.00% |")
         self.assertEqual(rows[3], "| 1 | [B](b) | **90.00%** | 75.00% | **85.00%** |")
+        self.assertEqual(rows[4], "| — | [C](c) *(trained on test characters)* | 99.00% | 99.00% | 99.00% |")
 
     def test_source_union_is_per_image_before_character_averaging(self):
         refs = [dict(sample_id=i, char="璋", ids="⿰𤣩章") for i in ("a", "b")]

@@ -20,6 +20,8 @@ EXTERNAL = {
     "claude-opus-5-5": ("Opus 5.5", "Claude", "Claude Opus 5.5"),
     "deepseek-v4.1-flash-1214": ("DeepSeek-V4.1", "Flash-1214", "DeepSeek-V4.1-Flash-1214"),
 }
+EXPOSED_EXTERNAL = frozenset({"ids-ocr-v1.1-1221", "ids-ocr-v1.1-1222"})
+FOLDED_EXTERNAL = frozenset({"ids-ocr-v1.1-1222"})
 
 
 def unique(pairs):
@@ -45,7 +47,10 @@ def reader(model):
     }.get(model, "unknown")
     if model in EXTERNAL:
         label, detail, name = EXTERNAL[model]
-        return dict(id=model, label=label, detail=detail, name=name, group="external", method=method)
+        entry = dict(id=model, label=label, detail=detail, name=name, group="external", method=method)
+        if model in EXPOSED_EXTERNAL:
+            entry["overlap"] = True
+        return entry
     label, _, suffix = model.partition("-")
     detail = "zi.tools" if suffix == "zitools" else suffix
     return dict(id=model, label=label, detail=detail, name=f"han2ids {model}", group="han2ids", method=method)
@@ -94,8 +99,10 @@ def build_matrix(archive, competitors):
     han2ids = [r["id"] for r in readers if r["group"] == "han2ids"]
     shown = {next(m for m in han2ids + [None] if m is None or m in t["rows"]) for t in tracks.values()}
     for r in readers:
-        r["folded"] = r["id"] not in shown if r["group"] == "han2ids" else not any(
-            r["id"] in t["rows"] for t in tracks.values())
+        r["folded"] = (
+            r["id"] not in shown if r["group"] == "han2ids"
+            else r["id"] in FOLDED_EXTERNAL or not any(r["id"] in t["rows"] for t in tracks.values())
+        )
     return dict(readers=readers, tracks=sorted(tracks.values(), key=lambda t: t["dialect"] != "zitools"))
 
 
