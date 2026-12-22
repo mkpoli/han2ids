@@ -11,5 +11,7 @@
   "han2ids v0.14-zitools": "entries/styles/han2ids-v014-zitools.jsonl",
   "han2ids v0.14 (reranked)": "entries/styles/han2ids-v014-babelstone.jsonl",
   "ids-ocr v1.1-1221 (Kushim-Jiang)": "entries/styles/ids-ocr-v11-1221.jsonl",
-  "ids-ocr v1.1-1222 (Kushim-Jiang)": "entries/styles/ids-ocr-v11-1222.jsonl"
+  "ids-ocr v1.1-1222 (Kushim-Jiang)": "entries/styles/ids-ocr-v11-1222.jsonl",
+  "han2ids v0.15-zitools": "entries/styles/han2ids-v015-zitools.jsonl",
+  "han2ids v0.15 (reranked)": "entries/styles/han2ids-v015-babelstone.jsonl"
 }
