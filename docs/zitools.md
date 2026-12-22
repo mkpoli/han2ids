@@ -55,3 +55,7 @@ han2ids glyph.png --checkpoint han2ids-v0.14-zitools-soup.pt --dialect zitools
 | `extj` (zero-shot) | 1,000 | 79.90% | **80.30%** | +0.40 |
 | `ws2024` (zero-shot) | 300 | 76.33% | **77.33%** | +1.00 |
 | `historical-source-disjoint` | 792 | **61.24%** | 61.11% | -0.13 |
+
+## Source data
+
+- Yi Bai, [yi-bai/ids](https://github.com/yi-bai/ids), `ids_lv1.txt`, [MIT license](../LICENSES/yi-bai-ids-MIT.txt), copyright 2021. LF-normalized SHA-256 `51f78d7d84f52fd73e5bc155c2239b737c58ce627d446894a809f1a36547ae18`.
