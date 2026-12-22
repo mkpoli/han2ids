@@ -320,5 +320,177 @@
       "exact": 84.08,
       "top5": 84.08
     }
+  },
+  "ids-ocr-v1.1-1221": {
+    "big-fonts": {
+      "exact": 73.72,
+      "top5": 77.72
+    },
+    "styles-expanded": {
+      "exact": 79.61,
+      "top5": 82.59
+    },
+    "specialty-styles": {
+      "exact": 66.54,
+      "top5": 73.54
+    },
+    "yibai-lv1-test": {
+      "exact": 83.83,
+      "top5": 86.99
+    },
+    "extj": {
+      "exact": 67.6,
+      "top5": 72.7
+    },
+    "ws2024": {
+      "exact": 63.0,
+      "top5": 67.67
+    },
+    "unencoded": {
+      "exact": 5.67,
+      "top5": 9.33
+    },
+    "historical-source-disjoint": {
+      "exact": 16.92,
+      "top5": 24.62
+    },
+    "hist-char-disjoint": {
+      "exact": 8.47,
+      "top5": 13.51
+    },
+    "unencoded-crops": {
+      "exact": 23.0,
+      "top5": 28.0
+    },
+    "unencoded-crops-fresh": {
+      "exact": 32.87,
+      "top5": 40.74
+    },
+    "evidence-crops-1000": {
+      "exact": 27.5,
+      "top5": 33.3
+    },
+    "tongjia-crops": {
+      "exact": 90.9,
+      "top5": 94.19
+    },
+    "tongjia-unencoded": {
+      "exact": 69.53,
+      "top5": 75.94
+    },
+    "chuanchao-crops": {
+      "exact": 87.37,
+      "top5": 92.58
+    },
+    "gongkui-woodblock": {
+      "exact": 60.87,
+      "top5": 74.19
+    },
+    "yongle-manuscript": {
+      "exact": 44.23,
+      "top5": 60.99
+    },
+    "genwan-ink": {
+      "exact": 95.36,
+      "top5": 96.6
+    },
+    "handwriting": {
+      "exact": 76.89,
+      "top5": 84.03
+    },
+    "casia-hwdb11-test": {
+      "exact": 2.8,
+      "top5": 5.3
+    },
+    "scan-camera-stress": {
+      "exact": 66.17,
+      "top5": 68.33
+    }
+  },
+  "ids-ocr-v1.1-1222": {
+    "big-fonts": {
+      "exact": 61.24,
+      "top5": 69.24
+    },
+    "styles-expanded": {
+      "exact": 67.51,
+      "top5": 75.99
+    },
+    "specialty-styles": {
+      "exact": 48.46,
+      "top5": 55.71
+    },
+    "yibai-lv1-test": {
+      "exact": 73.98,
+      "top5": 81.78
+    },
+    "extj": {
+      "exact": 56.2,
+      "top5": 66.2
+    },
+    "ws2024": {
+      "exact": 51.67,
+      "top5": 62.67
+    },
+    "unencoded": {
+      "exact": 4.0,
+      "top5": 5.33
+    },
+    "historical-source-disjoint": {
+      "exact": 5.43,
+      "top5": 9.09
+    },
+    "hist-char-disjoint": {
+      "exact": 2.52,
+      "top5": 3.96
+    },
+    "unencoded-crops": {
+      "exact": 13.33,
+      "top5": 15.67
+    },
+    "unencoded-crops-fresh": {
+      "exact": 20.83,
+      "top5": 27.78
+    },
+    "evidence-crops-1000": {
+      "exact": 17.3,
+      "top5": 23.2
+    },
+    "tongjia-crops": {
+      "exact": 71.12,
+      "top5": 81.75
+    },
+    "tongjia-unencoded": {
+      "exact": 49.84,
+      "top5": 60.16
+    },
+    "chuanchao-crops": {
+      "exact": 64.32,
+      "top5": 76.58
+    },
+    "gongkui-woodblock": {
+      "exact": 32.93,
+      "top5": 45.93
+    },
+    "yongle-manuscript": {
+      "exact": 18.47,
+      "top5": 28.44
+    },
+    "genwan-ink": {
+      "exact": 87.6,
+      "top5": 93.62
+    },
+    "handwriting": {
+      "exact": 42.65,
+      "top5": 57.56
+    },
+    "casia-hwdb11-test": {
+      "exact": 0.6,
+      "top5": 1.7
+    },
+    "scan-camera-stress": {
+      "exact": 57.5,
+      "top5": 63.17
+    }
   }
 }

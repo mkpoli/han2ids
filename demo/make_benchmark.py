@@ -13,6 +13,8 @@ EXTERNAL = {
     "idscribe": ("IDScribe", "v1.0", "IDScribe v1.0 (Kushim-Jiang)"),
     "fang_ppocrv6": ("PP-OCRv6", "fang718", "PP-OCRv6 Hanzi IDS (fang718)"),
     "vitnest2": ("vitnest2", "vs_ids", "ids-ocr vitnest2 (Kushim-Jiang, vs_ids)"),
+    "ids-ocr-v1.1-1221": ("ids-ocr", "v1.1-1221", "ids-ocr v1.1-1221 (Kushim-Jiang, clean)"),
+    "ids-ocr-v1.1-1222": ("ids-ocr", "v1.1-1222", "ids-ocr v1.1-1222 (Kushim-Jiang, Hanzihai fit)"),
     "openglyph-omni": ("OpenGlyph-Omni", "Long20k", "OpenGlyph-Omni (Long20k)"),
     "chise-ovisocr3": ("CHISE", "OvisOCR3", "CHISE ids-recognizer hybrid with OvisOCR3"),
     "claude-opus-5-5": ("Opus 5.5", "Claude", "Claude Opus 5.5"),
