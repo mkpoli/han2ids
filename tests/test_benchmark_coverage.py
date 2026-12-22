@@ -14,7 +14,7 @@ class CoverageTests(unittest.TestCase):
         data = build_matrix(self.archive, self.others)
         tracks = {t["id"]: t for t in data["tracks"]}
         self.assertEqual(len(tracks), 21)
-        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 215)
+        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 257)
         self.assertEqual([r["label"] for r in data["readers"][:9]],
                          ["v0.14", "v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7", "v0.6"])
         for reader, results in {**self.archive["models"], **self.others}.items():
@@ -47,7 +47,7 @@ class CoverageTests(unittest.TestCase):
     def test_folds_superseded_and_empty_readers(self):
         readers = build_matrix(self.archive, self.others)["readers"]
         shown = [r["id"] for r in readers if not r["folded"]]
-        self.assertEqual(shown, ["v0.14-zitools", "v0.10", "idscribe", "fang_ppocrv6", "vitnest2", "openglyph-omni"])
+        self.assertEqual(shown, ["v0.14-zitools", "v0.10", "idscribe", "fang_ppocrv6", "vitnest2", "ids-ocr-v1.1-1221", "ids-ocr-v1.1-1222", "openglyph-omni"])
 
     def test_new_version_gets_its_own_column(self):
         self.archive["models"]["v0.15"] = {"extj": {"n": 1000, "exact": 0, "top5": 0}}

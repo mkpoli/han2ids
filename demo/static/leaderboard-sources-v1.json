@@ -206,6 +206,31 @@
         "rank": 8
       },
       {
+        "model": "ids-ocr v1.1-1221 (Kushim-Jiang)",
+        "path": "entries/ids-ocr-v11-1221.jsonl",
+        "sha256": "0dfc9e855fdd64b93e36ea4ff76578310ee1fa82918a1e17d669b1e0e27c40e0",
+        "scores": {
+          "exact": 69.34,
+          "sameAxis": 69.73,
+          "top5": 76.24,
+          "f1": 83.19,
+          "tree": 86.27
+        },
+        "comparison": {
+          "exact": {
+            "either": 83.4,
+            "zitools": 83.4,
+            "babelstone": 69.34
+          },
+          "top5": {
+            "either": 87.89,
+            "zitools": 87.5,
+            "babelstone": 76.24
+          }
+        },
+        "rank": 9
+      },
+      {
         "model": "han2ids v0.6",
         "path": "entries/han2ids-v06.jsonl",
         "sha256": "2677844cb18e9960fe1e47dda22d8b4fc8fe13304597d237129d2b0be33059f4",
@@ -228,7 +253,7 @@
             "babelstone": 87.5
           }
         },
-        "rank": 9
+        "rank": 10
       },
       {
         "model": "OpenGlyph-Omni (Long20k)",
@@ -253,7 +278,32 @@
             "babelstone": 69.01
           }
         },
-        "rank": 10
+        "rank": 11
+      },
+      {
+        "model": "ids-ocr v1.1-1222 (Kushim-Jiang)",
+        "path": "entries/ids-ocr-v11-1222.jsonl",
+        "sha256": "41591de89ccf92552aa9f7d011c80d8ad415787e49c5992e8869090ceeb89ce4",
+        "scores": {
+          "exact": 63.15,
+          "sameAxis": 64.13,
+          "top5": 69.6,
+          "f1": 78.01,
+          "tree": 81.95
+        },
+        "comparison": {
+          "exact": {
+            "either": 74.41,
+            "zitools": 74.22,
+            "babelstone": 63.15
+          },
+          "top5": {
+            "either": 82.16,
+            "zitools": 81.77,
+            "babelstone": 69.6
+          }
+        },
+        "rank": 12
       },
       {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
@@ -278,7 +328,7 @@
             "babelstone": 63.48
           }
         },
-        "rank": 11
+        "rank": 13
       },
       {
         "model": "Claude Opus 5.5",
@@ -303,7 +353,7 @@
             "babelstone": 42.84
           }
         },
-        "rank": 12
+        "rank": 14
       },
       {
         "model": "DeepSeek-V4.1-Flash-1214",
@@ -328,7 +378,7 @@
             "babelstone": 38.28
           }
         },
-        "rank": 13
+        "rank": 15
       }
     ]
   },
@@ -338,6 +388,31 @@
     "images": 1346,
     "characters": 673,
     "entries": [
+      {
+        "model": "ids-ocr v1.1-1221 (Kushim-Jiang)",
+        "path": "entries/styles/ids-ocr-v11-1221.jsonl",
+        "sha256": "ce790a4aa2b7ce997da431dba3118c3bea620287ff0f0cbbff8020657cc90e0b",
+        "scores": {
+          "exact": 79.2,
+          "sameAxis": 79.35,
+          "top5": 82.39,
+          "f1": 88.93,
+          "tree": 91.64
+        },
+        "comparison": {
+          "exact": {
+            "either": 96.81,
+            "zitools": 96.73,
+            "babelstone": 79.2
+          },
+          "top5": {
+            "either": 98.51,
+            "zitools": 98.22,
+            "babelstone": 82.39
+          }
+        },
+        "rank": 1
+      },
       {
         "model": "IDScribe v1.0.0 (Kushim-Jiang)",
         "path": "entries/styles/idscribe-v1.jsonl",
@@ -361,7 +436,7 @@
             "babelstone": 81.05
           }
         },
-        "rank": 1
+        "rank": 2
       },
       {
         "model": "han2ids v0.14-zitools",
@@ -386,7 +461,7 @@
             "babelstone": 91.23
           }
         },
-        "rank": 2
+        "rank": 3
       },
       {
         "model": "han2ids v0.14 (reranked)",
@@ -411,7 +486,7 @@
             "babelstone": 91.23
           }
         },
-        "rank": 2
+        "rank": 3
       },
       {
         "model": "han2ids v0.13-zitools",
@@ -436,7 +511,7 @@
             "babelstone": 91.08
           }
         },
-        "rank": 4
+        "rank": 5
       },
       {
         "model": "han2ids v0.13 (reranked)",
@@ -461,7 +536,7 @@
             "babelstone": 91.08
           }
         },
-        "rank": 4
+        "rank": 5
       },
       {
         "model": "han2ids v0.7 (two views)",
@@ -486,7 +561,7 @@
             "babelstone": 96.66
           }
         },
-        "rank": 6
+        "rank": 7
       },
       {
         "model": "han2ids v0.5",
@@ -511,7 +586,7 @@
             "babelstone": 95.99
           }
         },
-        "rank": 7
+        "rank": 8
       },
       {
         "model": "han2ids v0.6",
@@ -536,7 +611,7 @@
             "babelstone": 96.29
           }
         },
-        "rank": 8
+        "rank": 9
       },
       {
         "model": "han2ids v0.7",
@@ -561,7 +636,7 @@
             "babelstone": 96.51
           }
         },
-        "rank": 9
+        "rank": 10
       },
       {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
@@ -586,7 +661,7 @@
             "babelstone": 72.88
           }
         },
-        "rank": 10
+        "rank": 11
       },
       {
         "model": "OpenGlyph-Omni (Long20k)",
@@ -611,7 +686,32 @@
             "babelstone": 72.07
           }
         },
-        "rank": 11
+        "rank": 12
+      },
+      {
+        "model": "ids-ocr v1.1-1222 (Kushim-Jiang)",
+        "path": "entries/styles/ids-ocr-v11-1222.jsonl",
+        "sha256": "626ab9a44e9e12e4a03d0d809291fd31dd30b925dc34cc41470ee52b3c7e53a9",
+        "scores": {
+          "exact": 67.9,
+          "sameAxis": 68.28,
+          "top5": 74.89,
+          "f1": 81.38,
+          "tree": 85.56
+        },
+        "comparison": {
+          "exact": {
+            "either": 82.62,
+            "zitools": 82.54,
+            "babelstone": 67.9
+          },
+          "top5": {
+            "either": 90.86,
+            "zitools": 90.71,
+            "babelstone": 74.89
+          }
+        },
+        "rank": 13
       }
     ]
   },
@@ -621,6 +721,256 @@
     "glyphs": 105,
     "characters": 105,
     "entries": [
+      {
+        "model": "ids-ocr v1.1-1221 (Kushim-Jiang)",
+        "path": "entries/stroke-chain/ids-ocr-v11-1221.jsonl",
+        "sha256": "700627b22e9a650330633eb0087ce74d7ef8067ac0450bfc010a387adf0e7608",
+        "scores": {
+          "exact": 48.57,
+          "pure": 46.67,
+          "embedded": 50.0,
+          "attested": 86.11,
+          "synthetic": 8.82,
+          "normalized": 48.57,
+          "top5": 52.86,
+          "chainSim": 62.75,
+          "editSim": 71.19,
+          "chainValid": 70.0
+        },
+        "breakdown": {
+          "overall": {
+            "images": 210,
+            "glyphs": 105,
+            "exact": 48.57,
+            "top5": 52.86,
+            "normalized_exact": 48.57,
+            "normalized_top5": 52.86,
+            "chain_similarity": 62.75,
+            "edit_similarity": 71.19,
+            "chain_valid": 70.0
+          },
+          "splits": {
+            "pure": {
+              "images": 90,
+              "glyphs": 45,
+              "exact": 46.67,
+              "top5": 48.89,
+              "normalized_exact": 46.67,
+              "normalized_top5": 48.89,
+              "chain_similarity": 70.09,
+              "edit_similarity": 71.98,
+              "chain_valid": 84.44
+            },
+            "embedded": {
+              "images": 120,
+              "glyphs": 60,
+              "exact": 50.0,
+              "top5": 55.83,
+              "normalized_exact": 50.0,
+              "normalized_top5": 55.83,
+              "chain_similarity": 57.24,
+              "edit_similarity": 70.6,
+              "chain_valid": 59.17
+            }
+          },
+          "origins": {
+            "attested": {
+              "images": 108,
+              "glyphs": 54,
+              "exact": 86.11,
+              "top5": 89.81,
+              "normalized_exact": 86.11,
+              "normalized_top5": 89.81,
+              "chain_similarity": 93.58,
+              "edit_similarity": 92.48,
+              "chain_valid": 95.37
+            },
+            "synthetic": {
+              "images": 102,
+              "glyphs": 51,
+              "exact": 8.82,
+              "top5": 13.73,
+              "normalized_exact": 8.82,
+              "normalized_top5": 13.73,
+              "chain_similarity": 30.11,
+              "edit_similarity": 48.65,
+              "chain_valid": 43.14
+            }
+          },
+          "cells": {
+            "pure_attested": {
+              "images": 48,
+              "glyphs": 24,
+              "exact": 85.42,
+              "top5": 87.5,
+              "normalized_exact": 85.42,
+              "normalized_top5": 87.5,
+              "chain_similarity": 88.08,
+              "edit_similarity": 88.43,
+              "chain_valid": 89.58
+            },
+            "pure_synthetic": {
+              "images": 42,
+              "glyphs": 21,
+              "exact": 2.38,
+              "top5": 4.76,
+              "normalized_exact": 2.38,
+              "normalized_top5": 4.76,
+              "chain_similarity": 49.54,
+              "edit_similarity": 53.19,
+              "chain_valid": 78.57
+            },
+            "embedded_attested": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 86.67,
+              "top5": 91.67,
+              "normalized_exact": 86.67,
+              "normalized_top5": 91.67,
+              "chain_similarity": 97.98,
+              "edit_similarity": 95.73,
+              "chain_valid": 100.0
+            },
+            "embedded_synthetic": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 13.33,
+              "top5": 20.0,
+              "normalized_exact": 13.33,
+              "normalized_top5": 20.0,
+              "chain_similarity": 16.51,
+              "edit_similarity": 45.47,
+              "chain_valid": 18.33
+            }
+          }
+        },
+        "rank": 1
+      },
+      {
+        "model": "ids-ocr v1.1-1222 (Kushim-Jiang)",
+        "path": "entries/stroke-chain/ids-ocr-v11-1222.jsonl",
+        "sha256": "2ec34ba1f1151021d811ad209189e8ca7aebad7bc897a78e01676d93d785d0a7",
+        "scores": {
+          "exact": 36.67,
+          "pure": 36.67,
+          "embedded": 36.67,
+          "attested": 70.37,
+          "synthetic": 0.98,
+          "normalized": 36.67,
+          "top5": 45.24,
+          "chainSim": 56.1,
+          "editSim": 65.21,
+          "chainValid": 69.05
+        },
+        "breakdown": {
+          "overall": {
+            "images": 210,
+            "glyphs": 105,
+            "exact": 36.67,
+            "top5": 45.24,
+            "normalized_exact": 36.67,
+            "normalized_top5": 45.24,
+            "chain_similarity": 56.1,
+            "edit_similarity": 65.21,
+            "chain_valid": 69.05
+          },
+          "splits": {
+            "pure": {
+              "images": 90,
+              "glyphs": 45,
+              "exact": 36.67,
+              "top5": 45.56,
+              "normalized_exact": 36.67,
+              "normalized_top5": 45.56,
+              "chain_similarity": 62.65,
+              "edit_similarity": 64.32,
+              "chain_valid": 84.44
+            },
+            "embedded": {
+              "images": 120,
+              "glyphs": 60,
+              "exact": 36.67,
+              "top5": 45.0,
+              "normalized_exact": 36.67,
+              "normalized_top5": 45.0,
+              "chain_similarity": 51.18,
+              "edit_similarity": 65.89,
+              "chain_valid": 57.5
+            }
+          },
+          "origins": {
+            "attested": {
+              "images": 108,
+              "glyphs": 54,
+              "exact": 70.37,
+              "top5": 84.26,
+              "normalized_exact": 70.37,
+              "normalized_top5": 84.26,
+              "chain_similarity": 85.14,
+              "edit_similarity": 85.13,
+              "chain_valid": 91.67
+            },
+            "synthetic": {
+              "images": 102,
+              "glyphs": 51,
+              "exact": 0.98,
+              "top5": 3.92,
+              "normalized_exact": 0.98,
+              "normalized_top5": 3.92,
+              "chain_similarity": 25.34,
+              "edit_similarity": 44.13,
+              "chain_valid": 45.1
+            }
+          },
+          "cells": {
+            "pure_attested": {
+              "images": 48,
+              "glyphs": 24,
+              "exact": 66.67,
+              "top5": 83.33,
+              "normalized_exact": 66.67,
+              "normalized_top5": 83.33,
+              "chain_similarity": 82.52,
+              "edit_similarity": 82.52,
+              "chain_valid": 93.75
+            },
+            "pure_synthetic": {
+              "images": 42,
+              "glyphs": 21,
+              "exact": 2.38,
+              "top5": 2.38,
+              "normalized_exact": 2.38,
+              "normalized_top5": 2.38,
+              "chain_similarity": 39.93,
+              "edit_similarity": 43.51,
+              "chain_valid": 73.81
+            },
+            "embedded_attested": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 73.33,
+              "top5": 85.0,
+              "normalized_exact": 73.33,
+              "normalized_top5": 85.0,
+              "chain_similarity": 87.24,
+              "edit_similarity": 87.21,
+              "chain_valid": 90.0
+            },
+            "embedded_synthetic": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 0.0,
+              "top5": 5.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 5.0,
+              "chain_similarity": 15.13,
+              "edit_similarity": 44.56,
+              "chain_valid": 25.0
+            }
+          }
+        },
+        "rank": 2
+      },
       {
         "model": "PP-OCRv6 Hanzi IDS (fang718)",
         "path": "entries/stroke-chain/ppocrv6.jsonl",
@@ -744,7 +1094,7 @@
             }
           }
         },
-        "rank": 1
+        "rank": 3
       },
       {
         "model": "han2ids v0.13-zitools",
@@ -869,7 +1219,7 @@
             }
           }
         },
-        "rank": 2
+        "rank": 4
       },
       {
         "model": "han2ids v0.12-zitools",
@@ -994,7 +1344,7 @@
             }
           }
         },
-        "rank": 2
+        "rank": 4
       },
       {
         "model": "ids-ocr vitnest2 (Kushim-Jiang)",
@@ -1119,7 +1469,7 @@
             }
           }
         },
-        "rank": 2
+        "rank": 4
       },
       {
         "model": "han2ids v0.11-zitools",
@@ -1244,7 +1594,7 @@
             }
           }
         },
-        "rank": 5
+        "rank": 7
       },
       {
         "model": "han2ids v0.14-zitools",
@@ -1369,7 +1719,7 @@
             }
           }
         },
-        "rank": 5
+        "rank": 7
       },
       {
         "model": "DeepSeek-V4.1-Flash-1214",
@@ -1494,7 +1844,7 @@
             }
           }
         },
-        "rank": 7
+        "rank": 9
       },
       {
         "model": "OpenGlyph-Omni (Long20k)",
@@ -1619,7 +1969,7 @@
             }
           }
         },
-        "rank": 8
+        "rank": 10
       },
       {
         "model": "han2ids v0.7",
@@ -1744,7 +2094,7 @@
             }
           }
         },
-        "rank": 8
+        "rank": 10
       }
     ]
   }

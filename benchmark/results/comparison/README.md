@@ -13,6 +13,7 @@ The row groups identify the reference convention. Normalization, decoder setting
 | han2ids v0.11 through v0.14 | Seven zi.tools tracks, five book-crop tracks and the GenWan track each. On the zi.tools tracks, v0.12 through v0.14 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 column uses the soup checkpoint. |
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
 | ids-ocr vitnest2 | Scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
+| ids-ocr v1.1-1221 and v1.1-1222 | Single-view grammar-constrained beam 5 on [`Kushim-Jiang/ids-ocr`](https://huggingface.co/Kushim-Jiang/ids-ocr) tags `v1.1-1221` (clean) and `v1.1-1222` (in-domain Hanzihai 20k fit). Scored by strict match against the track reference(s); Extension J and public code charts are in its training inventory. |
 | OpenGlyph-Omni (Long20k) | One answer per image, so exact match equals top-five recall. A reading counts only when it is identical to a reference. Its release links BabelStone IDS among its public datasets, and overlap with the references is uncertain. |
 | CHISE with OvisOCR3, Claude Opus 5.5 and DeepSeek-V4.1-Flash | No archive tracks yet. The [competition leaderboard](../../LEADERBOARD.md) has their scores. |
 
@@ -54,7 +55,7 @@ The project’s December 2026 aggregate snapshots cover 21 tracks and 39,267 ima
 | Snapshot | SHA-256 |
 | --- | --- |
 | han2ids | `58d6097a6fcc29e1c602efff393c53449efd19964d534a327fb73996c3434690` |
-| External readers | `077e1230854c396cf6acc47ab30ef485dd0054faa5885c6ed7d250702b7df956` |
+| External readers | `81b1f25640fa8eb8ce598babf01a437f3c97fcc67922a129c0e9ec5837f51cff` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 
