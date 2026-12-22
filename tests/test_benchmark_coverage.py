@@ -47,7 +47,9 @@ class CoverageTests(unittest.TestCase):
     def test_folds_superseded_and_empty_readers(self):
         readers = build_matrix(self.archive, self.others)["readers"]
         shown = [r["id"] for r in readers if not r["folded"]]
-        self.assertEqual(shown, ["v0.15-zitools", "v0.10", "idscribe", "fang_ppocrv6", "vitnest2", "ids-ocr-v1.1-1221", "ids-ocr-v1.1-1222", "openglyph-omni"])
+        self.assertEqual(shown, ["v0.15-zitools", "v0.10", "idscribe", "fang_ppocrv6", "vitnest2", "ids-ocr-v1.1-1221", "openglyph-omni"])
+        overlap = [r["id"] for r in readers if r.get("overlap")]
+        self.assertEqual(overlap, ["ids-ocr-v1.1-1221", "ids-ocr-v1.1-1222"])
 
     def test_new_version_gets_its_own_column(self):
         self.archive["models"]["v0.16"] = {"extj": {"n": 1000, "exact": 0, "top5": 0}}

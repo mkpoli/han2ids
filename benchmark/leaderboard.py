@@ -55,6 +55,10 @@ METRICS = {
     "f1": "component_f1",
     "tree": "tree_edit_similarity",
 }
+EXPOSED_MODELS = frozenset({
+    "ids-ocr v1.1-1221 (Kushim-Jiang)",
+    "ids-ocr v1.1-1222 (Kushim-Jiang)",
+})
 
 
 def manifest(track, name):
@@ -156,6 +160,18 @@ def score(path: Path, track="clean"):
     }
 
 
+def _order_entries(entries, key):
+    clean = [e for e in entries if not e.get("overlap")]
+    exposed = sorted(
+        (e for e in entries if e.get("overlap")),
+        key=lambda e: (-key(e), e["model"]),
+    )
+    return [
+        *ranked(clean, key),
+        *({**e, "rank": None} for e in exposed),
+    ]
+
+
 def standings(track="clean"):
     models = json.loads((ROOT / TRACKS[track]["registry"]).read_text(encoding="utf-8"))
     if not isinstance(models, dict) or not models:
@@ -168,19 +184,20 @@ def standings(track="clean"):
         if not path.is_relative_to(ROOT) or not filename.endswith((".jsonl", ".jsonl.gz")) or path.relative_to(ROOT).as_posix() != filename:
             raise ValueError(f"Expected a relative JSONL path inside benchmark: {filename}")
         result = score(path, track)
+        overlap = {"overlap": True} if model in EXPOSED_MODELS else {}
         if TRACKS[track].get("kind") == "stroke-chain":
             entries.append({"model": model, "path": filename, "sha256": result["predictions_sha256"],
-                            "scores": result["scores"], "breakdown": result["breakdown"]})
+                            **overlap, "scores": result["scores"], "breakdown": result["breakdown"]})
         else:
             entries.append({"model": model, "path": filename, "sha256": result["predictions_sha256"],
-                            "scores": result["scores"], "comparison": result["comparison"]})
+                            **overlap, "scores": result["scores"], "comparison": result["comparison"]})
     if TRACKS[track].get("kind") == "stroke-chain":
         return {"benchmark": STROKE_CHAIN_BENCHMARK_ID, "images": result["images"],
                 "glyphs": result["glyphs"], "characters": result["glyphs"],
-                "entries": ranked(entries, lambda e: e["scores"]["exact"])}
+                "entries": _order_entries(entries, lambda e: e["scores"]["exact"])}
     return {"benchmark": result["benchmark"], "comparison_id": COMPARISON_ID, "images": result["images"],
             "characters": result["characters"],
-            "entries": ranked(entries, lambda e: e["comparison"]["exact"]["either"])}
+            "entries": _order_entries(entries, lambda e: e["comparison"]["exact"]["either"])}
 
 
 def table(board, *, v1=False):
@@ -191,7 +208,7 @@ def table(board, *, v1=False):
         rows = [entry["scores"] for entry in entries]
     elif v1:
         columns = "Exact | Same-axis structure | Top 5 | Component F1 | Tree similarity"
-        entries = ranked(board["entries"], lambda e: e["scores"]["exact"])
+        entries = _order_entries(board["entries"], lambda e: e["scores"]["exact"])
         keys = METRICS
         rows = [entry["scores"] for entry in entries]
     else:
@@ -201,11 +218,17 @@ def table(board, *, v1=False):
         rows = [entry["comparison"]["exact"] for entry in entries]
     lines = [f"| Rank | Model · predictions | {columns} |",
              "| ---: | :--- |" + " ---: |" * len(keys)]
-    best = {key: max(row[key] for row in rows) for key in keys}
+    ranked_rows = [row for entry, row in zip(entries, rows) if not entry.get("overlap")]
+    best = {key: max((row[key] for row in ranked_rows), default=None) for key in keys}
     for entry, scores in zip(entries, rows):
-        cells = " | ".join(f"**{scores[key]:.2f}%**" if scores[key] == best[key] else f"{scores[key]:.2f}%"
-                           for key in keys)
-        lines.append(f"| {entry['rank']} | [{entry['model']}]({entry['path']}) | {cells} |")
+        exposed = bool(entry.get("overlap"))
+        cells = " | ".join(
+            f"**{scores[key]:.2f}%**" if (not exposed and scores[key] == best[key]) else f"{scores[key]:.2f}%"
+            for key in keys
+        )
+        rank_text = "—" if entry["rank"] is None else str(entry["rank"])
+        suffix = " *(trained on test characters)*" if exposed else ""
+        lines.append(f"| {rank_text} | [{entry['model']}]({entry['path']}){suffix} | {cells} |")
     return "\n".join(lines)
 
 

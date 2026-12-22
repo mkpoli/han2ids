@@ -228,8 +228,9 @@ function metricLabel(key) {
 
 function renderKpiStrip(allEntries, mode, isStrokeChain = false) {
   if (!els.kpi) return;
+  const cleanEntries = allEntries.filter(e => !e.overlap);
   const pickBest = (list, fn) => list.reduce((best, cur) => (!best || fn(cur) > fn(best) ? cur : best), null);
-  const overall = pickBest(allEntries, e => e.scores[sortKey]);
+  const overall = pickBest(cleanEntries, e => e.scores[sortKey]);
   const cards = [];
 
   if (overall) {
@@ -243,26 +244,26 @@ function renderKpiStrip(allEntries, mode, isStrokeChain = false) {
   }
 
   if (isStrokeChain) {
-    const bestPure = pickBest(allEntries, e => e.scores.pure);
-    const bestEmb = pickBest(allEntries, e => e.scores.embedded);
-    const bestSynth = pickBest(allEntries, e => e.scores.synthetic);
+    const bestPure = pickBest(cleanEntries, e => e.scores.pure);
+    const bestEmb = pickBest(cleanEntries, e => e.scores.embedded);
+    const bestSynth = pickBest(cleanEntries, e => e.scores.synthetic);
     if (bestPure) cards.push({ eyebrow: t('bench.sc.pure'), sub: '#1', model: bestPure.model, cat: bestPure.cat, value: bestPure.scores.pure });
     if (bestEmb) cards.push({ eyebrow: t('bench.sc.embedded'), sub: '#1', model: bestEmb.model, cat: bestEmb.cat, value: bestEmb.scores.embedded });
     if (bestSynth) cards.push({ eyebrow: t('bench.sc.synthetic'), sub: '#1', model: bestSynth.model, cat: bestSynth.cat, value: bestSynth.scores.synthetic });
   } else if (mode !== 'v1') {
-    const bestZi = pickBest(allEntries, e => e.scores.zitools);
-    const bestBs = pickBest(allEntries, e => e.scores.babelstone);
+    const bestZi = pickBest(cleanEntries, e => e.scores.zitools);
+    const bestBs = pickBest(cleanEntries, e => e.scores.babelstone);
     if (bestZi) cards.push({ eyebrow: 'zi.tools', sub: '#1', model: bestZi.model, cat: bestZi.cat, value: bestZi.scores.zitools });
     if (bestBs) cards.push({ eyebrow: 'BabelStone', sub: '#1', model: bestBs.model, cat: bestBs.cat, value: bestBs.scores.babelstone });
   } else {
-    const bestF1 = pickBest(allEntries, e => e.scores.f1);
-    const bestTree = pickBest(allEntries, e => e.scores.tree);
+    const bestF1 = pickBest(cleanEntries, e => e.scores.f1);
+    const bestTree = pickBest(cleanEntries, e => e.scores.tree);
     if (bestF1) cards.push({ eyebrow: t('bench.measure.f1'), sub: '#1', model: bestF1.model, cat: bestF1.cat, value: bestF1.scores.f1 });
     if (bestTree) cards.push({ eyebrow: t('bench.measure.tree'), sub: '#1', model: bestTree.model, cat: bestTree.cat, value: bestTree.scores.tree });
   }
 
   if (!isStrokeChain) {
-    const vlms = allEntries.filter(e => e.cat === 'vlm');
+    const vlms = cleanEntries.filter(e => e.cat === 'vlm');
     const bestVlm = pickBest(vlms, e => e.scores[sortKey]);
     if (bestVlm) {
       cards.push({
@@ -273,7 +274,7 @@ function renderKpiStrip(allEntries, mode, isStrokeChain = false) {
         value: bestVlm.scores[sortKey],
       });
     } else {
-      const ocrs = allEntries.filter(e => e.cat === 'ocr');
+      const ocrs = cleanEntries.filter(e => e.cat === 'ocr');
       const bestOcr = pickBest(ocrs, e => e.scores[sortKey]);
       if (bestOcr) {
         cards.push({
@@ -339,22 +340,38 @@ function renderViz(entries, mode, bestScore, isStrokeChain = false) {
         element('span', {}, [element('span', { className: 'cat-dot', dataset: { cat: 'vlm' } }), t('bench.filter.vlm')]),
       ]),
     ]);
-    let rank = 1;
-    const rows = entries.map((entry, idx) => {
-      if (idx && entry.scores[sortKey] !== entries[idx - 1].scores[sortKey]) rank = idx + 1;
+    let rank = 0;
+    let prevCleanVal = null;
+    let cleanIdx = 0;
+    const rows = entries.map(entry => {
       const val = entry.scores[sortKey];
+      let rankText = '—';
+      let rankTier = '0';
+      if (!entry.overlap) {
+        cleanIdx += 1;
+        if (prevCleanVal === null || val !== prevCleanVal) rank = cleanIdx;
+        prevCleanVal = val;
+        rankText = String(rank);
+        rankTier = String(rank <= 3 ? rank : 0);
+      }
       const delta = val - bestScore;
+      const nameNode = entry.overlap
+        ? element('span', { className: 'viz-name', title: `${entry.model} · ${t('bench.overlap')}` }, [
+            element('span', { className: 'viz-name-text', textContent: entry.model }),
+            element('span', { className: 'overlap-pill overlap-pill-compact', textContent: '⚠', title: t('bench.overlap'), 'aria-label': t('bench.overlap') }),
+          ])
+        : element('span', { className: 'viz-name', textContent: entry.model, title: entry.model });
       const row = element('div', {
         className: 'viz-bar-row',
-        dataset: { cat: entry.cat, modelRow: entry.model },
+        dataset: { cat: entry.cat, modelRow: entry.model, ...(entry.overlap && { overlap: 'true' }) },
       }, [
-        element('span', { className: 'viz-rank', dataset: { rank: String(rank <= 3 ? rank : 0) }, textContent: String(rank) }),
-        element('span', { className: 'viz-name', textContent: entry.model, title: entry.model }),
+        element('span', { className: 'viz-rank', dataset: { rank: rankTier }, textContent: rankText }),
+        nameNode,
         element('div', { className: 'viz-track' }, [
           element('div', { className: 'viz-fill', style: `inline-size:${Math.max(2, val)}%` }),
         ]),
         element('span', { className: 'viz-score', textContent: `${val.toFixed(2)}%` }),
-        element('span', { className: 'viz-delta', textContent: delta === 0 ? '—' : `${delta.toFixed(2)}` }),
+        element('span', { className: 'viz-delta', textContent: entry.overlap ? '—' : (delta === 0 ? '—' : `${delta.toFixed(2)}`) }),
       ]);
       row.addEventListener('pointerenter', () => setHighlight(entry.model));
       row.addEventListener('pointerleave', () => setHighlight(null));
@@ -500,23 +517,37 @@ function sortBoardInPlace(table, metric) {
   const factor = boardDir === 'ascending' ? 1 : -1;
   const rows = [...tbody.rows];
   rows.sort((a, b) => {
+    const oa = a.dataset.overlap === 'true' ? 1 : 0;
+    const ob = b.dataset.overlap === 'true' ? 1 : 0;
+    if (oa !== ob) return oa - ob;
     const va = Number(a.cells[colIdx].dataset.value);
     const vb = Number(b.cells[colIdx].dataset.value);
     return factor * (va - vb);
   });
-  const bestInCol = Math.max(...rows.map(tr => Number(tr.cells[colIdx].dataset.value)));
+  const cleanRows = rows.filter(tr => tr.dataset.overlap !== 'true');
+  const bestInCol = cleanRows.length ? Math.max(...cleanRows.map(tr => Number(tr.cells[colIdx].dataset.value))) : 0;
   withTableTransition(table, () => {
     reorderNodes(tbody, rows);
     for (const th of table.tHead.rows[0].cells) th.removeAttribute('aria-sort');
     table.tHead.rows[0].cells[colIdx].setAttribute('aria-sort', boardDir);
-    let rank = 1;
-    rows.forEach((tr, index) => {
+    let rank = 0;
+    let prevCleanVal = null;
+    let cleanIdx = 0;
+    rows.forEach(tr => {
+      const overlap = tr.dataset.overlap === 'true';
       const val = Number(tr.cells[colIdx].dataset.value);
-      if (index && val !== Number(rows[index - 1].cells[colIdx].dataset.value)) rank = index + 1;
       const badge = tr.cells[0].querySelector('.rank-badge');
       if (badge) {
-        badge.textContent = String(rank);
-        badge.dataset.rank = String(rank <= 3 ? rank : 0);
+        if (overlap) {
+          badge.textContent = '—';
+          badge.dataset.rank = '0';
+        } else {
+          cleanIdx += 1;
+          if (prevCleanVal === null || val !== prevCleanVal) rank = cleanIdx;
+          prevCleanVal = val;
+          badge.textContent = String(rank);
+          badge.dataset.rank = String(rank <= 3 ? rank : 0);
+        }
       }
       for (let c = 2; c < tr.cells.length; c++) {
         const cell = tr.cells[c];
@@ -526,7 +557,7 @@ function sortBoardInPlace(table, metric) {
           cell.className = 'board-active';
           cell.style.setProperty('--score', cell.dataset.value + '%');
           const d = Number(cell.dataset.value) - bestInCol;
-          if (d < 0) cell.append(element('small', { className: 'score-delta', textContent: d.toFixed(2) }));
+          if (!overlap && d < 0) cell.append(element('small', { className: 'score-delta', textContent: d.toFixed(2) }));
         } else {
           cell.className = '';
           cell.style.removeProperty('--score');
@@ -541,9 +572,15 @@ function sortBoardInPlace(table, metric) {
     const mode = viewSelector.querySelector(':checked').value;
     const allEntries = boards[selected].entries.map(entry => ({
       model: entry.model, path: entry.path, cat: classifyModel(entry.model),
+      overlap: Boolean(entry.overlap),
       scores: isStrokeChain || mode === 'v1' ? entry.scores : entry.comparison[mode],
     }));
-    const filtered = filterEntries(allEntries).sort((a, b) => factor * (a.scores[sortKey] - b.scores[sortKey]));
+    const filtered = filterEntries(allEntries).sort((a, b) => {
+      const oa = a.overlap ? 1 : 0;
+      const ob = b.overlap ? 1 : 0;
+      if (oa !== ob) return oa - ob;
+      return factor * (a.scores[sortKey] - b.scores[sortKey]);
+    });
     renderKpiStrip(allEntries, mode, isStrokeChain);
     renderViz(filtered, mode, bestInCol, isStrokeChain);
   }
@@ -579,11 +616,18 @@ function renderBoard() {
 
   const allEntries = leaderboard.entries.map(entry => ({
     model: entry.model, path: entry.path, cat: classifyModel(entry.model),
+    overlap: Boolean(entry.overlap),
     scores: isStrokeChain || mode === 'v1' ? entry.scores : entry.comparison[mode],
   }));
   const factor = boardDir === 'ascending' ? 1 : -1;
-  const entries = filterEntries(allEntries).sort((a, b) => factor * (a.scores[sortKey] - b.scores[sortKey]));
-  const best = Object.fromEntries(metrics.map(key => [key, entries.length ? Math.max(...entries.map(e => e.scores[key])) : 0]));
+  const entries = filterEntries(allEntries).sort((a, b) => {
+    const oa = a.overlap ? 1 : 0;
+    const ob = b.overlap ? 1 : 0;
+    if (oa !== ob) return oa - ob;
+    return factor * (a.scores[sortKey] - b.scores[sortKey]);
+  });
+  const cleanEntries = entries.filter(e => !e.overlap);
+  const best = Object.fromEntries(metrics.map(key => [key, cleanEntries.length ? Math.max(...cleanEntries.map(e => e.scores[key])) : 0]));
 
   renderKpiStrip(allEntries, mode, isStrokeChain);
   renderViz(entries, mode, best[sortKey], isStrokeChain);
@@ -612,27 +656,41 @@ function renderBoard() {
     }, [button]));
   }
 
-  let rank = 1;
-  const rows = entries.map(({ model, path, cat, scores }, index) => {
-    if (index && scores[sortKey] !== entries[index - 1].scores[sortKey]) rank = index + 1;
+  let rank = 0;
+  let prevCleanVal = null;
+  let cleanIdx = 0;
+  const rows = entries.map(({ model, path, cat, overlap, scores }) => {
+    let rankText = '—';
+    let rankTier = '0';
+    if (!overlap) {
+      cleanIdx += 1;
+      if (prevCleanVal === null || scores[sortKey] !== prevCleanVal) rank = cleanIdx;
+      prevCleanVal = scores[sortKey];
+      rankText = String(rank);
+      rankTier = String(rank <= 3 ? rank : 0);
+    }
     const link = element('a', {
       href: `https://github.com/mkpoli/han2ids/blob/main/benchmark/${path}`,
       textContent: model, title: t('bench.predictions'),
     });
     const catPill = element('span', { className: 'model-cat-pill', dataset: { cat }, textContent: categoryBadgeText(cat) });
+    const modelChildren = [link, catPill];
+    if (overlap) {
+      modelChildren.push(element('span', { className: 'overlap-pill', textContent: t('bench.overlap') }));
+    }
     const cells = metrics.map(key => {
-      const cell = scoreCell(scores[key], best[key], { dataset: { value: String(scores[key]), cat } });
+      const cell = scoreCell(scores[key], overlap ? -1 : best[key], { dataset: { value: String(scores[key]), cat } });
       if (key === sortKey) {
         cell.className = 'board-active';
         cell.style.setProperty('--score', scores[key] + '%');
         const d = scores[key] - best[key];
-        if (d < 0) cell.append(element('small', { className: 'score-delta', textContent: d.toFixed(2) }));
+        if (!overlap && d < 0) cell.append(element('small', { className: 'score-delta', textContent: d.toFixed(2) }));
       }
       return cell;
     });
-    const tr = element('tr', { dataset: { cat, modelRow: model } }, [
-      element('td', {}, [element('span', { className: 'rank-badge', dataset: { rank: String(rank <= 3 ? rank : 0) }, textContent: String(rank) })]),
-      element('th', { scope: 'row' }, [element('div', { className: 'model-cell' }, [link, catPill])]),
+    const tr = element('tr', { dataset: { cat, modelRow: model, ...(overlap && { overlap: 'true' }) } }, [
+      element('td', {}, [element('span', { className: 'rank-badge', dataset: { rank: rankTier }, textContent: rankText })]),
+      element('th', { scope: 'row' }, [element('div', { className: 'model-cell' }, modelChildren)]),
       ...cells,
     ]);
     tr.addEventListener('pointerenter', () => setHighlight(model));
@@ -867,8 +925,15 @@ function renderTracks() {
     }));
   }
   const method = reader => reader.method === 'vs_ids' ? 'vs_ids' : t(`bench.report.${reader.method}`);
-  const description = reader => `${reader.name} · ${method(reader)}`;
+  const description = reader => [reader.name, method(reader), reader.overlap ? t('bench.overlap') : ''].filter(Boolean).join(' · ');
   const headings = readers.map(reader => {
+    const labelChildren = [
+      element('span', { textContent: reader.label }),
+      element('small', { textContent: reader.detail || method(reader) }),
+    ];
+    if (reader.overlap) {
+      labelChildren.push(element('span', { className: 'overlap-pill', textContent: t('bench.overlap') }));
+    }
     const btn = element('button', {
       type: 'button',
       className: 'matrix-sort-btn matrix-col-btn',
@@ -877,13 +942,10 @@ function renderTracks() {
       'aria-description': 'Sortable',
       title: description(reader),
       dataset: { sortKind: 'reader', sortId: reader.id, sortLabel: reader.name },
-    }, [
-      element('span', { textContent: reader.label }),
-      element('small', { textContent: reader.detail || method(reader) }),
-    ]);
+    }, labelChildren);
     return element('th', {
       scope: 'col',
-      dataset: { reader: reader.id, group: reader.group },
+      dataset: { reader: reader.id, group: reader.group, ...(reader.overlap && { overlap: 'true' }) },
     }, [btn]);
   });
   const coverage = readers.map(reader => {
@@ -893,7 +955,8 @@ function renderTracks() {
   const bodies = ['zitools', 'babelstone'].map(dialect => {
     const rows = tracks.filter(track => track.dialect === dialect).map(track => {
       const name = track.id === 'casia-hwdb11-test' ? 'CASIA-HWDB1.1' : t(`bench.track.${track.id}`);
-      const best = Math.max(...readers.filter(r => Object.hasOwn(track.rows, r.id)).map(r => track.rows[r.id][measure]));
+      const cleanReaders = readers.filter(r => !r.overlap && Object.hasOwn(track.rows, r.id));
+      const best = cleanReaders.length ? Math.max(...cleanReaders.map(r => track.rows[r.id][measure])) : -1;
       const values = readers.map(reader => {
         const scores = track.rows[reader.id];
         if (!scores) return element('td', {
@@ -906,8 +969,8 @@ function renderTracks() {
         const raw = measure === 'exact' && scores.rawExact != null
           ? `${t('bench.report.raw')} ${scores.rawExact.toFixed(2)}%` : '';
         const title = [description(reader), name, t(`bench.report.${measure}`), value, raw].filter(Boolean).join(' · ');
-        const cell = scoreCell(scores[measure], best, {
-          dataset: { group: reader.group, reader: reader.id, value: String(scores[measure]) },
+        const cell = scoreCell(scores[measure], reader.overlap ? -1 : best, {
+          dataset: { group: reader.group, reader: reader.id, value: String(scores[measure]), ...(reader.overlap && { overlap: 'true' }) },
           title, 'aria-label': title,
         });
         if (raw && scores.rawExact !== scores.exact) cell.append(element('small', { textContent: raw }));

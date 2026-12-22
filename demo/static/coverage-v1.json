@@ -124,6 +124,7 @@
       "name": "ids-ocr v1.1-1221 (Kushim-Jiang, clean)",
       "group": "external",
       "method": "unknown",
+      "overlap": true,
       "folded": false
     },
     {
@@ -133,7 +134,8 @@
       "name": "ids-ocr v1.1-1222 (Kushim-Jiang, Hanzihai fit)",
       "group": "external",
       "method": "unknown",
-      "folded": false
+      "overlap": true,
+      "folded": true
     },
     {
       "id": "openglyph-omni",
