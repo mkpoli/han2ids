@@ -67,7 +67,7 @@ which steps matter and not how real scans will score.
 ## Character lookup
 
 A valid reading is looked up in a Web Worker with the IDS Workshop's `encoded()` over the
-BabelStone, Yi Bai and project tables, so zi.tools spellings (`⿴行韋` for 衛) and regrouped
+Yi Bai and project tables, so zi.tools spellings (`⿴行韋` for 衛) and regrouped
 descriptions (`⿸尼日` for 㞓) resolve to their character. The unified spelling is tried second.
 A selected reading that names no character is sent to the
 [Rare Character Compendium](https://rare.glyphatlas.org/)'s `/api/match`, and its records are

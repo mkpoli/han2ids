@@ -2,7 +2,6 @@
 
 /** The description tables, merged in this order: [file, source]. */
 export const TABLES = [
-  ['babelstone-ids.tsv.gz', 'babelstone'],
   ['yi-bai-ids.tsv.gz', 'zitools'],
   ['ids-project.tsv.gz', 'project'],
 ];
