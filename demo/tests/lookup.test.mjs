@@ -23,8 +23,8 @@ test('code point labels cover the supplementary planes', () => {
 
 test('a description resolves to its encoded character', async () => {
   const lookup = shippedLookup(noNetwork);
-  assert.deepEqual((await lookup(['⿲彳朮亍'])).characters, ['術']);
-  assert.deepEqual((await lookup(['⿰⿱匕矢⿱龴疋'])).characters, ['疑']);
+  assert.deepEqual((await lookup(['⿴行朮'])).characters, ['術']);
+  assert.deepEqual((await lookup(['⿰𠤕⿱龴疋'])).characters, ['疑']);
   assert.deepEqual((await lookup(['川'])).characters, ['川']);
 });
 
@@ -37,7 +37,7 @@ test('zi.tools spellings and regrouped descriptions resolve', async () => {
 
 test('the unified spelling is tried after the reading itself', async () => {
   const lookup = shippedLookup(noNetwork);
-  assert.deepEqual((await lookup(['⿰火氷', '⿲彳圭亍'])).characters, ['街']);
+  assert.deepEqual((await lookup(['⿰火氷', '⿴行圭'])).characters, ['街']);
 });
 
 test('an unencoded description asks the compendium only on request', async () => {
