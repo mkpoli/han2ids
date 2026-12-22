@@ -119,7 +119,7 @@ async function initialize(onProgress) {
     ]);
     onProgress?.(1);
     const prefixTokens = {};
-    for (const key of ['<babel>', '<zitools>']) {
+    for (const key of ['<zitools>']) {
       const idx = itos.indexOf(key);
       if (idx >= 0) prefixTokens[key] = idx;
     }
@@ -205,11 +205,8 @@ function topAllowed(model, stack, logits, posIndex, step, k) {
   return best;
 }
 
-function prefixFor(model, dialect) {
-  if (dialect === 'zitools' && model.prefixTokens['<zitools>'] != null) {
-    return model.prefixTokens['<zitools>'];
-  }
-  return model.prefixTokens['<babel>'] ?? null;
+function prefixFor(model) {
+  return model.prefixTokens['<zitools>'] ?? null;
 }
 
 async function run(model, input, { dialect = 'zitools', topK = BEAM_SIZE } = {}) {
@@ -218,7 +215,7 @@ async function run(model, input, { dialect = 'zitools', topK = BEAM_SIZE } = {})
   const encoded = await model.encoder.run({ images });
   const initTokens = new BigInt64Array(MAX_LEN);
   initTokens[0] = BigInt(BOS);
-  const prefixId = prefixFor(model, dialect);
+  const prefixId = prefixFor(model);
   let startCol = 1;
   if (prefixId != null) {
     initTokens[1] = BigInt(prefixId);

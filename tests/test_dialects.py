@@ -38,16 +38,16 @@ def test_zitools_dialect_normalization_and_sanitization():
         convert_dialect("⿰亻{123}", "zitools", strict=True)
 
 
-def test_unicode_chise_babelstone_dialects():
+def test_unicode_and_chise_dialects():
     assert convert_dialect("⿻[1:]亇⺕", "unicode") == "⿻亇⺕"
     assert convert_dialect("⿱丿⿹#(-𠃌㇉)一", "unicode") == "⿱丿⿹？一"
     assert convert_dialect("⿰亻&CDP-8964;", "chise") == "⿰亻&CDP-8964;"
     assert convert_dialect("⿰亻{53}", "chise") == "⿰亻？"
-    assert convert_dialect("⿰亻{53}", "babelstone") == "⿰亻{53}"
-    assert convert_dialect("⿰亻&CDP-8964;", "babelstone") == "⿰亻？"
     assert convert_dialect("⿵門鄕\U000E0102", "raw") == "⿵門鄕\U000E0102"
     assert convert_dialect("⿵門鄕\U000E0102", "unified") == "⿵門鄉"
     assert convert_dialect("⿵門鄕\U000E0102", "zitools") == "⿵門鄉"
+    with pytest.raises(ValueError):
+        convert_dialect("⿰亻{53}", "babelstone")
 
 
 def test_reading_as_dialect():

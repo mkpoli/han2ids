@@ -193,7 +193,7 @@ def match_recursive(pred_ids: str, target_char: str, ids_map: dict[str, list[str
     """
     if not pred_ids or not valid_ids(pred_ids):
         return False, None, 0.0
-    norm_pred = _canonical_tree_str(convert_dialect(pred_ids, "babelstone"))
+    norm_pred = _canonical_tree_str(convert_dialect(pred_ids, "unicode"))
     forms = recursive_forms(target_char, ids_map, max_depth=3)
     f1 = leaf_f1(norm_pred, target_char, ids_map)
     if norm_pred in forms:
@@ -314,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
             f1_sum = 0.0
             misses: list[dict] = []
             for ch, img in dataset:
-                reading = reader.read(img, tta=args.tta, dialect="babelstone")
+                reading = reader.read(img, tta=args.tta, dialect="unicode")
                 if reading.valid:
                     valid_n += 1
                 matched, depth, f1 = match_recursive(reading.ids, ch, ids_map)
@@ -334,7 +334,7 @@ def main(argv: list[str] | None = None) -> int:
                 "sample_misses": misses,
             }
         if real_crop is not None:
-            r = reader.read(real_crop, tta=args.tta, dialect="babelstone")
+            r = reader.read(real_crop, tta=args.tta, dialect="unicode")
             matched, depth, f1 = match_recursive(r.ids, args.scan_char, ids_map)
             row["real_crop"] = {
                 "char": args.scan_char,

@@ -28,7 +28,7 @@ def test_batch_topk_uses_optional_views_and_preserves_merged_order(monkeypatch):
     reader = infer.Han2IDS.__new__(infer.Han2IDS)
     reader.device = "cpu"
     reader.model = torch.nn.Identity()
-    reader.prefix_tokens = {"<babel>": 4}
+    reader.prefix_tokens = {"<zitools>": 4}
     reader.itos = []
     reader.loaded_adapters = {"regular"}
     reader.route_tensors = lambda batch: ["regular"] * len(batch)

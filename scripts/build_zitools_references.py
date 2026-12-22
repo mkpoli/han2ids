@@ -4,8 +4,9 @@ import hashlib
 from pathlib import Path
 
 from benchmark.leaderboard import TRACKS, manifest, parse_jsonl
-from scripts.build_babelstone_reranker import YIBAI_SHA256
 from scripts.train_v9 import char_split, load_yibai_lv1
+
+YIBAI_SHA256 = "51f78d7d84f52fd73e5bc155c2239b737c58ce627d446894a809f1a36547ae18"
 
 
 def main():
