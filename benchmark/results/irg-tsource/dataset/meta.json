@@ -1,0 +1,19 @@
+{
+  "benchmark": "ids-ocr-irg-tsource-v1",
+  "description": "IRG N1330 (CJK Ext.C PDAM5 removals) Taiwan T-source proposal glyph crops paired with Zitong (zi.tools) IDS references.",
+  "source_document": {
+    "id": "IRGN1330",
+    "url": "https://www.unicode.org/irg/docs/n1330-PDAM5ExtensionCRemovals.pdf"
+  },
+  "ids_source": "zi.tools",
+  "dialect": "zitools",
+  "images": 54,
+  "planes": {
+    "TC": 27,
+    "TD": 25,
+    "TE": 2
+  },
+  "inputs_sha256": "b69aa5787402437e3b88b3a8d7681d9cfc90ac422d55cedd99c5a30a2cd47ad5",
+  "references_sha256": "dfc98768c2b01a5ff9a3cd9df1cfe1d8bd9797f5c5f56e6ee39d5de3911521e7",
+  "images_tar_gz_sha256": "9b4fd8cd5840fa92a323fc2c4000298b8ace64a6e93caaad583fbc5519b469c3"
+}

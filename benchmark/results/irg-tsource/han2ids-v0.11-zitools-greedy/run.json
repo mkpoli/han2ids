@@ -1,0 +1,62 @@
+{
+  "format": "ids-inference-run-v1",
+  "system": "han2ids",
+  "manifest_sha256": "b69aa5787402437e3b88b3a8d7681d9cfc90ac422d55cedd99c5a30a2cd47ad5",
+  "runner_sha256": "a28a59b93b626e7750077268e24a0cd5cc1dd2260b14d1879be986dbb7bc7157",
+  "files_sha256": {
+    "models/han2ids-v0.11-zitools.pt": "2087c0808c1300f0e29d60723fefcdcd82814de28912b1cf6feda96b833f3ff1",
+    "src/han2ids/infer.py": "b0206ea6aafeb0b4c8a385ec2aae3c64bde3cc7d18b0fd57b2bdd4ddad64196e",
+    "src/han2ids/model.py": "666cd9e3c9288b218599506a907adf462d0acdb668b954ee3b5aa01571e4d5ad",
+    "src/han2ids/grammar.py": "e92b42068857a760f8712e0b934cd864ebf93dc4d4cfa630b9a5f166a03853a4",
+    "src/han2ids/tokenizer.py": "3492fd2df5076f2530e6d8aee38f4be2a0f45f3851305a0c46228b747d87aa4d",
+    "src/han2ids/tree.py": "1ec01bc79575963217b35d51f8e108df0ea0aac637d2346edf059ed12f1d118e",
+    "src/han2ids/dialects.py": "e7d7a0683df7e6743a65b808306f9ce5438e4912ed028786b562c569f34ca2c8",
+    "src/han2ids/forms.py": "7c7fef0a77e05444ee8ece29d83908bbd8d0636f5788bc128080da4213e2618e",
+    "src/han2ids/unified-forms.tsv": "8f489ea57b17177863bcf7a2d64577c43528237458c750ef710948d4a353cb34"
+  },
+  "software": {
+    "python": "3.14.0",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "Pillow": "13.0.0",
+    "timm": "1.0.31",
+    "onnxruntime": "1.31.1",
+    "transformers": null,
+    "torchvision": "0.29.2",
+    "tokenizers": null,
+    "scipy": null,
+    "safetensors": "0.8.0"
+  },
+  "settings": {
+    "device_requested": "cuda",
+    "gpu_index": 0,
+    "cuda_memory_fraction": null,
+    "cuda_memory_cap_scope": null,
+    "batch_size": 1,
+    "threads": 4,
+    "limit": null,
+    "decode": "greedy",
+    "vlm_backend": null,
+    "vlm_model": null,
+    "vlm_base_url": null,
+    "tta": true,
+    "dialect": "zitools",
+    "reading": "unified",
+    "pooling_dialect": null,
+    "score_note": null,
+    "concurrency": "single-process, serial batches",
+    "timing": "not measured; this is not a speed benchmark"
+  },
+  "samples": 54,
+  "initialization_error": null,
+  "batch_failures": [],
+  "initial_execution": {
+    "device": "cuda",
+    "warnings": []
+  },
+  "final_execution": {
+    "device": "cuda",
+    "warnings": []
+  }
+}
