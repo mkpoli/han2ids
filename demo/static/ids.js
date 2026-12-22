@@ -30,7 +30,7 @@ export function advance(stack, char) {
 }
 
 const SELECTOR = /[\u{FE00}-\u{FE0F}\u{E0100}-\u{E01EF}]/u;
-/* A component no code point names: BabelStone's {53}, CHISE's &CDP-8964;, zi.tools' #(-𠃌㇉), or parameterized IDC ⿻[1:]. */
+/* A component no code point names: numeric {53}, CHISE's &CDP-8964;, zi.tools' #(-𠃌㇉), or parameterized IDC ⿻[1:]. */
 const UNENCODED = /[⿰-⿿〾㇯]\[[^\[\]]+\]|\{\d+\}|&[A-Za-z0-9+_-]+;|#\([^()]+\)/uy;
 
 /** Tokens of a sequence: one per character or unencoded component, with variation selectors kept on their base. */
@@ -67,7 +67,7 @@ const BRACKET_SUFFIX = /\[[^\[\]]+\]$/;
 const STROKE_CHAIN = /^#\([^()]+\)$/;
 const ENTITY_OR_BRACE = /^(&[A-Za-z0-9+_-]+;|\{[^{}]+\})$/;
 
-/** Normalize an IDS sequence into the requested output dialect ('zitools', 'babelstone', 'unicode', 'raw'). */
+/** Normalize an IDS sequence into the requested output dialect ('zitools', 'unicode', 'raw'). */
 export function normalizeDialect(text, dialect = 'raw', forms = {}) {
   if (!text || dialect === 'raw') return text;
   const base = unify(text, forms);
@@ -79,7 +79,7 @@ export function normalizeDialect(text, dialect = 'raw', forms = {}) {
       if (ENTITY_OR_BRACE.test(token)) return '？';
       return ZITOOLS_CANONICAL_COMPONENTS[token] ?? token;
     }
-    if (dialect === 'babelstone' || dialect === 'unicode') {
+    if (dialect === 'unicode') {
       if (isOp) return token.replace(BRACKET_SUFFIX, '');
       if (STROKE_CHAIN.test(token)) return '？';
       return token;

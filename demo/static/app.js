@@ -11,22 +11,7 @@ import { recordDrawing } from './record.js';
 import { RAW } from './prepare.js';
 
 initTheme();
-const DIALECT_KEY = 'han2ids.dialect';
-let currentDialect = (() => {
-  try {
-    return localStorage.getItem(DIALECT_KEY) === 'raw' ? 'raw' : 'zitools';
-  } catch {
-    return 'zitools';
-  }
-})();
-const dialectSwitch = document.getElementById('dialect-switch');
-function syncDialectButtons() {
-  if (!dialectSwitch) return;
-  for (const button of dialectSwitch.querySelectorAll('button[data-dialect]')) {
-    button.setAttribute('aria-pressed', String(button.dataset.dialect === currentDialect));
-  }
-}
-syncDialectButtons();
+const DIALECT = 'zitools';
 const language = createLanguage({ onTranslationsChanged() {
   files.syncExamples(); queue.renderQueue(); stage.renderStage(); display.renderResult(); display.clearLive();
 } });
@@ -83,7 +68,7 @@ const display = createDisplay({ t, selectedItem: () => queue.selectedItem(),
     if (!drawing) return;
     recordDrawing({
       ...drawing,
-      dialect: currentDialect,
+      dialect: DIALECT,
       predicted: item.readings[0]?.ids ?? null,
       picked: reading.ids,
       place,
@@ -95,7 +80,7 @@ const reading = createReading({
   getSource: id => files.getSource(id), bitmapFor: source => files.bitmapFor(source),
   makeThumb: (item, view) => queue.makeThumb(item, view),
   prepareOptions: () => (stage.isClean() ? {} : RAW),
-  dialect: () => currentDialect,
+  dialect: () => DIALECT,
   showModelProgress: fraction => display.showModelProgress(fraction), hideModelProgress: () => display.hideModelProgress(),
   setStatus: (key, kind) => display.setStatus(key, kind), showError: error => display.showError(error),
   announceReading: item => display.announceReading(item),
@@ -110,7 +95,7 @@ const reading = createReading({
         item.recorded = true;
         recordDrawing({
           ...drawing,
-          dialect: currentDialect,
+          dialect: DIALECT,
           predicted: item.readings[0]?.ids ?? null,
           picked: null,
           place: 0,
@@ -125,21 +110,5 @@ const reading = createReading({
     queue.updateRow(item); stage.renderBoxes(); display.renderResult();
   },
   loadInference: () => import('./inference.js'),
-});
-dialectSwitch?.addEventListener('click', event => {
-  const button = event.target instanceof Element ? event.target.closest('button[data-dialect]') : null;
-  if (!button) return;
-  const next = button.dataset.dialect === 'zitools' ? 'zitools' : 'raw';
-  if (next === currentDialect) return;
-  currentDialect = next;
-  try { localStorage.setItem(DIALECT_KEY, currentDialect); } catch {}
-  syncDialectButtons();
-  const items = queue.all();
-  if (items.length) {
-    const selected = queue.selectedItem();
-    const ordered = selected ? [selected, ...items.filter(item => item.id !== selected.id)] : items;
-    for (const item of ordered) reading.cropChanged(item);
-    reading.enqueue(ordered);
-  }
 });
 language.start();

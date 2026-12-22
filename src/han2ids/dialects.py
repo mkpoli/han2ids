@@ -13,14 +13,14 @@ from .forms import unify
 from .grammar import operator_arity
 from .tokenizer import split
 
-DIALECTS = ("raw", "unified", "unicode", "zitools", "chise", "babelstone")
+DIALECTS = ("raw", "unified", "unicode", "zitools", "chise")
 
 _BRACKET_SUFFIX = re.compile(r"\[[^\[\]]+\]$")
 _IS_STROKE_CHAIN = re.compile(r"^#\([^()]+\)$")
 _IS_CHISE_ENTITY = re.compile(r"^&[A-Za-z0-9+_-]+;$")
 _IS_BRACE_REF = re.compile(r"^\{[^{}]+\}$")
 
-# Attested BabelStone / CJK Radical Supplement tokens that have zero occurrences in
+# CJK Radical Supplement and variant tokens that have zero occurrences in
 # yi-bai/ids lv1 mapped to their attested yi-bai/ids lv1 canonical component tokens.
 ZITOOLS_CANONICAL_COMPONENTS: dict[str, str] = {
     "㇒": "丿",
@@ -83,10 +83,9 @@ def convert_dialect(
     - ``unified``: folds printed-form IVS/variants via :func:`han2ids.forms.unify`.
     - ``unicode``: pure Unicode IDS only (strips IVS and ``[...]`` params; no ``#(...)``, ``&...;``, ``{...}``).
     - ``zitools``: ``yi-bai/ids`` / zi.tools dialect (preserves ``#(...)`` and ``[...]``,
-      normalizes BabelStone/CJK-radical tokens to canonical ``yi-bai/ids`` components,
+      normalizes CJK-radical / variant tokens to canonical ``yi-bai/ids`` components,
       and disallows ``&CDP-...;`` / ``&X-...;`` / ``{n}`` entities).
     - ``chise``: strips ``[...]`` params and ``#(...)``/``{n}``, preserves ``&...;`` entities.
-    - ``babelstone``: strips ``[...]`` params and ``#(...)``/``&...;``, preserves ``{n}`` refs.
     """
     if dialect not in DIALECTS:
         raise ValueError(f"Unknown dialect {dialect!r}; expected one of {', '.join(DIALECTS)}")
@@ -117,13 +116,6 @@ def convert_dialect(
             if is_op:
                 out.append(_strip_op_params(tok))
             elif _IS_STROKE_CHAIN.match(tok) or _IS_BRACE_REF.match(tok):
-                out.append(_handle_disallowed(tok, dialect, strict=strict, placeholder=placeholder))
-            else:
-                out.append(tok)
-        elif dialect == "babelstone":
-            if is_op:
-                out.append(_strip_op_params(tok))
-            elif _IS_STROKE_CHAIN.match(tok) or _IS_CHISE_ENTITY.match(tok):
                 out.append(_handle_disallowed(tok, dialect, strict=strict, placeholder=placeholder))
             else:
                 out.append(tok)

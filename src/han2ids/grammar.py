@@ -40,7 +40,7 @@ def valid_ids(text: str) -> bool:
 def _is_leaf_token(index: int, char: str) -> bool:
     if index < 4 or operator_arity(char) is not None:
         return False
-    # Exclude dialect control prefixes such as <babel>, <zitools>.
+    # Exclude dialect control prefixes such as <zitools>.
     return not (len(char) > 2 and char[0] == "<" and char[-1] == ">")
 
 

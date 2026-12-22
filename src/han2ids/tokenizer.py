@@ -5,7 +5,7 @@ import re
 
 PAD, BOS, EOS, UNK = 0, 1, 2, 3
 SPECIALS = ["<pad>", "<bos>", "<eos>", "<unk>"]
-# A component no code point names, written between marks: BabelStone's number {53}, CHISE's entity
+# A component no code point names, written between marks: numeric {53}, CHISE's entity
 # &CDP-8964; and zi.tools' stroke chain #(-𠃌㇉). Each is one part of a sequence, as a character is.
 UNENCODED = re.compile(r"\{\d+\}|&[A-Za-z0-9+_-]+;|#\([^()]+\)")
 # Parameterized IDC operator bracket (e.g. ⿻[1:], ⿴[1], ⿻[,,_b]) used in yi-bai/ids / zi.tools.

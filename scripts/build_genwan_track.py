@@ -25,8 +25,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from benchmark.render import Face, render
-from scripts.build_babelstone_reranker import YIBAI_SHA256
 from scripts.train_v9 import char_split, load_yibai_lv1
+
+YIBAI_SHA256 = "51f78d7d84f52fd73e5bc155c2239b737c58ce627d446894a809f1a36547ae18"
 
 WEIGHTS = ["EL", "L", "R", "M", "SB"]
 N_CHARS = 1000
