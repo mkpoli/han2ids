@@ -64,18 +64,21 @@ letter = "A".."Z" | "a".."z" ;
 digit  = "0".."9" ;
 ```
 
-## 3. Standard Component Qualifier Namespaces
+## 3. Database-Backed Variant Identity (Beyond UCV)
 
-Qualifiers attach directly to any component leaf (`艹[ucv:152.2]`, `木[form:hookless,pos:L]`, `&X-00067;[var:2]`) and never collide with operator modifiers because operators and component leaves occupy distinct grammar positions:
+Unicode UCV only covers ~400 IRG print-unification rules and misses historical, woodblock, manuscript, calligraphic, and fine sub-stroke variants. In Atlas IDS, **external standards (`ucv`, `ivd`, `region`) are secondary metadata/relations on database entries, never the primary identity of a variant** (matching `ids-input/docs/custom-components.md`).
 
-| Namespace | Example | Backing database |
-| --- | --- | --- |
-| `ucv` | `艹[ucv:152.2]` | Unicode UCV rule & sub-form (`ids-input/data/ucv-forms.json.gz`) |
-| `form` | `木[form:hookless]` | Named component form (`ids-input/data/component-forms.tsv`, `custom-forms.tsv`) |
-| `pos` | `示[pos:L]`, `辶[pos:⿺0]` | Positional cut class (`han-compose` / `han-decompose` `(class, style, place)`) |
-| `region` | `骨[region:J]` | Regional printed design (`G`, `H`, `T`, `J`, `K`, `V`, `U`, `S`) |
-| `var` | `&X-00067;[var:2]` | Sub-variant index within a custom component entry |
-| `src` | `𬻌[src:R+0831]` | Compendium / IVD / Glyph Atlas attestation ID |
+Qualifiers attach directly to any component leaf (`木[f:03]`, `示[f:02,pos:L]`, `&X-00067;[f:02]`) and never collide with operator modifiers because operators and component leaves occupy distinct grammar positions:
+
+| Tier | Namespace | Example | Role & backing database |
+| --- | --- | --- | --- |
+| **Primary** | `f` / `form` | `木[f:03]`, `木[form:hookless]` | Open-ended, append-only component form ID from our own component atlas (`ids-input/data/component-forms.tsv`, `han-decompose` cuts) — covers any historical, regional, or sub-stroke variant regardless of UCV |
+| **Primary** | `&X-NNNNN;` | `&X-00067;`, `&X-00067;[f:02]` | Append-only custom component ledger (`ids-input/data/custom-ids.tsv`) for unencoded components |
+| **Primary** | `#(...)` | `#(-𠃌㇉)` | Inline stroke chain for novel or unlisted unencoded components |
+| **Structural** | `pos` | `示[pos:L]`, `辶[pos:⿺0]` | Positional cut class (`han-compose` / `han-decompose` `(class, style, place)`) |
+| **Micro-feature** | `stroke` / traits | `木[hook:0]`, `口[open:bottom]` | Composable sub-stroke / connection / hook traits finer than `zi.tools` lv0, usable directly or to index forms in the DB |
+| **Attestation** | `src` | `𬻌[src:R+0831]` | Direct reference to a Rare Character Compendium (`R+XXXX`) or Glyph Atlas sighting |
+| **Cross-ref (optional)** | `ucv`, `region` | `艹[ucv:152.2]`, `骨[region:J]` | Optional external cross-references when a form happens to align with an IRG UCV rule or regional standard |
 
 ## 4. Canonicalization Rules
 
@@ -95,11 +98,12 @@ Qualifiers attach directly to any component leaf (`艹[ucv:152.2]`, `木[form:ho
 ```python
 from han2ids.dialects import convert_dialect, validate_atlas_ids
 
-convert_dialect("⿱艹[ucv:152.2,pos:T]早", "atlas")    # "⿱艹[ucv:152.2,pos:T]早"
-convert_dialect("⿱艹[ucv:152.2,pos:T]早", "zitools")  # "⿱艹早"
-convert_dialect("⿰𤣩[form:hookless]里", "atlas")      # "⿰王[form:hookless]里"
+convert_dialect("⿱艹[f:02,pos:T]早", "atlas")       # "⿱艹[f:02,pos:T]早"
+convert_dialect("⿱艹[f:02,pos:T]早", "zitools")     # "⿱艹早"
+convert_dialect("⿰𤣩[form:hookless]里", "atlas")    # "⿰王[form:hookless]里"
+convert_dialect("⿰木[hook:0]日", "atlas")           # "⿰木[hook:0]日"
 
-ok, errors = validate_atlas_ids("⿱&X-00067;[var:2]灬")  # (True, [])
+ok, errors = validate_atlas_ids("⿱&X-00067;[f:02]灬")  # (True, [])
 ```
 
 ```sh
