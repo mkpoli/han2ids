@@ -66,6 +66,12 @@ def test_atlas_dialect_and_validator():
     assert convert_dialect("⿱丿⿹#(-𠃌㇉)一", "atlas") == "⿱丿⿹#(-𠃌㇉)一"
     assert convert_dialect("⿻[1:]亇⺕", "atlas") == "⿻[1:]亇⺕"
     assert convert_dialect("⿵門鄕\U000E0102", "atlas") == "⿵門鄕\U000E0102"
+    # Ultra-fine database-backed component qualifiers preserved in atlas, stripped on coarser dialects
+    assert convert_dialect("⿱艹[ucv:152.2,pos:T]早", "atlas") == "⿱艹[ucv:152.2,pos:T]早"
+    assert convert_dialect("⿰𤣩[form:hookless]里", "atlas") == "⿰王[form:hookless]里"
+    assert convert_dialect("⿱&X-00067;[var:2]灬", "atlas") == "⿱&X-00067;[var:2]灬"
+    assert convert_dialect("⿱艹[ucv:152.2,pos:T]早", "zitools") == "⿱艹早"
+    assert convert_dialect("⿱艹[ucv:152.2,pos:T]早", "unicode") == "⿱艹早"
     assert convert_dialect("⿰亻{53}", "atlas") == "⿰亻？"
     assert convert_dialect("⿰亻&CDP-8964;", "atlas") == "⿰亻？"
     assert convert_dialect("⿰亻&X-53;", "atlas") == "⿰亻？"
@@ -74,10 +80,17 @@ def test_atlas_dialect_and_validator():
     with pytest.raises(ValueError):
         convert_dialect("⿰亻&CDP-8964;", "atlas", strict=True)
 
-    for good in ("⿱&X-00067;灬", "⿻[1:]亅⿱⿻𠃊一八", "⿱丿⿹#(-𠃌㇉)一", "⿵門鄕\U000E0102"):
+    for good in (
+        "⿱&X-00067;灬",
+        "⿱&X-00067;[var:2]灬",
+        "⿱艹[ucv:152.2,pos:T]早",
+        "⿻[1:]亅⿱⿻𠃊一八",
+        "⿱丿⿹#(-𠃌㇉)一",
+        "⿵門鄕\U000E0102",
+    ):
         ok, errs = validate_atlas_ids(good)
         assert ok and not errs, (good, errs)
 
-    for bad in ("", "⿰亻{53}", "⿰亻&CDP-8964;", "⿰亻&X-53;", "⿰亻？", "⿰木", "⿰\U000E0100木木", "⿰[1:]木木"):
+    for bad in ("", "⿰亻{53}", "⿰亻&CDP-8964;", "⿰亻&X-53;", "⿰亻？", "⿰木", "⿰\U000E0100木木", "⿰[1:]木木", "⿱艹[bad]早"):
         ok, errs = validate_atlas_ids(bad)
         assert not ok and errs, (bad, errs)

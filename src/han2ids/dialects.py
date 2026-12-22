@@ -11,7 +11,7 @@ import re
 
 from .forms import unify
 from .grammar import operator_arity, valid_ids
-from .tokenizer import selector, split
+from .tokenizer import COMP_QUAL, selector, split
 
 DIALECTS = ("raw", "unified", "unicode", "zitools", "chise", "atlas")
 
@@ -21,6 +21,14 @@ _IS_CHISE_ENTITY = re.compile(r"^&[A-Za-z0-9+_-]+;$")
 _IS_ATLAS_ENTITY = re.compile(r"^&X-\d{5};$")
 _IS_BRACE_REF = re.compile(r"^\{[^{}]+\}$")
 _VALID_MODIFIER = re.compile(r"^[⿴⿵⿶⿷⿼⿻㇯]\[[0-9:,._xabcdlr|-]+\]$")
+
+
+def _split_comp_qual(token: str) -> tuple[str, str]:
+    """Split an optional trailing database variant qualifier ``[ns:val,...]`` from a component token."""
+    m = _BRACKET_SUFFIX.search(token)
+    if m and operator_arity(token) is None and COMP_QUAL.fullmatch(m.group()):
+        return token[:m.start()], m.group()
+    return token, ""
 
 # CJK Radical Supplement and variant tokens that have zero occurrences in
 # yi-bai/ids lv1 mapped to their attested yi-bai/ids lv1 canonical component tokens.
@@ -103,21 +111,27 @@ def convert_dialect(
         out: list[str] = []
         for tok in split(ids):
             is_op = operator_arity(tok) is not None
-            if is_op or _IS_STROKE_CHAIN.match(tok) or _IS_ATLAS_ENTITY.match(tok):
+            if is_op:
                 out.append(tok)
-            elif _IS_CHISE_ENTITY.match(tok) or _IS_BRACE_REF.match(tok):
+                continue
+            head, qual = _split_comp_qual(tok)
+            if _IS_STROKE_CHAIN.match(head) or _IS_ATLAS_ENTITY.match(head):
+                out.append(head + qual)
+            elif _IS_CHISE_ENTITY.match(head) or _IS_BRACE_REF.match(head):
                 out.append(_handle_disallowed(tok, dialect, strict=strict, placeholder=placeholder))
-            elif len(tok) > 1 and selector(tok[-1]):
-                base_char, sel = tok[0], tok[1:]
-                out.append(ZITOOLS_CANONICAL_COMPONENTS.get(base_char, base_char) + sel)
+            elif len(head) > 1 and selector(head[-1]):
+                base_char, sel = head[0], head[1:]
+                out.append(ZITOOLS_CANONICAL_COMPONENTS.get(base_char, base_char) + sel + qual)
             else:
-                out.append(ZITOOLS_CANONICAL_COMPONENTS.get(tok, tok))
+                out.append(ZITOOLS_CANONICAL_COMPONENTS.get(head, head) + qual)
         return "".join(out)
 
     base = unify(ids)
     out = []
     for tok in split(base):
         is_op = operator_arity(tok) is not None
+        if not is_op:
+            tok, _ = _split_comp_qual(tok)
         if dialect == "zitools":
             if is_op or _IS_STROKE_CHAIN.match(tok):
                 out.append(tok)
@@ -161,12 +175,16 @@ def validate_atlas_ids(text: str) -> tuple[bool, list[str]]:
         if operator_arity(tok) is not None:
             if "[" in tok and not _VALID_MODIFIER.match(tok):
                 errors.append(f"invalid operator modifier {tok!r}")
-        elif _IS_STROKE_CHAIN.match(tok) or _IS_ATLAS_ENTITY.match(tok):
             continue
-        elif _IS_BRACE_REF.match(tok):
+        head, _qual = _split_comp_qual(tok)
+        if _IS_STROKE_CHAIN.match(head) or _IS_ATLAS_ENTITY.match(head):
+            continue
+        if _IS_BRACE_REF.match(head):
             errors.append(f"disallowed brace reference {tok!r}")
-        elif _IS_CHISE_ENTITY.match(tok):
+        elif _IS_CHISE_ENTITY.match(head):
             errors.append(f"disallowed non-Atlas entity {tok!r}")
-        elif tok == "？" or tok == "?":
+        elif head in ("？", "?"):
             errors.append(f"disallowed placeholder {tok!r}")
+        elif "[" in head or "]" in head:
+            errors.append(f"invalid component qualifier {tok!r}")
     return not errors, errors
