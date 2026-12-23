@@ -10,7 +10,7 @@ The row groups identify the reference convention. Normalization, decoder setting
 | --- | --- |
 | han2ids v0.6 | Six [v0.6](../../LEADERBOARD.md#han2ids-v06) runs with five beams on one padded view. Both references and predictions use [unified forms](../../../src/han2ids/forms.py). |
 | han2ids v0.7 through v0.10 | Five beams, unified readings, up to 24 tokens. The v0.8 and v0.9 columns use the clean checkpoints. |
-| han2ids v0.11 through v0.15 | Seven zi.tools tracks, five book-crop tracks and the GenWan track each. On the zi.tools tracks, v0.12 through v0.15 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 and v0.15 columns use the soup checkpoints. |
+| han2ids v0.11 through v0.15 | Seven zi.tools tracks, seven book-crop tracks and the GenWan track each. On the zi.tools tracks, v0.12 through v0.15 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 and v0.15 columns use the soup checkpoints. |
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
 | ids-ocr vitnest2 | Scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
 | ids-ocr v1.1-1221 and v1.1-1222 | Single-view grammar-constrained beam 5 on [`Kushim-Jiang/ids-ocr`](https://huggingface.co/Kushim-Jiang/ids-ocr) tags `v1.1-1221` (clean) and `v1.1-1222` (in-domain Hanzihai 20k fit). Scored by strict match against the track reference(s); Extension J and public code charts are in its training inventory. |
@@ -48,14 +48,18 @@ The labels follow a normalized e-text, while the print often uses a variant form
 
 The track renders 1,000 characters in each of the five weights of [源雲明體 (GenWan Serif) 2.100](https://github.com/ButTaiwan/genwan-font), 5,000 images, with the [track script](../../../scripts/build_genwan_track.py). The font redraws Source Han Serif with outlines that imitate ink spreading on letterpress paper. Training includes Noto Serif CJK renders of the same base design, so the characters come only from the han2ids held-out test split. Scoring follows the book-crop tracks, and the v0.6 column is omitted. The only reference for 弓 is a BabelStone placeholder sequence, so its five images count as misses for every reader.
 
+## Chujianbo Tongjia Huishi crops
+
+The 3,391 scorable crops (from 3,399 total headword crops; seven CJK Extension J characters without BabelStone or yi-bai lv1 references and one non-Han symbol `◑` are excluded) come from 《楚简帛通假汇释》, covering 1,967 single Unicode characters and 1,424 unencoded IDS entries (`chujianbo-unencoded`), with 133 alternate forms. As on the other book-crop tracks, han2ids, IDScribe, PP-OCRv6, ids-ocr v1.1 and OpenGlyph-Omni use strict match against any reference (BabelStone, zi.tools or alternate), and vitnest2 uses `vs_ids`.
+
 ## Sources and reproduction
 
-The project’s December 2026 aggregate snapshots cover 21 tracks and 39,267 image entries. The [han2ids summary](han2ids.json) records counts and versions. The [external summary](competitors.json) references tracks by name and omits per-run counts.
+The project’s December 2026 aggregate snapshots cover 23 tracks and 44,082 image entries. The [han2ids summary](han2ids.json) records counts and versions. The [external summary](competitors.json) references tracks by name and omits per-run counts.
 
 | Snapshot | SHA-256 |
 | --- | --- |
-| han2ids | `b502832aa68acacd95095746e7d743fe78bc8e2fb17e9d57d150f08c353a6951` |
-| External readers | `81b1f25640fa8eb8ce598babf01a437f3c97fcc67922a129c0e9ec5837f51cff` |
+| han2ids | `c7c73cec4a279f8d82cffaa228d3ce6ff31e3c29b80c48d955147cf950205bfb` |
+| External readers | `b1a7fb5ca5c880146da0b0b2da2adeeff06d63d786a015d146491706155606a2` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 

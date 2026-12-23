@@ -93,6 +93,14 @@
     "genwan-ink": {
       "exact": 95.68,
       "top5": 96.38
+    },
+    "chujianbo-crops": {
+      "exact": 79.09,
+      "top5": 84.69
+    },
+    "chujianbo-unencoded": {
+      "exact": 59.76,
+      "top5": 69.45
     }
   },
   "fang_ppocrv6": {
@@ -189,6 +197,14 @@
     "genwan-ink": {
       "exact": 83.3,
       "top5": 85.32
+    },
+    "chujianbo-crops": {
+      "exact": 73.84,
+      "top5": 79.86
+    },
+    "chujianbo-unencoded": {
+      "exact": 58.5,
+      "top5": 65.59
     }
   },
   "vitnest2": {
@@ -233,6 +249,14 @@
     "genwan-ink": {
       "exact": 80.68,
       "top5": 84.7
+    },
+    "chujianbo-crops": {
+      "exact": 66.35,
+      "top5": 76.82
+    },
+    "chujianbo-unencoded": {
+      "exact": 50.91,
+      "top5": 65.8
     }
   },
   "openglyph-omni": {
@@ -319,6 +343,14 @@
     "genwan-ink": {
       "exact": 84.08,
       "top5": 84.08
+    },
+    "chujianbo-crops": {
+      "exact": 59.98,
+      "top5": 59.98
+    },
+    "chujianbo-unencoded": {
+      "exact": 43.26,
+      "top5": 43.26
     }
   },
   "ids-ocr-v1.1-1221": {
@@ -405,6 +437,14 @@
     "scan-camera-stress": {
       "exact": 66.17,
       "top5": 68.33
+    },
+    "chujianbo-crops": {
+      "exact": 81.48,
+      "top5": 86.88
+    },
+    "chujianbo-unencoded": {
+      "exact": 64.19,
+      "top5": 73.38
     }
   },
   "ids-ocr-v1.1-1222": {
@@ -491,6 +531,14 @@
     "scan-camera-stress": {
       "exact": 57.5,
       "top5": 63.17
+    },
+    "chujianbo-crops": {
+      "exact": 60.63,
+      "top5": 73.02
+    },
+    "chujianbo-unencoded": {
+      "exact": 41.85,
+      "top5": 54.0
     }
   }
 }

@@ -91,6 +91,18 @@
       "dialect": "zitools"
     },
     {
+      "name": "chujianbo-crops",
+      "group": "Real-World Evidence Cuts",
+      "n": 3391,
+      "dialect": "zitools"
+    },
+    {
+      "name": "chujianbo-unencoded",
+      "group": "Real-World Evidence Cuts",
+      "n": 1424,
+      "dialect": "zitools"
+    },
+    {
       "name": "gongkui-woodblock",
       "group": "Real-World Evidence Cuts",
       "n": 4339,
@@ -419,6 +431,16 @@
         "n": 5000,
         "exact": 93.86,
         "top5": 96.92
+      },
+      "chujianbo-crops": {
+        "n": 3391,
+        "exact": 66.26,
+        "top5": 76.17
+      },
+      "chujianbo-unencoded": {
+        "n": 1424,
+        "exact": 44.73,
+        "top5": 56.11
       }
     },
     "v0.8-clean": {
@@ -644,6 +666,16 @@
         "n": 5000,
         "exact": 93.4,
         "top5": 96.22
+      },
+      "chujianbo-crops": {
+        "n": 3391,
+        "exact": 71.19,
+        "top5": 80.21
+      },
+      "chujianbo-unencoded": {
+        "n": 1424,
+        "exact": 53.02,
+        "top5": 63.97
       }
     },
     "v0.9-clean": {
@@ -869,6 +901,16 @@
         "n": 5000,
         "exact": 93.56,
         "top5": 96.0
+      },
+      "chujianbo-crops": {
+        "n": 3391,
+        "exact": 75.49,
+        "top5": 83.9
+      },
+      "chujianbo-unencoded": {
+        "n": 1424,
+        "exact": 54.28,
+        "top5": 66.85
       }
     },
     "v0.10": {
@@ -1094,6 +1136,16 @@
         "n": 5000,
         "exact": 93.52,
         "top5": 96.04
+      },
+      "chujianbo-crops": {
+        "n": 3391,
+        "exact": 77.79,
+        "top5": 84.9
+      },
+      "chujianbo-unencoded": {
+        "n": 1424,
+        "exact": 56.25,
+        "top5": 67.98
       }
     },
     "v0.11-zitools": {
@@ -1161,6 +1213,16 @@
         "n": 5000,
         "exact": 93.58,
         "top5": 95.72
+      },
+      "chujianbo-crops": {
+        "n": 3391,
+        "exact": 78.83,
+        "top5": 85.14
+      },
+      "chujianbo-unencoded": {
+        "n": 1424,
+        "exact": 57.72,
+        "top5": 68.05
       }
     },
     "v0.12-zitools": {
@@ -1235,6 +1297,16 @@
         "n": 5000,
         "exact": 93.18,
         "top5": 95.96
+      },
+      "chujianbo-crops": {
+        "n": 3391,
+        "exact": 78.65,
+        "top5": 84.49
+      },
+      "chujianbo-unencoded": {
+        "n": 1424,
+        "exact": 57.23,
+        "top5": 66.99
       }
     },
     "v0.13-zitools": {
@@ -1309,6 +1381,16 @@
         "n": 5000,
         "exact": 94.8,
         "top5": 97.96
+      },
+      "chujianbo-crops": {
+        "n": 3391,
+        "exact": 79.89,
+        "top5": 86.58
+      },
+      "chujianbo-unencoded": {
+        "n": 1424,
+        "exact": 59.55,
+        "top5": 71.35
       }
     },
     "v0.14-zitools": {
@@ -1383,6 +1465,16 @@
         "n": 5000,
         "exact": 95.7,
         "top5": 97.96
+      },
+      "chujianbo-crops": {
+        "n": 3391,
+        "exact": 81.51,
+        "top5": 87.73
+      },
+      "chujianbo-unencoded": {
+        "n": 1424,
+        "exact": 62.22,
+        "top5": 73.67
       }
     },
     "v0.15-zitools": {
@@ -1457,6 +1549,16 @@
         "n": 5000,
         "exact": 95.82,
         "top5": 97.94
+      },
+      "chujianbo-crops": {
+        "n": 3391,
+        "exact": 80.95,
+        "top5": 87.41
+      },
+      "chujianbo-unencoded": {
+        "n": 1424,
+        "exact": 61.45,
+        "top5": 73.17
       }
     }
   }
