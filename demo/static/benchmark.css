@@ -850,6 +850,16 @@
   opacity: 0.4;
 }
 
+.coverage-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm) var(--ui-space-md);
+}
+
+#coverage[data-view='bars'] :is(.matrix-scroll, .matrix-meta > :not(a)) {
+  display: none;
+}
+
 .set-pick {
   display: flex;
   flex-wrap: wrap;

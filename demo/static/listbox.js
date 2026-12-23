@@ -1,7 +1,5 @@
 /** A single-select dropdown built on the ui-select-menu markup. */
 export function createListbox({ button, list, value, onChange }) {
-  let options = [];
-
   const optionNodes = () => [...list.children];
   const close = (refocus = false) => {
     list.hidden = true;
@@ -9,11 +7,12 @@ export function createListbox({ button, list, value, onChange }) {
     if (refocus) button.focus();
   };
   const open = () => {
+    if (!list.children.length) return;
     list.hidden = false;
     button.setAttribute('aria-expanded', 'true');
     const selected = list.querySelector('[aria-selected="true"]') ?? list.firstElementChild;
-    selected?.focus({ preventScroll: true });
-    if (selected) list.scrollTop = selected.offsetTop - (list.clientHeight - selected.offsetHeight) / 2;
+    list.scrollTop = selected.offsetTop - (list.clientHeight - selected.offsetHeight) / 2;
+    selected.focus();
   };
   const choose = node => {
     if (!node) return;
@@ -55,8 +54,8 @@ export function createListbox({ button, list, value, onChange }) {
   });
 
   return {
-    update(nextOptions, selected) {
-      options = nextOptions;
+    update(options, selected) {
+      if (!list.hidden) close(list.contains(document.activeElement));
       value.textContent = options.find(option => option.value === selected)?.label ?? '';
       list.replaceChildren(...options.map(option => {
         const node = document.createElement('li');

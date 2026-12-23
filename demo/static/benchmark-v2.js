@@ -19,7 +19,7 @@ const els = {
   search: document.querySelector('#board-search'),
 };
 let data = null;
-let measure = MEASURES[0];
+let measure = new URLSearchParams(location.search).get('measure') === 'top5' ? 'top5' : 'exact';
 let showFolded = false;
 
 const board = document.querySelector('#board');
@@ -43,6 +43,7 @@ let chartMode = 'bars';
 let searchQuery = '';
 let highlightedModel = null;
 let selectedSet = params.get('set') ?? 'chujianbo-crops';
+let coverageView = params.has('set') ? 'bars' : 'table';
 
 // Two-way sort state for the Benchmark coverage matrix:
 // kind: 'default' | 'reader' | 'images' | 'track'
@@ -761,6 +762,7 @@ function renderMeasures() {
     const input = element('input', { type: 'radio', name: 'measure', value: key, checked: key === measure });
     input.addEventListener('change', () => {
       measure = key;
+      updateCoverageUrl();
       renderTracks();
     });
     return element('label', { className: 'ui-segment' }, [
@@ -886,7 +888,6 @@ function handleMatrixSort(table, button) {
   } else {
     matrixSort = { kind, id, dir: 'descending' };
   }
-  if (kind === 'track') selectSet(id);
   applyMatrixSortInPlace(table, button.dataset.sortLabel || button.textContent.trim());
 }
 
@@ -903,15 +904,43 @@ const setPicker = createListbox({
 
 function selectSet(id) {
   selectedSet = id;
-  const url = new URL(location.href);
-  url.searchParams.set('set', id);
-  history.replaceState(history.state, '', url);
+  updateCoverageUrl();
   renderSet();
 }
+
+/** The address names a set only while its ranking is shown, and a measure only when it is top 5. */
+function updateCoverageUrl() {
+  const url = new URL(location.href);
+  if (coverageView === 'bars') url.searchParams.set('set', selectedSet);
+  else url.searchParams.delete('set');
+  if (measure === 'top5') url.searchParams.set('measure', measure);
+  else url.searchParams.delete('measure');
+  history.replaceState(history.state, '', url);
+}
+
+const coverageSection = document.querySelector('#coverage');
+const coverageViews = document.querySelector('#coverage-view');
+
+function showCoverageView() {
+  coverageSection.dataset.view = coverageView;
+  document.querySelector('#set-panel').hidden = coverageView !== 'bars';
+}
+
+coverageViews.querySelector(`[value="${coverageView}"]`).checked = true;
+coverageViews.addEventListener('change', event => {
+  coverageView = event.target.value;
+  updateCoverageUrl();
+  showCoverageView();
+});
+showCoverageView();
 
 function renderSet() {
   const tracks = publicTracks();
   const track = tracks.find(({ id }) => id === selectedSet) ?? tracks[0];
+  if (track.id !== selectedSet) {
+    selectedSet = track.id;
+    updateCoverageUrl();
+  }
   const entries = data.readers
     .filter(reader => Object.hasOwn(track.rows, reader.id))
     .map(reader => ({

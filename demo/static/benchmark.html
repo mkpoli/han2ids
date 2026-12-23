@@ -167,11 +167,24 @@
     <section class="bench-archive" id="coverage" aria-labelledby="coverage-heading">
       <div class="bench-controls">
         <h2 id="coverage-heading" data-i18n="bench.coverage">Benchmark coverage</h2>
-        <fieldset class="ui-segmented bench-measures" id="measures">
-          <legend class="ui-visually-hidden" data-i18n="bench.measure">Measure</legend>
-        </fieldset>
+        <div class="coverage-switches">
+          <fieldset class="ui-segmented bench-measures" id="coverage-view">
+            <legend class="ui-visually-hidden" data-i18n="bench.coverage">Benchmark coverage</legend>
+            <label class="ui-segment">
+              <input type="radio" name="coverage-view" value="table" checked>
+              <span class="ui-segment-face" data-i18n="bench.table">Table</span>
+            </label>
+            <label class="ui-segment">
+              <input type="radio" name="coverage-view" value="bars">
+              <span class="ui-segment-face" data-i18n="bench.chart.bars">Bars</span>
+            </label>
+          </fieldset>
+          <fieldset class="ui-segmented bench-measures" id="measures">
+            <legend class="ui-visually-hidden" data-i18n="bench.measure">Measure</legend>
+          </fieldset>
+        </div>
       </div>
-      <div class="viz-panel" id="set-panel">
+      <div class="viz-panel" id="set-panel" hidden>
         <div class="viz-head">
           <div class="set-pick">
             <div class="ui-select-menu" id="set-menu">
