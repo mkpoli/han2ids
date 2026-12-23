@@ -14,14 +14,16 @@ EXTERNAL = {
     "fang_ppocrv6": ("PP-OCRv6", "fang718", "PP-OCRv6 Hanzi IDS (fang718)"),
     "vitnest2": ("vitnest2", "vs_ids", "ids-ocr vitnest2 (Kushim-Jiang, vs_ids)"),
     "ids-ocr-v1.1-1221": ("ids-ocr", "v1.1-1221", "ids-ocr v1.1-1221 (Kushim-Jiang, clean)"),
-    "ids-ocr-v1.1-1222": ("ids-ocr", "v1.1-1222", "ids-ocr v1.1-1222 (Kushim-Jiang, Hanzihai fit)"),
+    "ids-ocr-v1.1-1222": ("ids-ocr", "v1.1-1222", "ids-ocr v1.1-1222 (Kushim-Jiang, clean v6)"),
+    "ids-ocr-v1.1-1223": ("ids-ocr", "v1.1-1223", "ids-ocr v1.1-1223 (Kushim-Jiang, handwriting and general)"),
+    "ids-ocr-v1.1-1223-hand": ("ids-ocr", "v1.1-1223-hand", "ids-ocr v1.1-1223-hand (Kushim-Jiang, handwriting)"),
     "openglyph-omni": ("OpenGlyph-Omni", "Long20k", "OpenGlyph-Omni (Long20k)"),
     "chise-ovisocr3": ("CHISE", "OvisOCR3", "CHISE ids-recognizer hybrid with OvisOCR3"),
     "claude-opus-5-5": ("Opus 5.5", "Claude", "Claude Opus 5.5"),
     "deepseek-v4.1-flash-1214": ("DeepSeek-V4.1", "Flash-1214", "DeepSeek-V4.1-Flash-1214"),
 }
-EXPOSED_EXTERNAL = frozenset({"ids-ocr-v1.1-1221", "ids-ocr-v1.1-1222"})
-FOLDED_EXTERNAL = frozenset({"ids-ocr-v1.1-1222"})
+EXPOSED_EXTERNAL = frozenset({"ids-ocr-v1.1-1221", "ids-ocr-v1.1-1222", "ids-ocr-v1.1-1223", "ids-ocr-v1.1-1223-hand"})
+FOLDED_EXTERNAL = EXPOSED_EXTERNAL - {"ids-ocr-v1.1-1223"}
 
 
 def unique(pairs):

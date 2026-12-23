@@ -58,6 +58,8 @@ METRICS = {
 EXPOSED_MODELS = frozenset({
     "ids-ocr v1.1-1221 (Kushim-Jiang)",
     "ids-ocr v1.1-1222 (Kushim-Jiang)",
+    "ids-ocr v1.1-1223 (Kushim-Jiang)",
+    "ids-ocr v1.1-1223-hand (Kushim-Jiang)",
 })
 
 

@@ -125,13 +125,33 @@
       "group": "external",
       "method": "unknown",
       "overlap": true,
-      "folded": false
+      "folded": true
     },
     {
       "id": "ids-ocr-v1.1-1222",
       "label": "ids-ocr",
       "detail": "v1.1-1222",
-      "name": "ids-ocr v1.1-1222 (Kushim-Jiang, Hanzihai fit)",
+      "name": "ids-ocr v1.1-1222 (Kushim-Jiang, clean v6)",
+      "group": "external",
+      "method": "unknown",
+      "overlap": true,
+      "folded": true
+    },
+    {
+      "id": "ids-ocr-v1.1-1223",
+      "label": "ids-ocr",
+      "detail": "v1.1-1223",
+      "name": "ids-ocr v1.1-1223 (Kushim-Jiang, handwriting and general)",
+      "group": "external",
+      "method": "unknown",
+      "overlap": true,
+      "folded": false
+    },
+    {
+      "id": "ids-ocr-v1.1-1223-hand",
+      "label": "ids-ocr",
+      "detail": "v1.1-1223-hand",
+      "name": "ids-ocr v1.1-1223-hand (Kushim-Jiang, handwriting)",
       "group": "external",
       "method": "unknown",
       "overlap": true,
@@ -237,8 +257,16 @@
           "top5": 86.99
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 73.98,
-          "top5": 81.78
+          "exact": 80.86,
+          "top5": 87.36
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 84.01,
+          "top5": 86.8
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 83.83,
+          "top5": 86.99
         },
         "openglyph-omni": {
           "exact": 67.29,
@@ -312,8 +340,16 @@
           "top5": 72.7
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 56.2,
-          "top5": 66.2
+          "exact": 64.3,
+          "top5": 72.1
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 67.2,
+          "top5": 72.3
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 67.5,
+          "top5": 72.4
         },
         "openglyph-omni": {
           "exact": 74.9,
@@ -387,8 +423,16 @@
           "top5": 67.67
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 51.67,
-          "top5": 62.67
+          "exact": 59.67,
+          "top5": 66.67
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 64.0,
+          "top5": 66.67
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 64.33,
+          "top5": 66.67
         },
         "openglyph-omni": {
           "exact": 74.33,
@@ -458,8 +502,16 @@
           "top5": 9.33
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 4.0,
-          "top5": 5.33
+          "exact": 6.33,
+          "top5": 8.33
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 6.0,
+          "top5": 8.67
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 5.33,
+          "top5": 8.33
         },
         "openglyph-omni": {
           "exact": 5.33,
@@ -529,8 +581,16 @@
           "top5": 28.0
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 13.33,
-          "top5": 15.67
+          "exact": 21.67,
+          "top5": 27.33
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 22.67,
+          "top5": 29.33
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 21.33,
+          "top5": 28.33
         },
         "openglyph-omni": {
           "exact": 19.33,
@@ -596,8 +656,16 @@
           "top5": 40.74
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 20.83,
-          "top5": 27.78
+          "exact": 30.09,
+          "top5": 39.81
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 35.19,
+          "top5": 46.3
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 34.72,
+          "top5": 45.83
         },
         "openglyph-omni": {
           "exact": 25.46,
@@ -667,8 +735,16 @@
           "top5": 33.3
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 17.3,
-          "top5": 23.2
+          "exact": 24.0,
+          "top5": 32.1
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 34.3,
+          "top5": 43.4
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 32.6,
+          "top5": 42.3
         },
         "openglyph-omni": {
           "exact": 23.3,
@@ -734,8 +810,16 @@
           "top5": 94.19
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 71.12,
-          "top5": 81.75
+          "exact": 88.68,
+          "top5": 93.83
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 91.02,
+          "top5": 94.09
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 90.54,
+          "top5": 94.0
         },
         "openglyph-omni": {
           "exact": 72.26,
@@ -801,8 +885,16 @@
           "top5": 75.94
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 49.84,
-          "top5": 60.16
+          "exact": 66.09,
+          "top5": 75.0
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 67.66,
+          "top5": 75.0
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 66.25,
+          "top5": 74.84
         },
         "openglyph-omni": {
           "exact": 52.5,
@@ -868,8 +960,16 @@
           "top5": 92.58
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 64.32,
-          "top5": 76.58
+          "exact": 85.54,
+          "top5": 91.78
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 86.78,
+          "top5": 92.8
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 87.0,
+          "top5": 92.58
         },
         "openglyph-omni": {
           "exact": 66.52,
@@ -935,8 +1035,16 @@
           "top5": 86.88
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 60.63,
-          "top5": 73.02
+          "exact": 79.18,
+          "top5": 86.64
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 80.65,
+          "top5": 86.76
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 80.74,
+          "top5": 86.7
         },
         "openglyph-omni": {
           "exact": 59.98,
@@ -1002,8 +1110,16 @@
           "top5": 73.38
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 41.85,
-          "top5": 54.0
+          "exact": 61.59,
+          "top5": 72.82
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 62.5,
+          "top5": 73.03
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 62.64,
+          "top5": 72.96
         },
         "openglyph-omni": {
           "exact": 43.26,
@@ -1069,8 +1185,16 @@
           "top5": 74.19
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 32.93,
-          "top5": 45.93
+          "exact": 53.22,
+          "top5": 69.21
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 68.93,
+          "top5": 80.85
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 70.04,
+          "top5": 81.54
         },
         "openglyph-omni": {
           "exact": 39.39,
@@ -1136,8 +1260,16 @@
           "top5": 60.99
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 18.47,
-          "top5": 28.44
+          "exact": 37.14,
+          "top5": 54.79
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 73.02,
+          "top5": 84.29
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 72.98,
+          "top5": 84.36
         },
         "openglyph-omni": {
           "exact": 31.13,
@@ -1203,8 +1335,16 @@
           "top5": 96.6
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 87.6,
-          "top5": 93.62
+          "exact": 93.84,
+          "top5": 96.48
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 95.42,
+          "top5": 96.56
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 95.4,
+          "top5": 96.58
         },
         "openglyph-omni": {
           "exact": 84.08,
@@ -1250,8 +1390,16 @@
           "top5": 77.72
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 61.24,
-          "top5": 69.24
+          "exact": 69.74,
+          "top5": 76.54
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 75.78,
+          "top5": 79.5
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 76.04,
+          "top5": 79.62
         },
         "openglyph-omni": {
           "exact": 69.42,
@@ -1297,8 +1445,16 @@
           "top5": 82.59
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 67.51,
-          "top5": 75.99
+          "exact": 76.89,
+          "top5": 82.38
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 79.84,
+          "top5": 82.28
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 79.84,
+          "top5": 82.23
         },
         "openglyph-omni": {
           "exact": 73.47,
@@ -1340,8 +1496,16 @@
           "top5": 73.54
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 48.46,
-          "top5": 55.71
+          "exact": 60.25,
+          "top5": 69.29
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 74.0,
+          "top5": 79.38
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 75.12,
+          "top5": 79.88
         },
         "openglyph-omni": {
           "exact": 68.29,
@@ -1383,8 +1547,16 @@
           "top5": 24.62
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 5.43,
-          "top5": 9.09
+          "exact": 14.52,
+          "top5": 21.21
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 30.3,
+          "top5": 39.9
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 29.42,
+          "top5": 39.77
         },
         "openglyph-omni": {
           "exact": 4.67,
@@ -1426,8 +1598,16 @@
           "top5": 13.51
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 2.52,
-          "top5": 3.96
+          "exact": 6.67,
+          "top5": 10.81
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 19.1,
+          "top5": 26.31
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 17.48,
+          "top5": 25.59
         },
         "openglyph-omni": {
           "exact": 6.31,
@@ -1469,8 +1649,16 @@
           "top5": 84.03
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 42.65,
-          "top5": 57.56
+          "exact": 73.11,
+          "top5": 82.35
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 82.14,
+          "top5": 84.87
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 81.72,
+          "top5": 84.87
         },
         "openglyph-omni": {
           "exact": 47.27,
@@ -1512,8 +1700,16 @@
           "top5": 5.3
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 0.6,
-          "top5": 1.7
+          "exact": 1.7,
+          "top5": 3.6
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 60.9,
+          "top5": 74.6
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 62.8,
+          "top5": 76.8
         },
         "openglyph-omni": {
           "exact": 3.1,
@@ -1555,8 +1751,16 @@
           "top5": 68.33
         },
         "ids-ocr-v1.1-1222": {
-          "exact": 57.5,
-          "top5": 63.17
+          "exact": 64.5,
+          "top5": 68.67
+        },
+        "ids-ocr-v1.1-1223": {
+          "exact": 66.0,
+          "top5": 68.33
+        },
+        "ids-ocr-v1.1-1223-hand": {
+          "exact": 65.5,
+          "top5": 68.5
         },
         "openglyph-omni": {
           "exact": 66.67,

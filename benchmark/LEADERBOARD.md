@@ -24,8 +24,10 @@
 | 10 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 72.07% | 72.07% | 59.57% |
 | 11 | [Claude Opus 5.5](entries/claude-opus-5-5.jsonl) | 48.83% | 47.92% | 42.84% |
 | 12 | [DeepSeek-V4.1-Flash-1214](entries/deepseek-v4.1-flash-1214.jsonl) | 42.45% | 41.54% | 38.28% |
+| — | [ids-ocr v1.1-1223 (Kushim-Jiang)](entries/ids-ocr-v11-1223.jsonl) *(trained on test characters)* | 84.18% | 84.18% | 70.51% |
+| — | [ids-ocr v1.1-1223-hand (Kushim-Jiang)](entries/ids-ocr-v11-1223-hand.jsonl) *(trained on test characters)* | 84.18% | 84.18% | 70.51% |
 | — | [ids-ocr v1.1-1221 (Kushim-Jiang)](entries/ids-ocr-v11-1221.jsonl) *(trained on test characters)* | 83.40% | 83.40% | 69.34% |
-| — | [ids-ocr v1.1-1222 (Kushim-Jiang)](entries/ids-ocr-v11-1222.jsonl) *(trained on test characters)* | 74.41% | 74.22% | 63.15% |
+| — | [ids-ocr v1.1-1222 (Kushim-Jiang)](entries/ids-ocr-v11-1222.jsonl) *(trained on test characters)* | 80.47% | 80.27% | 67.45% |
 
 <details>
 <summary>BabelStone v1</summary>
@@ -44,8 +46,10 @@
 | 10 | [PP-OCRv6 Hanzi IDS (fang718)](results/candidates/runs/candidates-glyphstudio/predictions.jsonl) | 59.57% | 60.35% | 63.48% | 76.11% | 80.39% |
 | 11 | [Claude Opus 5.5](entries/claude-opus-5-5.jsonl) | 42.84% | 42.84% | 42.84% | 64.01% | 72.39% |
 | 12 | [DeepSeek-V4.1-Flash-1214](entries/deepseek-v4.1-flash-1214.jsonl) | 38.28% | 38.67% | 38.28% | 62.03% | 72.01% |
+| — | [ids-ocr v1.1-1223 (Kushim-Jiang)](entries/ids-ocr-v11-1223.jsonl) *(trained on test characters)* | 70.51% | 70.90% | 76.24% | 83.59% | 86.62% |
+| — | [ids-ocr v1.1-1223-hand (Kushim-Jiang)](entries/ids-ocr-v11-1223-hand.jsonl) *(trained on test characters)* | 70.51% | 70.90% | 75.59% | 83.59% | 86.62% |
 | — | [ids-ocr v1.1-1221 (Kushim-Jiang)](entries/ids-ocr-v11-1221.jsonl) *(trained on test characters)* | 69.34% | 69.73% | 76.24% | 83.19% | 86.27% |
-| — | [ids-ocr v1.1-1222 (Kushim-Jiang)](entries/ids-ocr-v11-1222.jsonl) *(trained on test characters)* | 63.15% | 64.13% | 69.60% | 78.01% | 81.95% |
+| — | [ids-ocr v1.1-1222 (Kushim-Jiang)](entries/ids-ocr-v11-1222.jsonl) *(trained on test characters)* | 67.45% | 67.84% | 75.98% | 81.56% | 85.11% |
 
 </details>
 
@@ -63,8 +67,10 @@
 | 8 | [han2ids v0.7](entries/styles/han2ids-v07.jsonl) | 92.57% | 77.41% | 91.83% |
 | 9 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 86.33% | 85.81% | 70.73% |
 | 10 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 83.66% | 80.98% | 72.07% |
+| — | [ids-ocr v1.1-1223-hand (Kushim-Jiang)](entries/styles/ids-ocr-v11-1223-hand.jsonl) *(trained on test characters)* | 97.03% | 96.81% | 79.64% |
+| — | [ids-ocr v1.1-1223 (Kushim-Jiang)](entries/styles/ids-ocr-v11-1223.jsonl) *(trained on test characters)* | 96.95% | 96.73% | 79.57% |
 | — | [ids-ocr v1.1-1221 (Kushim-Jiang)](entries/styles/ids-ocr-v11-1221.jsonl) *(trained on test characters)* | 96.81% | 96.73% | 79.20% |
-| — | [ids-ocr v1.1-1222 (Kushim-Jiang)](entries/styles/ids-ocr-v11-1222.jsonl) *(trained on test characters)* | 82.62% | 82.54% | 67.90% |
+| — | [ids-ocr v1.1-1222 (Kushim-Jiang)](entries/styles/ids-ocr-v11-1222.jsonl) *(trained on test characters)* | 93.76% | 93.68% | 76.82% |
 
 <details>
 <summary>BabelStone v1</summary>
@@ -81,8 +87,10 @@
 | 8 | [han2ids v0.13-zitools](entries/styles/han2ids-v013-zitools.jsonl) | 79.05% | 79.05% | 91.08% | 88.59% | 91.55% |
 | 9 | [OpenGlyph-Omni (Long20k)](entries/styles/openglyph-omni.jsonl) | 72.07% | 72.07% | 72.07% | 84.58% | 88.59% |
 | 10 | [PP-OCRv6 Hanzi IDS (fang718)](results/styles/runs/styles-glyphstudio/predictions.jsonl.gz) | 70.73% | 70.73% | 72.88% | 82.99% | 86.56% |
+| — | [ids-ocr v1.1-1223-hand (Kushim-Jiang)](entries/styles/ids-ocr-v11-1223-hand.jsonl) *(trained on test characters)* | 79.64% | 79.79% | 81.80% | 89.29% | 91.86% |
+| — | [ids-ocr v1.1-1223 (Kushim-Jiang)](entries/styles/ids-ocr-v11-1223.jsonl) *(trained on test characters)* | 79.57% | 79.72% | 81.87% | 89.24% | 91.83% |
 | — | [ids-ocr v1.1-1221 (Kushim-Jiang)](entries/styles/ids-ocr-v11-1221.jsonl) *(trained on test characters)* | 79.20% | 79.35% | 82.39% | 88.93% | 91.64% |
-| — | [ids-ocr v1.1-1222 (Kushim-Jiang)](entries/styles/ids-ocr-v11-1222.jsonl) *(trained on test characters)* | 67.90% | 68.28% | 74.89% | 81.38% | 85.56% |
+| — | [ids-ocr v1.1-1222 (Kushim-Jiang)](entries/styles/ids-ocr-v11-1222.jsonl) *(trained on test characters)* | 76.82% | 76.97% | 81.95% | 87.25% | 90.22% |
 
 </details>
 
@@ -101,7 +109,9 @@
 | 9 | [OpenGlyph-Omni (Long20k)](entries/stroke-chain/openglyph-omni.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
 | 9 | [han2ids v0.7](entries/stroke-chain/han2ids-v07.jsonl) | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
 | — | [ids-ocr v1.1-1221 (Kushim-Jiang)](entries/stroke-chain/ids-ocr-v11-1221.jsonl) *(trained on test characters)* | 48.57% | 46.67% | 50.00% | 86.11% | 8.82% | 48.57% | 62.75% | 70.00% |
-| — | [ids-ocr v1.1-1222 (Kushim-Jiang)](entries/stroke-chain/ids-ocr-v11-1222.jsonl) *(trained on test characters)* | 36.67% | 36.67% | 36.67% | 70.37% | 0.98% | 36.67% | 56.10% | 69.05% |
+| — | [ids-ocr v1.1-1222 (Kushim-Jiang)](entries/stroke-chain/ids-ocr-v11-1222.jsonl) *(trained on test characters)* | 46.67% | 45.56% | 47.50% | 85.19% | 5.88% | 46.67% | 60.60% | 67.62% |
+| — | [ids-ocr v1.1-1223 (Kushim-Jiang)](entries/stroke-chain/ids-ocr-v11-1223.jsonl) *(trained on test characters)* | 43.81% | 43.33% | 44.17% | 84.26% | 0.98% | 43.81% | 63.73% | 73.33% |
+| — | [ids-ocr v1.1-1223-hand (Kushim-Jiang)](entries/stroke-chain/ids-ocr-v11-1223-hand.jsonl) *(trained on test characters)* | 43.33% | 42.22% | 44.17% | 83.33% | 0.98% | 43.33% | 63.72% | 73.33% |
 
 <!-- /standings -->
 
@@ -183,7 +193,7 @@ cmp rebuilt.tsv benchmark/zitools-lv1.tsv
 - **han2ids v0.7 (two views)** · The [recorded runs](entries/han2ids-v07-pooled.run.json) with [v0.7 weights](https://github.com/mkpoli/han2ids/releases/tag/v0.7.0) average token probabilities across the original view and an ink crop with an 8% margin when available. The search keeps up to five active beams and sums the probabilities of completed beams with equivalent same-axis trees after unification. Each group retains one spelling, so fewer than five candidates can remain and an exact spelling can disappear. Use the v0.7 command below with `--decode beam5-pooled` in place of `--no-tta --decode beam5-batched` and a new output directory.
 - **han2ids v0.5 and PP-OCRv6** · Original [candidate runs](results/candidates/runs/) with [settings and exposure notes](RESULTS.md#ranked-candidates). The [v0.5 checkpoint](https://github.com/mkpoli/han2ids/releases/tag/v0.5.0) uses five beams on one view for the style competition. The [archived greedy run](results/styles/runs/styles-han-v05/run.json) has a separate score. [PP-OCRv6](results/styles/runs/styles-glyphstudio/) uses the GlyphStudio 0.1.0 ensemble. Its training overlap is unknown.
 - **IDScribe v1.0.0** · Kushim-Jiang's [archived distribution and evaluation details](RESULTS.md), checkpoint `compactStruct_best.pt`, shipped grammar beam 8, first five outputs. The clean submission uses the matching rows of the larger clean run. The styles submission uses the paired style run. Training overlap is unknown.
-- **ids-ocr v1.1-1221 and v1.1-1222** · [`Kushim-Jiang/ids-ocr`](https://huggingface.co/Kushim-Jiang/ids-ocr) tags `v1.1-1221` (clean) and `v1.1-1222` (in-domain Hanzihai 20k fit), single-view grammar-constrained beam 5 via `Kushim-Jiang/ocr` (`tools.eval_vs.predict`, `len_alpha=0.0`, no TTA). Extension J and public code charts are in the v1.1 training inventory; overlap with the competition characters is unverified.
+- **ids-ocr v1.1-1221, v1.1-1222, v1.1-1223 and v1.1-1223-hand** · [`Kushim-Jiang/ids-ocr`](https://huggingface.co/Kushim-Jiang/ids-ocr) tags `v1.1-1221` (`c0b650a7`), `v1.1-1222` (`ac0034f4`, clean v6), `v1.1-1223` (`9e6db101`, 90% handwriting joint model and 10% clean v6) and `v1.1-1223-hand` (`30ef90e7`, handwriting specialist), single-view grammar-constrained beam 5 via `Kushim-Jiang/ocr` (`tools.eval_vs.predict`, `len_alpha=0.0`, no TTA). The `v1.1-1222` scores belong to the commit above, which replaced an earlier checkpoint under the same tag on 2026-12-22. The [training log](https://github.com/Kushim-Jiang/ocr/blob/03a433f/HISTORY.md) lists Extension J and the encoded characters among the v1.1 training data. Both 1223 checkpoints also train on 1,022,196 CASIA-HWDB handwriting images.
 
 To reproduce the v0.7 and v0.13 runs with the [project dependencies](../README.md), place both checkpoints in `models/` and run
 
