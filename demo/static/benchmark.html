@@ -167,9 +167,42 @@
     <section class="bench-archive" id="coverage" aria-labelledby="coverage-heading">
       <div class="bench-controls">
         <h2 id="coverage-heading" data-i18n="bench.coverage">Benchmark coverage</h2>
-        <fieldset class="ui-segmented bench-measures" id="measures">
-          <legend class="ui-visually-hidden" data-i18n="bench.measure">Measure</legend>
-        </fieldset>
+        <div class="coverage-switches">
+          <fieldset class="ui-segmented bench-measures" id="coverage-view">
+            <legend class="ui-visually-hidden" data-i18n="bench.coverage">Benchmark coverage</legend>
+            <label class="ui-segment">
+              <input type="radio" name="coverage-view" value="table" checked>
+              <span class="ui-segment-face" data-i18n="bench.table">Table</span>
+            </label>
+            <label class="ui-segment">
+              <input type="radio" name="coverage-view" value="bars">
+              <span class="ui-segment-face" data-i18n="bench.chart.bars">Bars</span>
+            </label>
+          </fieldset>
+          <fieldset class="ui-segmented bench-measures" id="measures">
+            <legend class="ui-visually-hidden" data-i18n="bench.measure">Measure</legend>
+          </fieldset>
+        </div>
+      </div>
+      <div class="viz-panel" id="set-panel" hidden>
+        <div class="viz-head">
+          <div class="set-pick">
+            <div class="ui-select-menu" id="set-menu">
+              <button class="ui-button ui-select-menu-trigger" id="set-button" type="button"
+                aria-haspopup="listbox" aria-expanded="false" aria-controls="set-list" aria-describedby="set-images">
+                <span class="ui-visually-hidden" data-i18n="bench.tracks">Tracks</span>
+                <span class="ui-select-menu-value" id="set-value"></span>
+                <svg class="ui-select-menu-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+                </svg>
+              </button>
+              <ul class="ui-menu ui-select-menu-list set-list" id="set-list" role="listbox" aria-label="Tracks" data-i18n-aria="bench.tracks" hidden></ul>
+            </div>
+            <span class="set-images" id="set-images"></span>
+          </div>
+          <div class="viz-legend" id="set-legend"></div>
+        </div>
+        <div class="viz-bars" id="set-bars"></div>
       </div>
       <div class="bench-controls matrix-meta">
         <span id="coverage-count"></span>

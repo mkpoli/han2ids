@@ -810,6 +810,7 @@
 }
 
 .viz-track {
+  display: grid;
   block-size: 16px;
   border-radius: 4px;
   background: var(--ui-color-surface-sunken);
@@ -828,6 +829,62 @@
 
 .viz-bar-row[data-cat='vlm'] .viz-fill {
   background: var(--bench-vlm);
+}
+
+.viz-track > .viz-fill {
+  grid-area: 1 / 1;
+}
+
+.viz-fill-soft {
+  opacity: 0.32;
+}
+
+.bar-key {
+  inline-size: 16px;
+  block-size: 8px;
+  border-radius: 2px;
+  background: var(--ui-color-ink-muted);
+}
+
+.bar-key-soft {
+  opacity: 0.4;
+}
+
+.coverage-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm) var(--ui-space-md);
+}
+
+#coverage[data-view='bars'] :is(.matrix-scroll, .matrix-meta > :not(a)) {
+  display: none;
+}
+
+.set-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-sm) var(--ui-space-md);
+  min-inline-size: 0;
+}
+
+.set-pick .ui-select-menu {
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+
+.set-pick .ui-select-menu-value {
+  line-height: 1.5;
+}
+
+.set-images {
+  color: var(--ui-color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.set-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-color-border-strong) transparent;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1009,6 +1066,10 @@ tr[data-overlap='true'] {
 
 .viz-bar-row[data-overlap='true'] .viz-fill {
   opacity: 0.55;
+}
+
+.viz-bar-row[data-overlap='true'] .viz-fill-soft {
+  opacity: 0.22;
 }
 
 .score-delta {
