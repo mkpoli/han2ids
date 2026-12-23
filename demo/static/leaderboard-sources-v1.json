@@ -306,6 +306,58 @@
         "rank": 12
       },
       {
+        "model": "ids-ocr v1.1-1223 (Kushim-Jiang)",
+        "path": "entries/ids-ocr-v11-1223.jsonl",
+        "sha256": "08d0fb1da4af0b1e2a3318d068374f63a53254c3b4dc60acd8656b5e287cd3c0",
+        "overlap": true,
+        "scores": {
+          "exact": 70.51,
+          "sameAxis": 70.9,
+          "top5": 76.24,
+          "f1": 83.59,
+          "tree": 86.62
+        },
+        "comparison": {
+          "exact": {
+            "either": 84.18,
+            "zitools": 84.18,
+            "babelstone": 70.51
+          },
+          "top5": {
+            "either": 87.5,
+            "zitools": 87.11,
+            "babelstone": 76.24
+          }
+        },
+        "rank": null
+      },
+      {
+        "model": "ids-ocr v1.1-1223-hand (Kushim-Jiang)",
+        "path": "entries/ids-ocr-v11-1223-hand.jsonl",
+        "sha256": "5badb188b65325eb44879e8f978d5be97caed47fe4c49368301dd262607af8db",
+        "overlap": true,
+        "scores": {
+          "exact": 70.51,
+          "sameAxis": 70.9,
+          "top5": 75.59,
+          "f1": 83.59,
+          "tree": 86.62
+        },
+        "comparison": {
+          "exact": {
+            "either": 84.18,
+            "zitools": 84.18,
+            "babelstone": 70.51
+          },
+          "top5": {
+            "either": 87.5,
+            "zitools": 87.11,
+            "babelstone": 75.59
+          }
+        },
+        "rank": null
+      },
+      {
         "model": "ids-ocr v1.1-1221 (Kushim-Jiang)",
         "path": "entries/ids-ocr-v11-1221.jsonl",
         "sha256": "0dfc9e855fdd64b93e36ea4ff76578310ee1fa82918a1e17d669b1e0e27c40e0",
@@ -334,25 +386,25 @@
       {
         "model": "ids-ocr v1.1-1222 (Kushim-Jiang)",
         "path": "entries/ids-ocr-v11-1222.jsonl",
-        "sha256": "41591de89ccf92552aa9f7d011c80d8ad415787e49c5992e8869090ceeb89ce4",
+        "sha256": "836e862931f5291b9c4b12ade9d865cacc287fa218a1f75a972be3c3d78e9859",
         "overlap": true,
         "scores": {
-          "exact": 63.15,
-          "sameAxis": 64.13,
-          "top5": 69.6,
-          "f1": 78.01,
-          "tree": 81.95
+          "exact": 67.45,
+          "sameAxis": 67.84,
+          "top5": 75.98,
+          "f1": 81.56,
+          "tree": 85.11
         },
         "comparison": {
           "exact": {
-            "either": 74.41,
-            "zitools": 74.22,
-            "babelstone": 63.15
+            "either": 80.47,
+            "zitools": 80.27,
+            "babelstone": 67.45
           },
           "top5": {
-            "either": 82.16,
-            "zitools": 81.77,
-            "babelstone": 69.6
+            "either": 87.5,
+            "zitools": 86.72,
+            "babelstone": 75.98
           }
         },
         "rank": null
@@ -616,6 +668,58 @@
         "rank": 10
       },
       {
+        "model": "ids-ocr v1.1-1223-hand (Kushim-Jiang)",
+        "path": "entries/styles/ids-ocr-v11-1223-hand.jsonl",
+        "sha256": "ca1c0822167c051bfb8b900ab42bd8fb4a9229537e702d0acc3198d9ab24bc34",
+        "overlap": true,
+        "scores": {
+          "exact": 79.64,
+          "sameAxis": 79.79,
+          "top5": 81.8,
+          "f1": 89.29,
+          "tree": 91.86
+        },
+        "comparison": {
+          "exact": {
+            "either": 97.03,
+            "zitools": 96.81,
+            "babelstone": 79.64
+          },
+          "top5": {
+            "either": 98.22,
+            "zitools": 98.07,
+            "babelstone": 81.8
+          }
+        },
+        "rank": null
+      },
+      {
+        "model": "ids-ocr v1.1-1223 (Kushim-Jiang)",
+        "path": "entries/styles/ids-ocr-v11-1223.jsonl",
+        "sha256": "8e27fb127595535e75cfec203dc6fc9bedbfacb5a69aaf0563cff8e47f594d5b",
+        "overlap": true,
+        "scores": {
+          "exact": 79.57,
+          "sameAxis": 79.72,
+          "top5": 81.87,
+          "f1": 89.24,
+          "tree": 91.83
+        },
+        "comparison": {
+          "exact": {
+            "either": 96.95,
+            "zitools": 96.73,
+            "babelstone": 79.57
+          },
+          "top5": {
+            "either": 98.14,
+            "zitools": 98.07,
+            "babelstone": 81.87
+          }
+        },
+        "rank": null
+      },
+      {
         "model": "ids-ocr v1.1-1221 (Kushim-Jiang)",
         "path": "entries/styles/ids-ocr-v11-1221.jsonl",
         "sha256": "ce790a4aa2b7ce997da431dba3118c3bea620287ff0f0cbbff8020657cc90e0b",
@@ -644,25 +748,25 @@
       {
         "model": "ids-ocr v1.1-1222 (Kushim-Jiang)",
         "path": "entries/styles/ids-ocr-v11-1222.jsonl",
-        "sha256": "626ab9a44e9e12e4a03d0d809291fd31dd30b925dc34cc41470ee52b3c7e53a9",
+        "sha256": "1b6f7d6ba0369b9e94a0086b9462301bea5b6998a9ebd5125363e1d0795b470e",
         "overlap": true,
         "scores": {
-          "exact": 67.9,
-          "sameAxis": 68.28,
-          "top5": 74.89,
-          "f1": 81.38,
-          "tree": 85.56
+          "exact": 76.82,
+          "sameAxis": 76.97,
+          "top5": 81.95,
+          "f1": 87.25,
+          "tree": 90.22
         },
         "comparison": {
           "exact": {
-            "either": 82.62,
-            "zitools": 82.54,
-            "babelstone": 67.9
+            "either": 93.76,
+            "zitools": 93.68,
+            "babelstone": 76.82
           },
           "top5": {
-            "either": 90.86,
-            "zitools": 90.71,
-            "babelstone": 74.89
+            "either": 97.92,
+            "zitools": 97.7,
+            "babelstone": 81.95
           }
         },
         "rank": null
@@ -2054,124 +2158,376 @@
       {
         "model": "ids-ocr v1.1-1222 (Kushim-Jiang)",
         "path": "entries/stroke-chain/ids-ocr-v11-1222.jsonl",
-        "sha256": "2ec34ba1f1151021d811ad209189e8ca7aebad7bc897a78e01676d93d785d0a7",
+        "sha256": "fc5173e08ec60dc49727560f16dfe12f2963c7ad769c76cf8a8dc4100f4fe89b",
         "overlap": true,
         "scores": {
-          "exact": 36.67,
-          "pure": 36.67,
-          "embedded": 36.67,
-          "attested": 70.37,
-          "synthetic": 0.98,
-          "normalized": 36.67,
-          "top5": 45.24,
-          "chainSim": 56.1,
-          "editSim": 65.21,
-          "chainValid": 69.05
+          "exact": 46.67,
+          "pure": 45.56,
+          "embedded": 47.5,
+          "attested": 85.19,
+          "synthetic": 5.88,
+          "normalized": 46.67,
+          "top5": 51.43,
+          "chainSim": 60.6,
+          "editSim": 69.83,
+          "chainValid": 67.62
         },
         "breakdown": {
           "overall": {
             "images": 210,
             "glyphs": 105,
-            "exact": 36.67,
-            "top5": 45.24,
-            "normalized_exact": 36.67,
-            "normalized_top5": 45.24,
-            "chain_similarity": 56.1,
-            "edit_similarity": 65.21,
-            "chain_valid": 69.05
+            "exact": 46.67,
+            "top5": 51.43,
+            "normalized_exact": 46.67,
+            "normalized_top5": 51.43,
+            "chain_similarity": 60.6,
+            "edit_similarity": 69.83,
+            "chain_valid": 67.62
           },
           "splits": {
             "pure": {
               "images": 90,
               "glyphs": 45,
-              "exact": 36.67,
-              "top5": 45.56,
-              "normalized_exact": 36.67,
-              "normalized_top5": 45.56,
-              "chain_similarity": 62.65,
-              "edit_similarity": 64.32,
-              "chain_valid": 84.44
+              "exact": 45.56,
+              "top5": 48.89,
+              "normalized_exact": 45.56,
+              "normalized_top5": 48.89,
+              "chain_similarity": 66.6,
+              "edit_similarity": 69.71,
+              "chain_valid": 80.0
             },
             "embedded": {
               "images": 120,
               "glyphs": 60,
-              "exact": 36.67,
-              "top5": 45.0,
-              "normalized_exact": 36.67,
-              "normalized_top5": 45.0,
-              "chain_similarity": 51.18,
-              "edit_similarity": 65.89,
-              "chain_valid": 57.5
+              "exact": 47.5,
+              "top5": 53.33,
+              "normalized_exact": 47.5,
+              "normalized_top5": 53.33,
+              "chain_similarity": 56.1,
+              "edit_similarity": 69.92,
+              "chain_valid": 58.33
             }
           },
           "origins": {
             "attested": {
               "images": 108,
               "glyphs": 54,
-              "exact": 70.37,
-              "top5": 84.26,
-              "normalized_exact": 70.37,
-              "normalized_top5": 84.26,
-              "chain_similarity": 85.14,
-              "edit_similarity": 85.13,
-              "chain_valid": 91.67
+              "exact": 85.19,
+              "top5": 89.81,
+              "normalized_exact": 85.19,
+              "normalized_top5": 89.81,
+              "chain_similarity": 92.28,
+              "edit_similarity": 91.52,
+              "chain_valid": 94.44
             },
             "synthetic": {
               "images": 102,
               "glyphs": 51,
-              "exact": 0.98,
-              "top5": 3.92,
-              "normalized_exact": 0.98,
-              "normalized_top5": 3.92,
-              "chain_similarity": 25.34,
-              "edit_similarity": 44.13,
-              "chain_valid": 45.1
+              "exact": 5.88,
+              "top5": 10.78,
+              "normalized_exact": 5.88,
+              "normalized_top5": 10.78,
+              "chain_similarity": 27.05,
+              "edit_similarity": 46.86,
+              "chain_valid": 39.22
             }
           },
           "cells": {
             "pure_attested": {
               "images": 48,
               "glyphs": 24,
-              "exact": 66.67,
-              "top5": 83.33,
-              "normalized_exact": 66.67,
-              "normalized_top5": 83.33,
-              "chain_similarity": 82.52,
-              "edit_similarity": 82.52,
-              "chain_valid": 93.75
+              "exact": 83.33,
+              "top5": 87.5,
+              "normalized_exact": 83.33,
+              "normalized_top5": 87.5,
+              "chain_similarity": 86.63,
+              "edit_similarity": 86.98,
+              "chain_valid": 89.58
             },
             "pure_synthetic": {
               "images": 42,
               "glyphs": 21,
               "exact": 2.38,
-              "top5": 2.38,
+              "top5": 4.76,
               "normalized_exact": 2.38,
-              "normalized_top5": 2.38,
-              "chain_similarity": 39.93,
-              "edit_similarity": 43.51,
-              "chain_valid": 73.81
+              "normalized_top5": 4.76,
+              "chain_similarity": 43.7,
+              "edit_similarity": 49.97,
+              "chain_valid": 69.05
             },
             "embedded_attested": {
               "images": 60,
               "glyphs": 30,
-              "exact": 73.33,
-              "top5": 85.0,
-              "normalized_exact": 73.33,
-              "normalized_top5": 85.0,
-              "chain_similarity": 87.24,
-              "edit_similarity": 87.21,
-              "chain_valid": 90.0
+              "exact": 86.67,
+              "top5": 91.67,
+              "normalized_exact": 86.67,
+              "normalized_top5": 91.67,
+              "chain_similarity": 96.79,
+              "edit_similarity": 95.15,
+              "chain_valid": 98.33
             },
             "embedded_synthetic": {
               "images": 60,
               "glyphs": 30,
+              "exact": 8.33,
+              "top5": 15.0,
+              "normalized_exact": 8.33,
+              "normalized_top5": 15.0,
+              "chain_similarity": 15.4,
+              "edit_similarity": 44.68,
+              "chain_valid": 18.33
+            }
+          }
+        },
+        "rank": null
+      },
+      {
+        "model": "ids-ocr v1.1-1223 (Kushim-Jiang)",
+        "path": "entries/stroke-chain/ids-ocr-v11-1223.jsonl",
+        "sha256": "156263e8828b1213aebd921ed1fb818e40b3bf46ac8b5334324df7f58bc8060d",
+        "overlap": true,
+        "scores": {
+          "exact": 43.81,
+          "pure": 43.33,
+          "embedded": 44.17,
+          "attested": 84.26,
+          "synthetic": 0.98,
+          "normalized": 43.81,
+          "top5": 48.57,
+          "chainSim": 63.73,
+          "editSim": 72.25,
+          "chainValid": 73.33
+        },
+        "breakdown": {
+          "overall": {
+            "images": 210,
+            "glyphs": 105,
+            "exact": 43.81,
+            "top5": 48.57,
+            "normalized_exact": 43.81,
+            "normalized_top5": 48.57,
+            "chain_similarity": 63.73,
+            "edit_similarity": 72.25,
+            "chain_valid": 73.33
+          },
+          "splits": {
+            "pure": {
+              "images": 90,
+              "glyphs": 45,
+              "exact": 43.33,
+              "top5": 44.44,
+              "normalized_exact": 43.33,
+              "normalized_top5": 44.44,
+              "chain_similarity": 74.32,
+              "edit_similarity": 75.33,
+              "chain_valid": 92.22
+            },
+            "embedded": {
+              "images": 120,
+              "glyphs": 60,
+              "exact": 44.17,
+              "top5": 51.67,
+              "normalized_exact": 44.17,
+              "normalized_top5": 51.67,
+              "chain_similarity": 55.79,
+              "edit_similarity": 69.94,
+              "chain_valid": 59.17
+            }
+          },
+          "origins": {
+            "attested": {
+              "images": 108,
+              "glyphs": 54,
+              "exact": 84.26,
+              "top5": 87.04,
+              "normalized_exact": 84.26,
+              "normalized_top5": 87.04,
+              "chain_similarity": 95.62,
+              "edit_similarity": 94.42,
+              "chain_valid": 99.07
+            },
+            "synthetic": {
+              "images": 102,
+              "glyphs": 51,
+              "exact": 0.98,
+              "top5": 7.84,
+              "normalized_exact": 0.98,
+              "normalized_top5": 7.84,
+              "chain_similarity": 29.97,
+              "edit_similarity": 48.78,
+              "chain_valid": 46.08
+            }
+          },
+          "cells": {
+            "pure_attested": {
+              "images": 48,
+              "glyphs": 24,
+              "exact": 81.25,
+              "top5": 83.33,
+              "normalized_exact": 81.25,
+              "normalized_top5": 83.33,
+              "chain_similarity": 92.07,
+              "edit_similarity": 92.07,
+              "chain_valid": 97.92
+            },
+            "pure_synthetic": {
+              "images": 42,
+              "glyphs": 21,
               "exact": 0.0,
-              "top5": 5.0,
+              "top5": 0.0,
               "normalized_exact": 0.0,
-              "normalized_top5": 5.0,
-              "chain_similarity": 15.13,
-              "edit_similarity": 44.56,
-              "chain_valid": 25.0
+              "normalized_top5": 0.0,
+              "chain_similarity": 54.03,
+              "edit_similarity": 56.2,
+              "chain_valid": 85.71
+            },
+            "embedded_attested": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 86.67,
+              "top5": 90.0,
+              "normalized_exact": 86.67,
+              "normalized_top5": 90.0,
+              "chain_similarity": 98.46,
+              "edit_similarity": 96.3,
+              "chain_valid": 100.0
+            },
+            "embedded_synthetic": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 1.67,
+              "top5": 13.33,
+              "normalized_exact": 1.67,
+              "normalized_top5": 13.33,
+              "chain_similarity": 13.12,
+              "edit_similarity": 43.59,
+              "chain_valid": 18.33
+            }
+          }
+        },
+        "rank": null
+      },
+      {
+        "model": "ids-ocr v1.1-1223-hand (Kushim-Jiang)",
+        "path": "entries/stroke-chain/ids-ocr-v11-1223-hand.jsonl",
+        "sha256": "b44901c7df5a17cb816467077af63cf2ed69b3f1b85a48c95d8a746212f8de4b",
+        "overlap": true,
+        "scores": {
+          "exact": 43.33,
+          "pure": 42.22,
+          "embedded": 44.17,
+          "attested": 83.33,
+          "synthetic": 0.98,
+          "normalized": 43.33,
+          "top5": 48.1,
+          "chainSim": 63.72,
+          "editSim": 72.21,
+          "chainValid": 73.33
+        },
+        "breakdown": {
+          "overall": {
+            "images": 210,
+            "glyphs": 105,
+            "exact": 43.33,
+            "top5": 48.1,
+            "normalized_exact": 43.33,
+            "normalized_top5": 48.1,
+            "chain_similarity": 63.72,
+            "edit_similarity": 72.21,
+            "chain_valid": 73.33
+          },
+          "splits": {
+            "pure": {
+              "images": 90,
+              "glyphs": 45,
+              "exact": 42.22,
+              "top5": 44.44,
+              "normalized_exact": 42.22,
+              "normalized_top5": 44.44,
+              "chain_similarity": 73.54,
+              "edit_similarity": 74.55,
+              "chain_valid": 91.11
+            },
+            "embedded": {
+              "images": 120,
+              "glyphs": 60,
+              "exact": 44.17,
+              "top5": 50.83,
+              "normalized_exact": 44.17,
+              "normalized_top5": 50.83,
+              "chain_similarity": 56.35,
+              "edit_similarity": 70.46,
+              "chain_valid": 60.0
+            }
+          },
+          "origins": {
+            "attested": {
+              "images": 108,
+              "glyphs": 54,
+              "exact": 83.33,
+              "top5": 87.04,
+              "normalized_exact": 83.33,
+              "normalized_top5": 87.04,
+              "chain_similarity": 94.7,
+              "edit_similarity": 93.49,
+              "chain_valid": 98.15
+            },
+            "synthetic": {
+              "images": 102,
+              "glyphs": 51,
+              "exact": 0.98,
+              "top5": 6.86,
+              "normalized_exact": 0.98,
+              "normalized_top5": 6.86,
+              "chain_similarity": 30.91,
+              "edit_similarity": 49.68,
+              "chain_valid": 47.06
+            }
+          },
+          "cells": {
+            "pure_attested": {
+              "images": 48,
+              "glyphs": 24,
+              "exact": 79.17,
+              "top5": 83.33,
+              "normalized_exact": 79.17,
+              "normalized_top5": 83.33,
+              "chain_similarity": 89.99,
+              "edit_similarity": 89.99,
+              "chain_valid": 95.83
+            },
+            "pure_synthetic": {
+              "images": 42,
+              "glyphs": 21,
+              "exact": 0.0,
+              "top5": 0.0,
+              "normalized_exact": 0.0,
+              "normalized_top5": 0.0,
+              "chain_similarity": 54.74,
+              "edit_similarity": 56.91,
+              "chain_valid": 85.71
+            },
+            "embedded_attested": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 86.67,
+              "top5": 90.0,
+              "normalized_exact": 86.67,
+              "normalized_top5": 90.0,
+              "chain_similarity": 98.46,
+              "edit_similarity": 96.3,
+              "chain_valid": 100.0
+            },
+            "embedded_synthetic": {
+              "images": 60,
+              "glyphs": 30,
+              "exact": 1.67,
+              "top5": 11.67,
+              "normalized_exact": 1.67,
+              "normalized_top5": 11.67,
+              "chain_similarity": 14.23,
+              "edit_similarity": 44.62,
+              "chain_valid": 20.0
             }
           }
         },

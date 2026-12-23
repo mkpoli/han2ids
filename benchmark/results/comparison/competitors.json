@@ -449,96 +449,284 @@
   },
   "ids-ocr-v1.1-1222": {
     "big-fonts": {
-      "exact": 61.24,
-      "top5": 69.24
+      "exact": 69.74,
+      "top5": 76.54
     },
     "styles-expanded": {
-      "exact": 67.51,
-      "top5": 75.99
+      "exact": 76.89,
+      "top5": 82.38
     },
     "specialty-styles": {
-      "exact": 48.46,
-      "top5": 55.71
+      "exact": 60.25,
+      "top5": 69.29
     },
     "yibai-lv1-test": {
-      "exact": 73.98,
-      "top5": 81.78
+      "exact": 80.86,
+      "top5": 87.36
     },
     "extj": {
-      "exact": 56.2,
-      "top5": 66.2
+      "exact": 64.3,
+      "top5": 72.1
     },
     "ws2024": {
-      "exact": 51.67,
-      "top5": 62.67
+      "exact": 59.67,
+      "top5": 66.67
     },
     "unencoded": {
-      "exact": 4.0,
-      "top5": 5.33
+      "exact": 6.33,
+      "top5": 8.33
     },
     "historical-source-disjoint": {
-      "exact": 5.43,
-      "top5": 9.09
+      "exact": 14.52,
+      "top5": 21.21
     },
     "hist-char-disjoint": {
-      "exact": 2.52,
-      "top5": 3.96
+      "exact": 6.67,
+      "top5": 10.81
     },
     "unencoded-crops": {
-      "exact": 13.33,
-      "top5": 15.67
+      "exact": 21.67,
+      "top5": 27.33
     },
     "unencoded-crops-fresh": {
-      "exact": 20.83,
-      "top5": 27.78
+      "exact": 30.09,
+      "top5": 39.81
     },
     "evidence-crops-1000": {
-      "exact": 17.3,
-      "top5": 23.2
+      "exact": 24.0,
+      "top5": 32.1
     },
     "tongjia-crops": {
-      "exact": 71.12,
-      "top5": 81.75
+      "exact": 88.68,
+      "top5": 93.83
     },
     "tongjia-unencoded": {
-      "exact": 49.84,
-      "top5": 60.16
+      "exact": 66.09,
+      "top5": 75.0
     },
     "chuanchao-crops": {
-      "exact": 64.32,
-      "top5": 76.58
+      "exact": 85.54,
+      "top5": 91.78
     },
     "gongkui-woodblock": {
-      "exact": 32.93,
-      "top5": 45.93
+      "exact": 53.22,
+      "top5": 69.21
     },
     "yongle-manuscript": {
-      "exact": 18.47,
-      "top5": 28.44
+      "exact": 37.14,
+      "top5": 54.79
     },
     "genwan-ink": {
-      "exact": 87.6,
-      "top5": 93.62
+      "exact": 93.84,
+      "top5": 96.48
     },
     "handwriting": {
-      "exact": 42.65,
-      "top5": 57.56
+      "exact": 73.11,
+      "top5": 82.35
     },
     "casia-hwdb11-test": {
-      "exact": 0.6,
-      "top5": 1.7
+      "exact": 1.7,
+      "top5": 3.6
     },
     "scan-camera-stress": {
-      "exact": 57.5,
-      "top5": 63.17
+      "exact": 64.5,
+      "top5": 68.67
     },
     "chujianbo-crops": {
-      "exact": 60.63,
-      "top5": 73.02
+      "exact": 79.18,
+      "top5": 86.64
     },
     "chujianbo-unencoded": {
-      "exact": 41.85,
-      "top5": 54.0
+      "exact": 61.59,
+      "top5": 72.82
+    }
+  },
+  "ids-ocr-v1.1-1223": {
+    "big-fonts": {
+      "exact": 75.78,
+      "top5": 79.5
+    },
+    "styles-expanded": {
+      "exact": 79.84,
+      "top5": 82.28
+    },
+    "specialty-styles": {
+      "exact": 74.0,
+      "top5": 79.38
+    },
+    "yibai-lv1-test": {
+      "exact": 84.01,
+      "top5": 86.8
+    },
+    "extj": {
+      "exact": 67.2,
+      "top5": 72.3
+    },
+    "ws2024": {
+      "exact": 64.0,
+      "top5": 66.67
+    },
+    "unencoded": {
+      "exact": 6.0,
+      "top5": 8.67
+    },
+    "historical-source-disjoint": {
+      "exact": 30.3,
+      "top5": 39.9
+    },
+    "hist-char-disjoint": {
+      "exact": 19.1,
+      "top5": 26.31
+    },
+    "unencoded-crops": {
+      "exact": 22.67,
+      "top5": 29.33
+    },
+    "unencoded-crops-fresh": {
+      "exact": 35.19,
+      "top5": 46.3
+    },
+    "evidence-crops-1000": {
+      "exact": 34.3,
+      "top5": 43.4
+    },
+    "tongjia-crops": {
+      "exact": 91.02,
+      "top5": 94.09
+    },
+    "tongjia-unencoded": {
+      "exact": 67.66,
+      "top5": 75.0
+    },
+    "chuanchao-crops": {
+      "exact": 86.78,
+      "top5": 92.8
+    },
+    "gongkui-woodblock": {
+      "exact": 68.93,
+      "top5": 80.85
+    },
+    "yongle-manuscript": {
+      "exact": 73.02,
+      "top5": 84.29
+    },
+    "genwan-ink": {
+      "exact": 95.42,
+      "top5": 96.56
+    },
+    "handwriting": {
+      "exact": 82.14,
+      "top5": 84.87
+    },
+    "casia-hwdb11-test": {
+      "exact": 60.9,
+      "top5": 74.6
+    },
+    "scan-camera-stress": {
+      "exact": 66.0,
+      "top5": 68.33
+    },
+    "chujianbo-crops": {
+      "exact": 80.65,
+      "top5": 86.76
+    },
+    "chujianbo-unencoded": {
+      "exact": 62.5,
+      "top5": 73.03
+    }
+  },
+  "ids-ocr-v1.1-1223-hand": {
+    "big-fonts": {
+      "exact": 76.04,
+      "top5": 79.62
+    },
+    "styles-expanded": {
+      "exact": 79.84,
+      "top5": 82.23
+    },
+    "specialty-styles": {
+      "exact": 75.12,
+      "top5": 79.88
+    },
+    "yibai-lv1-test": {
+      "exact": 83.83,
+      "top5": 86.99
+    },
+    "extj": {
+      "exact": 67.5,
+      "top5": 72.4
+    },
+    "ws2024": {
+      "exact": 64.33,
+      "top5": 66.67
+    },
+    "unencoded": {
+      "exact": 5.33,
+      "top5": 8.33
+    },
+    "historical-source-disjoint": {
+      "exact": 29.42,
+      "top5": 39.77
+    },
+    "hist-char-disjoint": {
+      "exact": 17.48,
+      "top5": 25.59
+    },
+    "unencoded-crops": {
+      "exact": 21.33,
+      "top5": 28.33
+    },
+    "unencoded-crops-fresh": {
+      "exact": 34.72,
+      "top5": 45.83
+    },
+    "evidence-crops-1000": {
+      "exact": 32.6,
+      "top5": 42.3
+    },
+    "tongjia-crops": {
+      "exact": 90.54,
+      "top5": 94.0
+    },
+    "tongjia-unencoded": {
+      "exact": 66.25,
+      "top5": 74.84
+    },
+    "chuanchao-crops": {
+      "exact": 87.0,
+      "top5": 92.58
+    },
+    "gongkui-woodblock": {
+      "exact": 70.04,
+      "top5": 81.54
+    },
+    "yongle-manuscript": {
+      "exact": 72.98,
+      "top5": 84.36
+    },
+    "genwan-ink": {
+      "exact": 95.4,
+      "top5": 96.58
+    },
+    "handwriting": {
+      "exact": 81.72,
+      "top5": 84.87
+    },
+    "casia-hwdb11-test": {
+      "exact": 62.8,
+      "top5": 76.8
+    },
+    "scan-camera-stress": {
+      "exact": 65.5,
+      "top5": 68.5
+    },
+    "chujianbo-crops": {
+      "exact": 80.74,
+      "top5": 86.7
+    },
+    "chujianbo-unencoded": {
+      "exact": 62.64,
+      "top5": 72.96
     }
   }
 }

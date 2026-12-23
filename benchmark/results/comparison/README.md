@@ -13,7 +13,7 @@ The row groups identify the reference convention. Normalization, decoder setting
 | han2ids v0.11 through v0.15 | Seven zi.tools tracks, seven book-crop tracks and the GenWan track each. On the zi.tools tracks, v0.12 through v0.15 report zi.tools-normalized exact match, with separate raw exact scores in the archive. The v0.11 normalization is uncertain. The v0.14 and v0.15 columns use the soup checkpoints. |
 | IDScribe and PP-OCRv6 | Archived exact and top-five percentages. Normalization details are uncertain. |
 | ids-ocr vitnest2 | Scored with the reader’s `vs_ids` comparison. Its score can include nonidentical strings. |
-| ids-ocr v1.1-1221 and v1.1-1222 | Single-view grammar-constrained beam 5 on [`Kushim-Jiang/ids-ocr`](https://huggingface.co/Kushim-Jiang/ids-ocr) tags `v1.1-1221` (clean) and `v1.1-1222` (in-domain Hanzihai 20k fit). Scored by strict match against the track reference(s); Extension J and public code charts are in its training inventory. |
+| ids-ocr v1.1-1221, v1.1-1222, v1.1-1223 and v1.1-1223-hand | Single-view grammar-constrained beam 5 on [`Kushim-Jiang/ids-ocr`](https://huggingface.co/Kushim-Jiang/ids-ocr) tags `v1.1-1221` (`c0b650a7`), `v1.1-1222` (`ac0034f4`, clean v6), `v1.1-1223` (`9e6db101`, 90% handwriting joint model and 10% clean v6) and `v1.1-1223-hand` (`30ef90e7`, handwriting specialist). Scored by strict match against the track reference(s). Extension J and public code charts are in the training inventory. The 1223 checkpoints also train on the CASIA-HWDB1.0, 1.1 and 1.2 training images, which cover the characters of the CASIA-HWDB1.1 track. |
 | OpenGlyph-Omni (Long20k) | One answer per image, so exact match equals top-five recall. A reading counts only when it is identical to a reference. Its release links BabelStone IDS among its public datasets, and overlap with the references is uncertain. |
 | CHISE with OvisOCR3, Claude Opus 5.5 and DeepSeek-V4.1-Flash | No archive tracks yet. The [competition leaderboard](../../LEADERBOARD.md) has their scores. |
 
@@ -59,7 +59,7 @@ The project’s December 2026 aggregate snapshots cover 23 tracks and 44,082 ima
 | Snapshot | SHA-256 |
 | --- | --- |
 | han2ids | `c7c73cec4a279f8d82cffaa228d3ce6ff31e3c29b80c48d955147cf950205bfb` |
-| External readers | `b1a7fb5ca5c880146da0b0b2da2adeeff06d63d786a015d146491706155606a2` |
+| External readers | `9e0b209780e4875777730510c9db918a02ddea13175db43332d345d8dd005144` |
 
 The digests cover the exact bytes of the two committed JSON files. The snapshots support rebuilding the table. They lack per-image predictions and full training histories, so the original runs cannot be independently audited from these files alone. See the [model and dataset credits](../../../NOTICE.md), [IDScribe and ids-ocr](https://github.com/Kushim-Jiang/ocr) and [PP-OCRv6](https://huggingface.co/fang718/pp-ocrv6-hanzi-ids-ocr).
 

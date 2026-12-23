@@ -14,7 +14,7 @@ class CoverageTests(unittest.TestCase):
         data = build_matrix(self.archive, self.others)
         tracks = {t["id"]: t for t in data["tracks"]}
         self.assertEqual(len(tracks), 23)
-        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 300)
+        self.assertEqual(sum(len(t["rows"]) for t in tracks.values()), 346)
         self.assertEqual([r["label"] for r in data["readers"][:10]],
                          ["v0.15", "v0.14", "v0.13", "v0.12", "v0.11", "v0.10", "v0.9", "v0.8", "v0.7", "v0.6"])
         for reader, results in {**self.archive["models"], **self.others}.items():
@@ -47,9 +47,9 @@ class CoverageTests(unittest.TestCase):
     def test_folds_superseded_and_empty_readers(self):
         readers = build_matrix(self.archive, self.others)["readers"]
         shown = [r["id"] for r in readers if not r["folded"]]
-        self.assertEqual(shown, ["v0.15-zitools", "v0.10", "idscribe", "fang_ppocrv6", "vitnest2", "ids-ocr-v1.1-1221", "openglyph-omni"])
+        self.assertEqual(shown, ["v0.15-zitools", "v0.10", "idscribe", "fang_ppocrv6", "vitnest2", "ids-ocr-v1.1-1223", "openglyph-omni"])
         overlap = [r["id"] for r in readers if r.get("overlap")]
-        self.assertEqual(overlap, ["ids-ocr-v1.1-1221", "ids-ocr-v1.1-1222"])
+        self.assertEqual(overlap, ["ids-ocr-v1.1-1221", "ids-ocr-v1.1-1222", "ids-ocr-v1.1-1223", "ids-ocr-v1.1-1223-hand"])
 
     def test_new_version_gets_its_own_column(self):
         self.archive["models"]["v0.16"] = {"extj": {"n": 1000, "exact": 0, "top5": 0}}
