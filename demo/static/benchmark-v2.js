@@ -1,5 +1,6 @@
 import { initTheme } from './theme.js';
 import { createLanguage } from './language.js';
+import { createListbox } from './listbox.js';
 
 const MEASURES = ['exact', 'top5'];
 const els = {
@@ -11,6 +12,9 @@ const els = {
   coverageFolded: document.querySelector('#coverage-folded'),
   kpi: document.querySelector('#kpi-strip'),
   viz: document.querySelector('#viz-panel'),
+  setBars: document.querySelector('#set-bars'),
+  setImages: document.querySelector('#set-images'),
+  setLegend: document.querySelector('#set-legend'),
   toolbar: document.querySelector('#arena-toolbar'),
   search: document.querySelector('#board-search'),
 };
@@ -38,6 +42,7 @@ let categoryFilter = 'all';
 let chartMode = 'bars';
 let searchQuery = '';
 let highlightedModel = null;
+let selectedSet = params.get('set') ?? 'chujianbo-crops';
 
 // Two-way sort state for the Benchmark coverage matrix:
 // kind: 'default' | 'reader' | 'images' | 'track'
@@ -311,6 +316,48 @@ function svgEl(tag, attrs = {}, children = []) {
   return node;
 }
 
+/** Ranked bars, best first. Readers trained on test characters stay in order without a rank. */
+function barRows(entries, valueOf, bestScore, detailOf = null) {
+  let rank = 0;
+  let previous = null;
+  let position = 0;
+  return entries.map(entry => {
+    const val = valueOf(entry);
+    let rankText = '—';
+    let rankTier = '0';
+    if (!entry.overlap) {
+      position += 1;
+      if (val !== previous) rank = position;
+      previous = val;
+      rankText = String(rank);
+      rankTier = String(rank <= 3 ? rank : 0);
+    }
+    const delta = val - bestScore;
+    const detail = detailOf?.(entry);
+    const name = [element('span', { className: 'viz-name-text', textContent: entry.model })];
+    if (entry.overlap) name.push(element('span', {
+      className: 'overlap-pill overlap-pill-compact', textContent: '⚠', title: t('bench.overlap'), 'aria-label': t('bench.overlap'),
+    }));
+    const fills = [element('div', { className: 'viz-fill', style: `inline-size:${Math.max(2, detail?.solid ?? val)}%` })];
+    if (detail) fills.unshift(element('div', { className: 'viz-fill viz-fill-soft', style: `inline-size:${Math.max(2, detail.soft)}%` }));
+    return element('div', {
+      className: 'viz-bar-row',
+      dataset: { cat: entry.cat, modelRow: entry.model, ...(entry.overlap && { overlap: 'true' }) },
+    }, [
+      element('span', { className: 'viz-rank', dataset: { rank: rankTier }, textContent: rankText }),
+      element('span', {
+        className: 'viz-name', title: [entry.model, detail?.note, entry.overlap && t('bench.overlap')].filter(Boolean).join(' · '),
+      }, name),
+      element('div', { className: 'viz-track' }, fills),
+      element('span', { className: 'viz-score', textContent: `${val.toFixed(2)}%` }),
+      element('span', {
+        className: 'viz-delta',
+        textContent: detail ? detail.text : (entry.overlap || delta === 0 ? '—' : delta.toFixed(2)),
+      }),
+    ]);
+  });
+}
+
 function renderViz(entries, mode, bestScore, isStrokeChain = false) {
   if (!els.viz) return;
   if (chartMode === 'none' || !entries.length) {
@@ -329,43 +376,11 @@ function renderViz(entries, mode, bestScore, isStrokeChain = false) {
         element('span', {}, [element('span', { className: 'cat-dot', dataset: { cat: 'vlm' } }), t('bench.filter.vlm')]),
       ]),
     ]);
-    let rank = 0;
-    let prevCleanVal = null;
-    let cleanIdx = 0;
-    const rows = entries.map(entry => {
-      const val = entry.scores[sortKey];
-      let rankText = '—';
-      let rankTier = '0';
-      if (!entry.overlap) {
-        cleanIdx += 1;
-        if (prevCleanVal === null || val !== prevCleanVal) rank = cleanIdx;
-        prevCleanVal = val;
-        rankText = String(rank);
-        rankTier = String(rank <= 3 ? rank : 0);
-      }
-      const delta = val - bestScore;
-      const nameNode = entry.overlap
-        ? element('span', { className: 'viz-name', title: `${entry.model} · ${t('bench.overlap')}` }, [
-            element('span', { className: 'viz-name-text', textContent: entry.model }),
-            element('span', { className: 'overlap-pill overlap-pill-compact', textContent: '⚠', title: t('bench.overlap'), 'aria-label': t('bench.overlap') }),
-          ])
-        : element('span', { className: 'viz-name', textContent: entry.model, title: entry.model });
-      const row = element('div', {
-        className: 'viz-bar-row',
-        dataset: { cat: entry.cat, modelRow: entry.model, ...(entry.overlap && { overlap: 'true' }) },
-      }, [
-        element('span', { className: 'viz-rank', dataset: { rank: rankTier }, textContent: rankText }),
-        nameNode,
-        element('div', { className: 'viz-track' }, [
-          element('div', { className: 'viz-fill', style: `inline-size:${Math.max(2, val)}%` }),
-        ]),
-        element('span', { className: 'viz-score', textContent: `${val.toFixed(2)}%` }),
-        element('span', { className: 'viz-delta', textContent: entry.overlap ? '—' : (delta === 0 ? '—' : `${delta.toFixed(2)}`) }),
-      ]);
-      row.addEventListener('pointerenter', () => setHighlight(entry.model));
+    const rows = barRows(entries, entry => entry.scores[sortKey], bestScore);
+    for (const row of rows) {
+      row.addEventListener('pointerenter', () => setHighlight(row.dataset.modelRow));
       row.addEventListener('pointerleave', () => setHighlight(null));
-      return row;
-    });
+    }
     els.viz.replaceChildren(head, element('div', { className: 'viz-bars' }, rows));
     return;
   }
@@ -871,11 +886,62 @@ function handleMatrixSort(table, button) {
   } else {
     matrixSort = { kind, id, dir: 'descending' };
   }
+  if (kind === 'track') selectSet(id);
   applyMatrixSortInPlace(table, button.dataset.sortLabel || button.textContent.trim());
+}
+
+const readerMethod = reader => (reader.method === 'vs_ids' ? 'vs_ids' : t(`bench.report.${reader.method}`));
+const trackName = track => (track.id === 'casia-hwdb11-test' ? 'CASIA-HWDB1.1' : t(`bench.track.${track.id}`));
+const publicTracks = () => data.tracks.filter(track => track.dialect === 'zitools');
+
+const setPicker = createListbox({
+  button: document.querySelector('#set-button'),
+  list: document.querySelector('#set-list'),
+  value: document.querySelector('#set-value'),
+  onChange: selectSet,
+});
+
+function selectSet(id) {
+  selectedSet = id;
+  const url = new URL(location.href);
+  url.searchParams.set('set', id);
+  history.replaceState(history.state, '', url);
+  renderSet();
+}
+
+function renderSet() {
+  const tracks = publicTracks();
+  const track = tracks.find(({ id }) => id === selectedSet) ?? tracks[0];
+  const entries = data.readers
+    .filter(reader => Object.hasOwn(track.rows, reader.id))
+    .map(reader => ({
+      model: reader.name.replace(/ \((?!Long20k)[^)]*\)$/, ''),
+      cat: reader.group === 'han2ids' ? 'han2ids' : 'ocr',
+      overlap: reader.overlap,
+      note: readerMethod(reader),
+      scores: track.rows[reader.id],
+    }))
+    .sort((a, b) => b.scores[measure] - a.scores[measure]);
+  setPicker.update(tracks.map(item => ({ value: item.id, label: trackName(item) })), track.id);
+  els.setImages.textContent = `${t('bench.images')} · ${track.images.toLocaleString(document.documentElement.lang)}`;
+  els.setLegend.replaceChildren(
+    element('span', {}, [element('span', { className: 'cat-dot' }), 'han2ids']),
+    element('span', {}, [element('span', { className: 'cat-dot', dataset: { cat: 'ocr' } }), t('bench.filter.ocr')]),
+    ...MEASURES.map(key => element('span', {}, [
+      element('span', { className: `bar-key${key === 'top5' ? ' bar-key-soft' : ''}` }), t(`bench.report.${key}`),
+    ])),
+  );
+  els.setBars.replaceChildren(...barRows(entries, entry => entry.scores[measure], 0, entry => ({
+    solid: entry.scores.exact,
+    soft: entry.scores.top5,
+    note: entry.note,
+    text: `${entry.scores[measure === 'exact' ? 'top5' : 'exact'].toFixed(2)}%`,
+  })));
 }
 
 function renderTracks() {
   if (!data) return;
+  renderSet();
   const { tracks } = data;
   const readers = visibleReaders();
   const locale = document.documentElement.lang;
@@ -916,12 +982,11 @@ function renderTracks() {
       textContent: group === 'han2ids' ? group : t('bench.external'),
     }));
   }
-  const method = reader => reader.method === 'vs_ids' ? 'vs_ids' : t(`bench.report.${reader.method}`);
-  const description = reader => [reader.name, method(reader), reader.overlap ? t('bench.overlap') : ''].filter(Boolean).join(' · ');
+  const description = reader => [reader.name, readerMethod(reader), reader.overlap ? t('bench.overlap') : ''].filter(Boolean).join(' · ');
   const headings = readers.map(reader => {
     const labelChildren = [
       element('span', { textContent: reader.label }),
-      element('small', { textContent: reader.detail || method(reader) }),
+      element('small', { textContent: reader.detail || readerMethod(reader) }),
     ];
     if (reader.overlap) {
       labelChildren.push(element('span', { className: 'overlap-pill', textContent: t('bench.overlap') }));
@@ -940,14 +1005,14 @@ function renderTracks() {
       dataset: { reader: reader.id, group: reader.group, ...(reader.overlap && { overlap: 'true' }) },
     }, [btn]);
   });
-  const visibleTracks = tracks.filter(track => track.dialect === 'zitools');
+  const visibleTracks = publicTracks();
   const coverage = readers.map(reader => {
     const count = visibleTracks.filter(track => Object.hasOwn(track.rows, reader.id)).length;
     return element('td', { dataset: { reader: reader.id }, textContent: `${count}/${visibleTracks.length}` });
   });
   const bodies = ['zitools'].map(dialect => {
     const rows = visibleTracks.map(track => {
-      const name = track.id === 'casia-hwdb11-test' ? 'CASIA-HWDB1.1' : t(`bench.track.${track.id}`);
+      const name = trackName(track);
       const cleanReaders = readers.filter(r => !r.overlap && Object.hasOwn(track.rows, r.id));
       const best = cleanReaders.length ? Math.max(...cleanReaders.map(r => track.rows[r.id][measure])) : -1;
       const values = readers.map(reader => {
