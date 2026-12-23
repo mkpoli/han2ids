@@ -878,6 +878,140 @@
       }
     },
     {
+      "id": "chujianbo-crops",
+      "images": 3391,
+      "dialect": "zitools",
+      "rows": {
+        "v0.15-zitools": {
+          "exact": 80.95,
+          "top5": 87.41
+        },
+        "v0.14-zitools": {
+          "exact": 81.51,
+          "top5": 87.73
+        },
+        "v0.13-zitools": {
+          "exact": 79.89,
+          "top5": 86.58
+        },
+        "v0.12-zitools": {
+          "exact": 78.65,
+          "top5": 84.49
+        },
+        "v0.11-zitools": {
+          "exact": 78.83,
+          "top5": 85.14
+        },
+        "v0.10": {
+          "exact": 77.79,
+          "top5": 84.9
+        },
+        "v0.9-clean": {
+          "exact": 75.49,
+          "top5": 83.9
+        },
+        "v0.8-clean": {
+          "exact": 71.19,
+          "top5": 80.21
+        },
+        "v0.7": {
+          "exact": 66.26,
+          "top5": 76.17
+        },
+        "idscribe": {
+          "exact": 79.09,
+          "top5": 84.69
+        },
+        "fang_ppocrv6": {
+          "exact": 73.84,
+          "top5": 79.86
+        },
+        "vitnest2": {
+          "exact": 66.35,
+          "top5": 76.82
+        },
+        "ids-ocr-v1.1-1221": {
+          "exact": 81.48,
+          "top5": 86.88
+        },
+        "ids-ocr-v1.1-1222": {
+          "exact": 60.63,
+          "top5": 73.02
+        },
+        "openglyph-omni": {
+          "exact": 59.98,
+          "top5": 59.98
+        }
+      }
+    },
+    {
+      "id": "chujianbo-unencoded",
+      "images": 1424,
+      "dialect": "zitools",
+      "rows": {
+        "v0.15-zitools": {
+          "exact": 61.45,
+          "top5": 73.17
+        },
+        "v0.14-zitools": {
+          "exact": 62.22,
+          "top5": 73.67
+        },
+        "v0.13-zitools": {
+          "exact": 59.55,
+          "top5": 71.35
+        },
+        "v0.12-zitools": {
+          "exact": 57.23,
+          "top5": 66.99
+        },
+        "v0.11-zitools": {
+          "exact": 57.72,
+          "top5": 68.05
+        },
+        "v0.10": {
+          "exact": 56.25,
+          "top5": 67.98
+        },
+        "v0.9-clean": {
+          "exact": 54.28,
+          "top5": 66.85
+        },
+        "v0.8-clean": {
+          "exact": 53.02,
+          "top5": 63.97
+        },
+        "v0.7": {
+          "exact": 44.73,
+          "top5": 56.11
+        },
+        "idscribe": {
+          "exact": 59.76,
+          "top5": 69.45
+        },
+        "fang_ppocrv6": {
+          "exact": 58.5,
+          "top5": 65.59
+        },
+        "vitnest2": {
+          "exact": 50.91,
+          "top5": 65.8
+        },
+        "ids-ocr-v1.1-1221": {
+          "exact": 64.19,
+          "top5": 73.38
+        },
+        "ids-ocr-v1.1-1222": {
+          "exact": 41.85,
+          "top5": 54.0
+        },
+        "openglyph-omni": {
+          "exact": 43.26,
+          "top5": 43.26
+        }
+      }
+    },
+    {
       "id": "gongkui-woodblock",
       "images": 4339,
       "dialect": "zitools",
