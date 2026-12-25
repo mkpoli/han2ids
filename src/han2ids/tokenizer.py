@@ -8,8 +8,10 @@ SPECIALS = ["<pad>", "<bos>", "<eos>", "<unk>"]
 # A component no code point names, written between marks: numeric {53}, CHISE's entity
 # &CDP-8964; and zi.tools' stroke chain #(-𠃌㇉). Each is one part of a sequence, as a character is.
 UNENCODED = re.compile(r"\{\d+\}|&[A-Za-z0-9+_-]+;|#\([^()]+\)")
-# Parameterized IDC operator bracket (e.g. ⿻[1:], ⿴[1], ⿻[,,_b]) used in yi-bai/ids / zi.tools.
+# Parameterized IDC operator bracket (e.g. ⿻[1:], ⿴[1], ⿻[,,_b]) used in yi-bai/ids / Atlas IDS.
 IDC_PARAM = re.compile(r"[\u2FF0-\u2FFF\u31EF\u303E]\[[^\[\]]+\]")
+# Database-backed component qualifier bracket (e.g. [ucv:152.2], [form:hookless,pos:L]).
+COMP_QUAL = re.compile(r"\[[a-z][a-z0-9_-]*:[A-Za-z0-9._+-]+(?:,[a-z][a-z0-9_-]*:[A-Za-z0-9._+-]+)*\]")
 
 
 def selector(char: str) -> bool:
@@ -29,8 +31,13 @@ def split(text: str) -> list[str]:
             continue
         component = UNENCODED.match(text, at)
         if component:
-            tokens.append(component.group())
+            tok = component.group()
             at = component.end()
+            qual = COMP_QUAL.match(text, at)
+            if qual:
+                tok += qual.group()
+                at = qual.end()
+            tokens.append(tok)
             continue
         char = text[at]
         at += 1
@@ -38,6 +45,11 @@ def split(text: str) -> list[str]:
             tokens[-1] += char
         else:
             tokens.append(char)
+        if tokens and tokens[-1][0] not in "⿰⿱⿲⿳⿴⿵⿶⿷⿸⿹⿺⿻⿼⿽⿾⿿〾㇯":
+            qual = COMP_QUAL.match(text, at)
+            if qual:
+                tokens[-1] += qual.group()
+                at = qual.end()
     return tokens
 
 

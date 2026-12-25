@@ -1,7 +1,7 @@
 """Tests for superset IDS tokenization/grammar and selective dialect export."""
 import pytest
 
-from han2ids.dialects import DIALECTS, convert_dialect
+from han2ids.dialects import DIALECTS, convert_dialect, validate_atlas_ids
 from han2ids.grammar import operator_arity, valid_ids
 from han2ids.infer import Reading
 from han2ids.tokenizer import split
@@ -54,7 +54,43 @@ def test_reading_as_dialect():
     r = Reading(ids="⿰𤣩里", confidence=0.95, variant="em", valid=True)
     assert r.as_dialect("raw") == "⿰𤣩里"
     assert r.as_dialect("zitools") == "⿰王里"
+    assert r.as_dialect("atlas") == "⿰王里"
     for d in DIALECTS:
         assert isinstance(r.as_dialect(d), str)
     with pytest.raises(ValueError):
         r.as_dialect("unknown")
+
+
+def test_atlas_dialect_and_validator():
+    assert convert_dialect("⿰𤣩&X-00053;", "atlas") == "⿰王&X-00053;"
+    assert convert_dialect("⿱丿⿹#(-𠃌㇉)一", "atlas") == "⿱丿⿹#(-𠃌㇉)一"
+    assert convert_dialect("⿻[1:]亇⺕", "atlas") == "⿻[1:]亇⺕"
+    assert convert_dialect("⿵門鄕\U000E0102", "atlas") == "⿵門鄕\U000E0102"
+    # Ultra-fine database-backed component qualifiers preserved in atlas, stripped on coarser dialects
+    assert convert_dialect("⿱艹[ucv:152.2,pos:T]早", "atlas") == "⿱艹[ucv:152.2,pos:T]早"
+    assert convert_dialect("⿰𤣩[form:hookless]里", "atlas") == "⿰王[form:hookless]里"
+    assert convert_dialect("⿱&X-00067;[var:2]灬", "atlas") == "⿱&X-00067;[var:2]灬"
+    assert convert_dialect("⿱艹[ucv:152.2,pos:T]早", "zitools") == "⿱艹早"
+    assert convert_dialect("⿱艹[ucv:152.2,pos:T]早", "unicode") == "⿱艹早"
+    assert convert_dialect("⿰亻{53}", "atlas") == "⿰亻？"
+    assert convert_dialect("⿰亻&CDP-8964;", "atlas") == "⿰亻？"
+    assert convert_dialect("⿰亻&X-53;", "atlas") == "⿰亻？"
+    with pytest.raises(ValueError):
+        convert_dialect("⿰亻{53}", "atlas", strict=True)
+    with pytest.raises(ValueError):
+        convert_dialect("⿰亻&CDP-8964;", "atlas", strict=True)
+
+    for good in (
+        "⿱&X-00067;灬",
+        "⿱&X-00067;[var:2]灬",
+        "⿱艹[ucv:152.2,pos:T]早",
+        "⿻[1:]亅⿱⿻𠃊一八",
+        "⿱丿⿹#(-𠃌㇉)一",
+        "⿵門鄕\U000E0102",
+    ):
+        ok, errs = validate_atlas_ids(good)
+        assert ok and not errs, (good, errs)
+
+    for bad in ("", "⿰亻{53}", "⿰亻&CDP-8964;", "⿰亻&X-53;", "⿰亻？", "⿰木", "⿰\U000E0100木木", "⿰[1:]木木", "⿱艹[bad]早"):
+        ok, errs = validate_atlas_ids(bad)
+        assert not ok and errs, (bad, errs)
