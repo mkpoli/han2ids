@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--router-threshold", type=float, default=0.65,
                         help="minimum router confidence to switch from the frozen base to a domain adapter")
     parser.add_argument("--dialect", choices=DIALECTS, default="raw",
-                        help="output IDS dialect (raw, unified, unicode, zitools, chise)")
+                        help="output IDS dialect (raw, unified, unicode, zitools, chise, atlas)")
     parser.add_argument("--json", action="store_true", help="one JSON object per image")
     parser.add_argument("--no-tta", action="store_true", help="use only the em-box reading")
     parser.add_argument("--top-k", type=int, default=1, help="beam alternatives, at most this many")
