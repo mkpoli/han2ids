@@ -18,50 +18,52 @@ Atlas IDS is a database-backed, ultra-fine Ideographic Description Sequence form
 ```ebnf
 (* Atlas IDS v0.1 grammar in ISO/IEC 14977 EBNF *)
 
-ids = stroke_chain, [ comp_qualifier ]
-    | unary_op, component
-    | binary_op, component, component
-    | parameterized_op, [ op_modifier ], component, component
-    | ternary_op, component, component, component ;
+ids = strokeChain, [ compQualifier ]
+    | unaryOp, component
+    | binaryOp, component, component
+    | parameterizedOp, [ opModifier ], component, component
+    | ternaryOp, component, component, component ;
 
 component = ids
-          | encoded_component, [ comp_qualifier ]
-          | atlas_entity, [ comp_qualifier ]
-          | stroke_chain, [ comp_qualifier ] ;
+          | encodedComponent, [ compQualifier ]
+          | atlasEntity, [ compQualifier ]
+          | strokeChain, [ compQualifier ] ;
 
 (* Operators: Unicode 18.0.0 Ideographic Description Characters *)
-unary_op         = "⿾" | "⿿" | "〾" ;
-binary_op        = "⿰" | "⿱" | "⿸" | "⿹" | "⿺" | "⿽" ;
-parameterized_op = "⿴" | "⿵" | "⿶" | "⿷" | "⿼" | "⿻" | "㇯" ;
-ternary_op       = "⿲" | "⿳" ;
+unaryOp         = "⿾" | "⿿" | "〾" ;
+binaryOp        = "⿰" | "⿱" | "⿸" | "⿹" | "⿺" | "⿽" ;
+parameterizedOp = "⿴" | "⿵" | "⿶" | "⿷" | "⿼" | "⿻" | "㇯" ;
+ternaryOp       = "⿲" | "⿳" ;
 
 (* Operator geometry modifier (adopted from zi.tools / 白式 IDS) *)
-op_modifier = "[", mod_char, { mod_char }, "]" ;
-mod_char    = digit | ":" | "," | "." | "_" | "-" | "|"
-            | "x" | "a" | "b" | "c" | "d" | "l" | "r" ;
+opModifier = "[", modChar, { modChar }, "]" ;
+modChar    = digit | ":" | "," | "." | "_" | "-" | "|"
+           | "x" | "a" | "b" | "c" | "d" | "l" | "r" ;
 
 (* Database-backed component variant qualifier *)
-comp_qualifier = "[", qual_pair, { ",", qual_pair }, "]" ;
-qual_pair      = qual_ns, ":", qual_val ;
-qual_ns        = lower, { lower | digit | "_" | "-" } ;
-qual_val       = val_char, { val_char } ;
-val_char       = letter | digit | "." | "_" | "+" | "-" ;
+compQualifier = "[", qualPair, { ",", qualPair }, "]" ;
+qualPair      = qualNs, ":", qualVal ;
+qualNs        = lower, { lower | digit | "_" | "-" } ;
+qualVal       = valChar, { valChar } ;
+valChar       = letter | digit | "." | "_" | "+" | "-" ;
 
 (* Encoded component: canonical Unicode ideograph, radical, or CJK stroke + optional selector *)
-encoded_component  = base_char, [ variation_selector ] ;
-variation_selector = ? U+FE00..U+FE0F ? | ? U+E0100..U+E01EF ? ;
+encodedComponent  = baseChar, [ variationSelector ] ;
+baseChar          = ? Unicode CJK unified/compatibility ideograph, Kangxi/CJK radical, CJK stroke, or CJK symbol (excluding IDC operators and placeholders) ? ;
+variationSelector = ? U+FE00 to U+FE0F ? | ? U+E0100 to U+E01EF ? ;
 
 (* Append-only project component ledger: ids-input/data/custom-ids.tsv *)
-atlas_entity = "&X-", digit, digit, digit, digit, digit, ";" ;
+atlasEntity = "&X-", digit, digit, digit, digit, digit, ";" ;
 
 (* Inline stroke chain for novel/unlisted unencoded components *)
-stroke_chain = "#(", stroke_body, ")" ;
-stroke_body  = stroke_atom, { stroke_atom } ;
-stroke_atom  = ? CJK stroke U+31C0..U+31E5 ? | "-" | "/" | "\\" | "|" | "," | "." ;
+strokeChain = "#(", strokeBody, ")" ;
+strokeBody  = strokeAtom, { strokeAtom } ;
+strokeAtom  = ? CJK stroke U+31C0 to U+31E5 or single-stroke CJK ideograph/radical such as 𠃌 (U+200CC) ?
+            | "-" | "/" | "\\" | "|" | "," | "." ;
 
-lower  = "a".."z" ;
-letter = "A".."Z" | "a".."z" ;
-digit  = "0".."9" ;
+lower  = ? ASCII lowercase letter a to z ? ;
+letter = ? ASCII letter A to Z or a to z ? ;
+digit  = ? ASCII decimal digit 0 to 9 ? ;
 ```
 
 ## 3. Database-Backed Variant Identity (Beyond UCV)
@@ -75,7 +77,7 @@ Qualifiers attach directly to any component leaf (`木[f:03]`, `示[f:02,pos:L]`
 | **Primary** | `f` / `form` | `木[f:03]`, `木[form:hookless]` | Open-ended, append-only component form ID from our own component atlas (`ids-input/data/component-forms.tsv`, `han-decompose` cuts) — covers any historical, regional, or sub-stroke variant regardless of UCV |
 | **Primary** | `&X-NNNNN;` | `&X-00067;`, `&X-00067;[f:02]` | Append-only custom component ledger (`ids-input/data/custom-ids.tsv`) for unencoded components |
 | **Primary** | `#(...)` | `#(-𠃌㇉)` | Inline stroke chain for novel or unlisted unencoded components |
-| **Structural** | `pos` | `示[pos:L]`, `辶[pos:⿺0]` | Positional cut class (`han-compose` / `han-decompose` `(class, style, place)`) |
+| **Structural** | `pos` | `示[pos:L]`, `辶[pos:bl0]` | Positional cut class (`han-compose` / `han-decompose` `(class, style, place)`) |
 | **Micro-feature** | `stroke` / traits | `木[hook:0]`, `口[open:bottom]` | Composable sub-stroke / connection / hook traits finer than `zi.tools` lv0, usable directly or to index forms in the DB |
 | **Attestation** | `src` | `𬻌[src:R+0831]` | Direct reference to a Rare Character Compendium (`R+XXXX`) or Glyph Atlas sighting |
 | **Cross-ref (optional)** | `ucv`, `region` | `艹[ucv:152.2]`, `骨[region:J]` | Optional external cross-references when a form happens to align with an IRG UCV rule or regional standard |

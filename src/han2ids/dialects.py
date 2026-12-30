@@ -23,6 +23,42 @@ _IS_BRACE_REF = re.compile(r"^\{[^{}]+\}$")
 _VALID_MODIFIER = re.compile(r"^[⿴⿵⿶⿷⿼⿻㇯]\[[0-9:,._xabcdlr|-]+\]$")
 
 
+_ASCII_STROKE_ATOMS = frozenset("-/\\|,.")
+
+
+def _strip_trailing_selectors(token: str) -> tuple[str, str]:
+    """Separate any trailing variation selectors from *token*."""
+    end = len(token)
+    while end > 0 and selector(token[end - 1]):
+        end -= 1
+    return token[:end], token[end:]
+
+
+def _is_cjk_base_char(ch: str) -> bool:
+    """Whether single character *ch* is a valid encoded CJK base component (excluding IDC ops and placeholders)."""
+    if len(ch) != 1 or operator_arity(ch) is not None or ch in ("？", "?"):
+        return False
+    cp = ord(ch)
+    return (
+        0x2E80 <= cp <= 0x2EFF    # CJK Radicals Supplement
+        or 0x2F00 <= cp <= 0x2FDF # Kangxi Radicals
+        or cp in (0x3005, 0x3007) # 々, 〇
+        or 0x31C0 <= cp <= 0x31EF # CJK Strokes
+        or 0x3400 <= cp <= 0x4DBF # CJK Extension A
+        or 0x4E00 <= cp <= 0x9FFF # CJK Unified Ideographs
+        or 0xF900 <= cp <= 0xFAFF # CJK Compatibility Ideographs
+        or 0x20000 <= cp <= 0x3FFFF # CJK Extensions B–J & Compatibility Supplement
+    )
+
+
+def _valid_stroke_chain(head: str) -> bool:
+    """Whether *head* is a valid ``#(...)`` Atlas stroke chain with allowed stroke atoms."""
+    if not _IS_STROKE_CHAIN.match(head):
+        return False
+    body = head[2:-1]
+    return all(ch in _ASCII_STROKE_ATOMS or _is_cjk_base_char(ch) for ch in body)
+
+
 def _split_comp_qual(token: str) -> tuple[str, str]:
     """Split an optional trailing database variant qualifier ``[ns:val,...]`` from a component token."""
     m = _BRACKET_SUFFIX.search(token)
@@ -115,13 +151,18 @@ def convert_dialect(
                 out.append(tok)
                 continue
             head, qual = _split_comp_qual(tok)
-            if _IS_STROKE_CHAIN.match(head) or _IS_ATLAS_ENTITY.match(head):
-                out.append(head + qual)
-            elif _IS_CHISE_ENTITY.match(head) or _IS_BRACE_REF.match(head):
-                out.append(_handle_disallowed(tok, dialect, strict=strict, placeholder=placeholder))
-            elif len(head) > 1 and selector(head[-1]):
-                base_char, sel = head[0], head[1:]
-                out.append(ZITOOLS_CANONICAL_COMPONENTS.get(base_char, base_char) + sel + qual)
+            bare, sel = _strip_trailing_selectors(head)
+            if _IS_CHISE_ENTITY.match(bare) or _IS_BRACE_REF.match(bare):
+                if _IS_ATLAS_ENTITY.match(bare) and not sel:
+                    out.append(bare + qual)
+                elif _IS_ATLAS_ENTITY.match(bare):
+                    out.append(bare + qual)
+                else:
+                    out.append(_handle_disallowed(tok, dialect, strict=strict, placeholder=placeholder))
+            elif _IS_STROKE_CHAIN.match(bare):
+                out.append(bare + qual)
+            elif sel and len(bare) == 1:
+                out.append(ZITOOLS_CANONICAL_COMPONENTS.get(bare, bare) + sel + qual)
             else:
                 out.append(ZITOOLS_CANONICAL_COMPONENTS.get(head, head) + qual)
         return "".join(out)
@@ -169,7 +210,8 @@ def validate_atlas_ids(text: str) -> tuple[bool, list[str]]:
                              or text[i - 1] in "]});"):
             errors.append(f"orphan variation selector at index {i}")
     tokens = split(text)
-    if not valid_ids(text):
+    standalone_chain = len(tokens) == 1 and _IS_STROKE_CHAIN.match(_split_comp_qual(tokens[0])[0]) is not None
+    if not standalone_chain and not valid_ids(text):
         errors.append("invalid IDC operand grammar")
     for tok in tokens:
         if operator_arity(tok) is not None:
@@ -177,14 +219,21 @@ def validate_atlas_ids(text: str) -> tuple[bool, list[str]]:
                 errors.append(f"invalid operator modifier {tok!r}")
             continue
         head, _qual = _split_comp_qual(tok)
-        if _IS_STROKE_CHAIN.match(head) or _IS_ATLAS_ENTITY.match(head):
+        bare, sel = _strip_trailing_selectors(head)
+        if _IS_STROKE_CHAIN.match(bare):
+            if not _valid_stroke_chain(bare):
+                errors.append(f"invalid stroke chain {tok!r}")
             continue
-        if _IS_BRACE_REF.match(head):
+        if _IS_ATLAS_ENTITY.match(bare):
+            continue
+        if _IS_BRACE_REF.match(bare):
             errors.append(f"disallowed brace reference {tok!r}")
-        elif _IS_CHISE_ENTITY.match(head):
+        elif _IS_CHISE_ENTITY.match(bare):
             errors.append(f"disallowed non-Atlas entity {tok!r}")
-        elif head in ("？", "?"):
+        elif bare in ("？", "?"):
             errors.append(f"disallowed placeholder {tok!r}")
         elif "[" in head or "]" in head:
             errors.append(f"invalid component qualifier {tok!r}")
+        elif not (_is_cjk_base_char(bare) and len(sel) <= 1):
+            errors.append(f"invalid encoded component {tok!r}")
     return not errors, errors

@@ -86,11 +86,29 @@ def test_atlas_dialect_and_validator():
         "⿱艹[ucv:152.2,pos:T]早",
         "⿻[1:]亅⿱⿻𠃊一八",
         "⿱丿⿹#(-𠃌㇉)一",
+        "#(-)[f:02]",
         "⿵門鄕\U000E0102",
     ):
         ok, errs = validate_atlas_ids(good)
         assert ok and not errs, (good, errs)
 
-    for bad in ("", "⿰亻{53}", "⿰亻&CDP-8964;", "⿰亻&X-53;", "⿰亻？", "⿰木", "⿰\U000E0100木木", "⿰[1:]木木", "⿱艹[bad]早"):
+    for bad in (
+        "", "⿰亻{53}", "⿰亻&CDP-8964;", "⿰亻&X-53;", "⿰亻？", "⿰木",
+        "⿰\U000E0100木木", "⿰[1:]木木", "⿱艹[bad]早",
+        "⿰木#(abc)", "⿰木d", "⿰木.",
+    ):
         ok, errs = validate_atlas_ids(bad)
         assert not ok and errs, (bad, errs)
+
+    # Unsupported references with trailing variation selectors must still be rejected/replaced
+    assert convert_dialect("⿰亻&CDP-8964;\uFE00", "atlas") == "⿰亻？"
+    assert convert_dialect("⿰亻{53}\uFE00", "atlas") == "⿰亻？"
+    with pytest.raises(ValueError):
+        convert_dialect("⿰亻&CDP-8964;\uFE00", "atlas", strict=True)
+    with pytest.raises(ValueError):
+        convert_dialect("⿰亻{53}\uFE00", "atlas", strict=True)
+
+    # Qualified components preserve variant unification in unified and coarser dialects
+    assert convert_dialect("⿵門鄕[f:02]", "unified") == "⿵門鄉[f:02]"
+    assert convert_dialect("⿵門鄕\U000E0102[f:02]", "unified") == "⿵門鄉[f:02]"
+    assert convert_dialect("⿵門鄕[f:02]", "zitools") == "⿵門鄉"
